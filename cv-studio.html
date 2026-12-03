@@ -161,6 +161,30 @@
     <div id="analysis" aria-live="polite"></div>
   </section>
 
+  <section class="panel" id="cover-letter-section">
+    <h2>Generador de cartas de presentación</h2>
+    <p class="sub">Crea una carta editable usando únicamente la información que ya escribiste en tu currículum. Todo se procesa localmente en este dispositivo.</p>
+    <label for="letter-company">Nombre de la empresa</label>
+    <input id="letter-company" type="text" maxlength="120" placeholder="Nombre de la empresa">
+    <label for="letter-position">Puesto solicitado</label>
+    <input id="letter-position" type="text" maxlength="120" placeholder="Puesto al que aplicas">
+    <label for="letter-language">Idioma de la carta</label>
+    <select id="letter-language">
+      <option value="es">Español</option>
+      <option value="en">English</option>
+    </select>
+    <label for="letter-description">Descripción de la vacante (opcional)</label>
+    <textarea id="letter-description" placeholder="Pega aquí la descripción del puesto para orientar la carta..."></textarea>
+    <button type="button" onclick="generateCoverLetter()">Generar carta</button>
+    <label for="cover-letter-text">Carta de presentación (puedes editarla)</label>
+    <textarea id="cover-letter-text" rows="16" placeholder="La carta generada aparecerá aquí; también puedes escribirla o editarla."></textarea>
+    <div>
+      <button type="button" class="secondary" onclick="copyCoverLetter()">Copiar carta</button>
+      <button type="button" class="secondary" onclick="downloadCoverLetter()">Descargar TXT</button>
+    </div>
+    <p id="cover-letter-status" class="sub" role="status" aria-live="polite"></p>
+  </section>
+
   <section class="panel">
     <h2>Tu currículum</h2>
     <button type="button" onclick="generateCV()">Generar currículum</button>
@@ -425,6 +449,268 @@ function importCVBackup(event) {
     input.value = "";
   };
   reader.readAsText(file);
+}
+
+// Glosario local: se analizan solo términos conocidos y útiles para vacantes.
+// La normalización permite comparar variantes en español e inglés sin conexión.
+const JOB_KEYWORDS = [
+  { name: "Excel", terms: ["excel", "microsoft excel"] },
+  { name: "Entrada de datos (data entry)", terms: ["data entry", "entrada de datos", "captura de datos"] },
+  { name: "Inventario", terms: ["inventory", "inventario", "control de inventario"] },
+  { name: "Control de calidad", terms: ["quality control", "quality assurance", "control de calidad", "aseguramiento de calidad"] },
+  { name: "Montacargas (forklift)", terms: ["forklift", "fork lift", "montacargas", "montacarga"] },
+  { name: "Producción", terms: ["production", "produccion", "manufacturing", "manufactura"] },
+  { name: "Seguridad", terms: ["safety", "seguridad", "workplace safety", "seguridad laboral"] },
+  { name: "Informes y reportes", terms: ["reporting", "reports", "reportes", "informes", "elaboracion de informes"] },
+  { name: "Comunicación", terms: ["communication", "comunicacion", "verbal communication", "comunicacion verbal"] },
+  { name: "Microsoft Office", terms: ["microsoft office", "ms office"] },
+  { name: "Google Sheets", terms: ["google sheets", "hojas de calculo de google"] },
+  { name: "Almacén", terms: ["warehouse", "almacen", "bodega"] },
+  { name: "Recepción y despacho", terms: ["shipping and receiving", "shipping", "receiving", "envios", "recepcion de mercancia", "despacho"] },
+  { name: "Control de calidad de producción", terms: ["production quality", "inspeccion de calidad", "quality inspection"] },
+  { name: "Trabajo en equipo", terms: ["teamwork", "team work", "trabajo en equipo"] },
+  { name: "Atención al detalle", terms: ["attention to detail", "detail oriented", "atencion al detalle"] },
+  { name: "Manejo de materiales", terms: ["material handling", "manejo de materiales"] },
+  { name: "Empaque", terms: ["packaging", "packing", "empaque"] },
+  { name: "Mantenimiento", terms: ["maintenance", "mantenimiento"] },
+  { name: "Liderazgo", terms: ["leadership", "liderazgo", "supervision", "supervision de personal"] }
+];
+
+function normalizeText(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function containsPhrase(text, phrase) {
+  return (" " + text + " ").includes(" " + normalizeText(phrase) + " ");
+}
+
+function renderAnalysisList(parent, heading, items, emptyText) {
+  const section = document.createElement("section");
+  const title = document.createElement("h3");
+  title.textContent = heading;
+  section.appendChild(title);
+
+  if (!items.length) {
+    const p = document.createElement("p");
+    p.textContent = emptyText;
+    section.appendChild(p);
+  } else {
+    const list = document.createElement("ul");
+    items.forEach(item => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      list.appendChild(li);
+    });
+    section.appendChild(list);
+  }
+  parent.appendChild(section);
+}
+
+function analyzeJob() {
+  const description = normalizeText($("jobDescription").value);
+  const output = $("analysis");
+  output.replaceChildren();
+
+  if (!description) {
+    output.textContent = "Primero pega una descripción de trabajo.";
+    return;
+  }
+
+  // Incluye habilidades, resumen, título y todos los puestos/funciones anteriores.
+  const resume = collect();
+  const resumeText = normalizeText([
+    resume.skills,
+    resume.summary,
+    resume.title,
+    resume.jobs.map(job => [job.position, job.details, job.company].join(" ")).join(" "),
+    resume.education.map(item => [item.degree, item.school].join(" ")).join(" ")
+  ].join(" "));
+
+  const detected = JOB_KEYWORDS.filter(keyword =>
+    keyword.terms.some(term => containsPhrase(description, term))
+  );
+
+  if (!detected.length) {
+    output.textContent = "No detecté palabras clave del glosario local en esta vacante. Prueba con otra descripción más completa; no se envían datos a ningún servicio.";
+    return;
+  }
+
+  const found = detected.filter(keyword => keyword.terms.some(term => containsPhrase(resumeText, term)));
+  const missing = detected.filter(keyword => !found.includes(keyword));
+  const score = Math.round(found.length / detected.length * 100);
+
+  const scoreHeading = document.createElement("h3");
+  scoreHeading.className = "analysis-score";
+  scoreHeading.textContent = "Compatibilidad por palabras clave detectadas: " + score + "%";
+  output.appendChild(scoreHeading);
+
+  const scoreNote = document.createElement("p");
+  scoreNote.textContent = "Coinciden " + found.length + " de " + detected.length + " requisitos del glosario. Es una comparación orientativa, no una predicción de contratación.";
+  output.appendChild(scoreNote);
+
+  renderAnalysisList(output, "Requisitos encontrados en mi currículum", found.map(item => item.name), "No se encontraron requisitos del glosario en el currículum.");
+  renderAnalysisList(output, "Requisitos que no se encontraron", missing.map(item => item.name), "Todos los requisitos detectados aparecen en alguna sección del currículum.");
+  renderAnalysisList(output, "Palabras clave que puedo considerar agregar si realmente tengo esa experiencia", missing.map(item => item.name), "No hay palabras clave pendientes de revisar.");
+
+  const recommendations = [];
+  if (missing.length) {
+    recommendations.push("Revisa los requisitos no encontrados y agrega solo los que puedas respaldar con experiencia, formación o habilidades reales.");
+  }
+  recommendations.push("Cuando sea cierto, describe en el resumen y en cada puesto cómo aplicaste esas habilidades y qué responsabilidades asumiste.");
+  recommendations.push("Añade logros concretos y verificables —por ejemplo, volumen procesado, precisión o mejoras— únicamente si puedes confirmarlos.");
+  recommendations.push("Usa en el currículum los términos de la vacante que describan fielmente tu experiencia; no agregues habilidades para elevar el porcentaje.");
+  renderAnalysisList(output, "Recomendaciones para mejorar el currículum sin inventar experiencia", recommendations, "");
+}
+
+function getCoverLetterFacts(resume) {
+  const experience = resume.jobs
+    .map(job => ({
+      position: job.position.trim(),
+      company: job.company.trim(),
+      details: job.details.trim()
+    }))
+    .filter(job => job.position || job.company || job.details);
+  const skills = resume.skills.split(/[,;\n]+/).map(skill => skill.trim()).filter(Boolean);
+  return { experience, skills };
+}
+
+function generateCoverLetter() {
+  const resume = collect();
+  const language = $("letter-language").value;
+  const company = $("letter-company").value.trim();
+  const position = $("letter-position").value.trim();
+  const vacancy = $("letter-description").value.trim();
+  const status = $("cover-letter-status");
+  const facts = getCoverLetterFacts(resume);
+  const hasResumeInfo = Boolean(resume.name.trim() || resume.summary.trim() || resume.title.trim() || facts.experience.length || facts.skills.length);
+  const output = [];
+
+  if (language === "en") {
+    output.push("Dear Hiring Manager" + (company ? " at " + company : "") + ",", "");
+    if (position) {
+      output.push("I am writing to express my interest in the " + position + " position" + (company ? " at " + company : "") + ".");
+    } else {
+      output.push("I am writing to express my interest in an opportunity with your organization.");
+    }
+    output.push("");
+    if (resume.summary.trim()) {
+      output.push(resume.summary.trim());
+      output.push("");
+    } else if (resume.title.trim()) {
+      output.push("My professional profile is focused on " + resume.title.trim() + ".");
+      output.push("");
+    } else {
+      output.push("I would welcome the opportunity to discuss how my background may fit your team's needs.");
+      output.push("");
+    }
+    if (facts.experience.length) {
+      output.push("My resume includes the following relevant experience:");
+      facts.experience.forEach(job => {
+        const heading = [job.position, job.company].filter(Boolean).join(" at ");
+        output.push("- " + (heading || "Experience listed in my resume") + (job.details ? ": " + job.details : ""));
+      });
+      output.push("");
+    }
+    if (facts.skills.length) {
+      output.push("Skills listed in my resume include: " + facts.skills.join(", ") + ".");
+      output.push("");
+    }
+    if (vacancy) {
+      output.push("I have reviewed the job description and would be glad to discuss how the experience and skills documented in my resume relate to the role.");
+      output.push("");
+    }
+    output.push("Thank you for your time and consideration. I look forward to the opportunity to speak with you.", "", "Sincerely,", resume.name.trim() || "[Your name]");
+    status.textContent = hasResumeInfo
+      ? "Carta creada con los datos disponibles del currículum. Revisa y personaliza el texto antes de enviarlo."
+      : "No hay información de currículum disponible. Se generó una carta general y honesta; completa tu CV para personalizarla.";
+  } else {
+    output.push("Estimado equipo de selección" + (company ? " de " + company : "") + ",", "");
+    if (position) {
+      output.push("Me dirijo a ustedes para expresar mi interés en el puesto de " + position + (company ? " en " + company : "") + ".");
+    } else {
+      output.push("Me dirijo a ustedes para expresar mi interés en una oportunidad en su organización.");
+    }
+    output.push("");
+    if (resume.summary.trim()) {
+      output.push(resume.summary.trim());
+      output.push("");
+    } else if (resume.title.trim()) {
+      output.push("Mi perfil profesional está orientado a " + resume.title.trim() + ".");
+      output.push("");
+    } else {
+      output.push("Me gustaría conversar sobre cómo mi trayectoria puede responder a las necesidades de su equipo.");
+      output.push("");
+    }
+    if (facts.experience.length) {
+      output.push("En mi currículum incluyo la siguiente experiencia relevante:");
+      facts.experience.forEach(job => {
+        const heading = [job.position, job.company].filter(Boolean).join(" en ");
+        output.push("- " + (heading || "Experiencia incluida en mi currículum") + (job.details ? ": " + job.details : ""));
+      });
+      output.push("");
+    }
+    if (facts.skills.length) {
+      output.push("Entre las habilidades que he incluido en mi currículum se encuentran: " + facts.skills.join(", ") + ".");
+      output.push("");
+    }
+    if (vacancy) {
+      output.push("He revisado la descripción de la vacante y me gustaría conversar sobre cómo la experiencia y las habilidades documentadas en mi currículum se relacionan con el puesto.");
+      output.push("");
+    }
+    output.push("Gracias por su tiempo y consideración. Quedo a su disposición para conversar.", "", "Atentamente,", resume.name.trim() || "[Tu nombre]");
+    status.textContent = hasResumeInfo
+      ? "Carta creada con los datos disponibles del currículum. Revísala y personalízala antes de enviarla."
+      : "No hay información de currículum disponible. Se generó una carta general y honesta; completa tu CV para personalizarla.";
+  }
+
+  $("cover-letter-text").value = output.join("\n");
+}
+
+async function copyCoverLetter() {
+  const text = $("cover-letter-text").value.trim();
+  const status = $("cover-letter-status");
+  if (!text) {
+    status.textContent = "Primero genera o escribe una carta para poder copiarla.";
+    return;
+  }
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const field = $("cover-letter-text");
+      field.focus();
+      field.select();
+      if (!document.execCommand("copy")) throw new Error("copy unavailable");
+      field.setSelectionRange(field.value.length, field.value.length);
+    }
+    status.textContent = "Carta copiada al portapapeles.";
+  } catch (error) {
+    status.textContent = "No se pudo copiar automáticamente. Selecciona el texto de la carta y cópialo manualmente.";
+  }
+}
+
+function downloadCoverLetter() {
+  const text = $("cover-letter-text").value.trim();
+  const status = $("cover-letter-status");
+  if (!text) {
+    status.textContent = "Primero genera o escribe una carta para descargarla.";
+    return;
+  }
+  const blob = new Blob(["\uFEFF", text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "carta-presentacion-jobflow.txt";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  status.textContent = "Carta descargada como archivo TXT.";
 }
 
 // Glosario local: se analizan solo términos conocidos y útiles para vacantes.
