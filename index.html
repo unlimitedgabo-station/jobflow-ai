@@ -705,6 +705,7 @@
       <div class="section-head">
         <h2 data-i18n="cv_title">Mi currículum</h2>
         <p data-i18n="cv_intro">Llena tus datos y verás tu currículum al instante. Se guarda en este teléfono.</p>
+        <p><a class="btn btn-outline" href="./cv-studio.html">Abrir CV Studio avanzado</a></p>
       </div>
 
       <div class="cv-layout">
@@ -1002,7 +1003,7 @@
       cv_skills: "Skills (separated by commas)",
       cv_role: "Job title",
       cv_company: "Company",
-      cv_dates: "Dates (ex: 2022 - 2024)",
+      cv_dates: "Dates (e.g. 2022 - 2024)",
       cv_desc: "What you did",
       cv_degree: "Degree or course",
       cv_school: "School",
@@ -1111,7 +1112,7 @@
   var editingId = null;
 
   function str(v, max) { return typeof v === "string" ? v.slice(0, max) : ""; }
-  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
 
   // Solo permite enlaces http/https (evita enlaces peligrosos)
   function cleanUrl(u) {
@@ -1437,7 +1438,7 @@
 
     var jobs = cv.jobs.filter(function (j) { return j.role || j.company; });
     var edu = cv.edu.filter(function (e) { return e.degree || e.school; });
-    var contact = [cv.email, cv.phone, cv.city].filter(Boolean).join("  ·  ");
+    var contact = [cv.email, cv.phone, cv.city].filter(Boolean).join("  •  ");
 
     if (!(cv.name || cv.title || contact || cv.summary || cv.skills || jobs.length || edu.length)) {
       paper.appendChild(el("p", "cv-empty", I18N[currentLang].cv_empty));
