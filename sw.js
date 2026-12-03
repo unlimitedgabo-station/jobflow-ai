@@ -1,11 +1,12 @@
 // JobFlow AI - Service Worker
 // Cuando cambies archivos de la app, sube el número de versión (v1 -> v2)
 // para que los teléfonos descarguen la versión nueva.
-var CACHE = "jobflow-v3";
+var CACHE = "jobflow-v4";
 
 var SHELL = [
   "./",
   "./index.html",
+  "./cv-studio.html",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
