@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -16,80 +15,27 @@
       --line: #34445b;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 20px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Arial, sans-serif;
-    }
+    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); font-family: Arial, sans-serif; }
     main { max-width: 900px; margin: auto; }
     h1 { margin-bottom: 5px; }
     .sub { color: var(--muted); margin-top: 0; }
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 18px;
-      margin: 18px 0;
-    }
-    label {
-      display: block;
-      font-weight: bold;
-      margin: 13px 0 6px;
-    }
-    input, textarea, select {
-      width: 100%;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: #101827;
-      color: white;
-      font: inherit;
-    }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 18px 0; }
+    label { display: block; font-weight: bold; margin: 13px 0 6px; }
+    input, textarea, select { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--line); background: #101827; color: white; font: inherit; }
     textarea { min-height: 90px; resize: vertical; }
-    button {
-      border: 0;
-      border-radius: 9px;
-      padding: 12px 16px;
-      margin: 8px 5px 0 0;
-      background: var(--accent);
-      color: #09251c;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    button { border: 0; border-radius: 9px; padding: 12px 16px; margin: 8px 5px 0 0; background: var(--accent); color: #09251c; font-weight: bold; cursor: pointer; }
     button.secondary { background: #34445b; color: white; }
-    .entry {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 12px;
-    }
-    #result {
-      background: white;
-      color: #172033;
-      padding: 30px;
-      border-radius: 8px;
-      margin-top: 20px;
-      line-height: 1.5;
-    }
+    .entry { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 12px; }
+    #result { background: white; color: #172033; padding: 30px; border-radius: 8px; margin-top: 20px; line-height: 1.5; }
     #result h1, #result h2 { color: #172033; }
-    #result h2 {
-      border-bottom: 1px solid #ccd3dd;
-      padding-bottom: 5px;
-      margin-top: 22px;
-    }
+    #result h2 { border-bottom: 1px solid #ccd3dd; padding-bottom: 5px; margin-top: 22px; }
     #analysis { overflow-wrap: anywhere; }
     #analysis h3 { margin: 18px 0 8px; }
     #analysis ul { padding-left: 22px; }
     #analysis li { margin: 5px 0; }
     .analysis-score { color: var(--accent); font-size: 1.4rem; font-weight: 700; }
     .hidden { display: none; }
-    @media (max-width: 600px) {
-      body { padding: 12px; }
-      .panel { padding: 14px; }
-      #result { padding: 20px 16px; }
-    }
+    @media (max-width: 600px) { body { padding: 12px; } .panel { padding: 14px; } #result { padding: 20px 16px; } }
     @media print {
       body { background: white; padding: 0; }
       main > *:not(#result) { display: none !important; }
@@ -105,34 +51,21 @@
 
   <section class="panel">
     <h2>Información personal</h2>
-    <label for="name">Nombre completo</label>
-    <input id="name" placeholder="Tu nombre">
-
-    <label for="email">Correo electrónico</label>
-    <input id="email" type="email" placeholder="correo@email.com">
-
-    <label for="phone">Teléfono</label>
-    <input id="phone" placeholder="Tu teléfono">
-
-    <label for="city">Ciudad y estado</label>
-    <input id="city" placeholder="Soledad, California">
-
-    <label for="title">Puesto profesional</label>
-    <input id="title" placeholder="Production Data Analyst">
-
-    <label for="summary">Resumen profesional</label>
-    <textarea id="summary" placeholder="Describe tu experiencia y tus habilidades..."></textarea>
+    <label for="name">Nombre completo</label><input id="name" placeholder="Tu nombre">
+    <label for="email">Correo electrónico</label><input id="email" type="email" placeholder="correo@email.com">
+    <label for="phone">Teléfono</label><input id="phone" placeholder="Tu teléfono">
+    <label for="city">Ciudad y estado</label><input id="city" placeholder="Soledad, California">
+    <label for="title">Puesto profesional</label><input id="title" placeholder="Production Data Analyst">
+    <label for="summary">Resumen profesional</label><textarea id="summary" placeholder="Describe tu experiencia y tus habilidades..."></textarea>
   </section>
 
   <section class="panel">
-    <h2>Experiencia laboral</h2>
-    <div id="jobs"></div>
+    <h2>Experiencia laboral</h2><div id="jobs"></div>
     <button type="button" onclick="addJob()">+ Agregar experiencia</button>
   </section>
 
   <section class="panel">
-    <h2>Educación</h2>
-    <div id="education"></div>
+    <h2>Educación</h2><div id="education"></div>
     <button type="button" onclick="addEducation()">+ Agregar educación</button>
   </section>
 
@@ -140,16 +73,9 @@
     <h2>Habilidades</h2>
     <label for="skills">Separa tus habilidades con comas</label>
     <textarea id="skills" placeholder="Excel, Google Sheets, Data Entry, Inventory, Quality Control..."></textarea>
-
-    <label for="language">Idiomas</label>
-    <input id="language" placeholder="Español e inglés">
-
+    <label for="language">Idiomas</label><input id="language" placeholder="Español e inglés">
     <label for="style">Diseño del currículum</label>
-    <select id="style">
-      <option value="modern">Moderno</option>
-      <option value="classic">Clásico</option>
-      <option value="simple">Sencillo</option>
-    </select>
+    <select id="style"><option value="modern">Moderno</option><option value="classic">Clásico</option><option value="simple">Sencillo</option></select>
   </section>
 
   <section class="panel">
@@ -163,18 +89,13 @@
 
   <section class="panel" id="cover-letter-section">
     <h2>Generador de cartas de presentación</h2>
-    <p class="sub">Crea una carta editable usando únicamente la información que ya escribiste en tu currículum. Todo se procesa localmente en este dispositivo.</p>
-    <label for="letter-company">Nombre de la empresa</label>
-    <input id="letter-company" type="text" maxlength="120" placeholder="Nombre de la empresa">
-    <label for="letter-position">Puesto solicitado</label>
-    <input id="letter-position" type="text" maxlength="120" placeholder="Puesto al que aplicas">
+    <p class="sub">Carta personalizada en este dispositivo con información real de tu currículum; no se envían datos a servicios externos.</p>
+    <label for="letter-company">Nombre de la empresa</label><input id="letter-company" type="text" maxlength="120" placeholder="Nombre de la empresa">
+    <label for="letter-position">Puesto solicitado</label><input id="letter-position" type="text" maxlength="120" placeholder="Puesto al que aplicas">
     <label for="letter-language">Idioma de la carta</label>
-    <select id="letter-language">
-      <option value="es">Español</option>
-      <option value="en">English</option>
-    </select>
+    <select id="letter-language"><option value="es">Español</option><option value="en">English</option></select>
     <label for="letter-description">Descripción de la vacante (opcional)</label>
-    <textarea id="letter-description" placeholder="Pega aquí la descripción del puesto para orientar la carta..."></textarea>
+    <textarea id="letter-description" placeholder="Pega aquí la descripción del puesto para relacionar requisitos con tu experiencia..."></textarea>
     <button type="button" onclick="generateCoverLetter()">Generar carta</button>
     <label for="cover-letter-text">Carta de presentación (puedes editarla)</label>
     <textarea id="cover-letter-text" rows="16" placeholder="La carta generada aparecerá aquí; también puedes escribirla o editarla."></textarea>
@@ -192,7 +113,7 @@
     <button type="button" class="secondary" onclick="loadCV()">Cargar información guardada</button>
     <button type="button" onclick="downloadCV()">Descargar PDF / Imprimir</button>
     <button type="button" class="secondary" onclick="exportCVBackup()">Exportar respaldo JSON</button>
-    <button type="button" class="secondary" onclick="$(\"backup-file\").click()">Importar respaldo JSON</button>
+    <button type="button" class="secondary" onclick="openCVBackupPicker()">Importar respaldo JSON</button>
     <input id="backup-file" type="file" accept=".json,application/json" hidden onchange="importCVBackup(event)">
     <p id="backup-status" class="sub" role="status" aria-live="polite"></p>
     <div id="result" class="hidden"></div>
@@ -206,16 +127,11 @@ function addJob(data = {}) {
   const div = document.createElement("div");
   div.className = "entry";
   div.innerHTML = `
-    <label>Empresa</label>
-    <input class="company" placeholder="Nombre de la empresa">
-    <label>Puesto</label>
-    <input class="position" placeholder="Nombre del puesto">
-    <label>Fechas</label>
-    <input class="dates" placeholder="2022 - 2025">
-    <label>Responsabilidades y logros</label>
-    <textarea class="details" placeholder="Describe tus responsabilidades..."></textarea>
-    <button type="button" class="secondary remove">Eliminar</button>
-  `;
+    <label>Empresa</label><input class="company" placeholder="Nombre de la empresa">
+    <label>Puesto</label><input class="position" placeholder="Nombre del puesto">
+    <label>Fechas</label><input class="dates" placeholder="2022 - 2025">
+    <label>Responsabilidades y logros</label><textarea class="details" placeholder="Describe tus responsabilidades..."></textarea>
+    <button type="button" class="secondary remove">Eliminar</button>`;
   div.querySelector(".company").value = data.company || "";
   div.querySelector(".position").value = data.position || "";
   div.querySelector(".dates").value = data.dates || "";
@@ -228,14 +144,10 @@ function addEducation(data = {}) {
   const div = document.createElement("div");
   div.className = "entry";
   div.innerHTML = `
-    <label>Escuela o institución</label>
-    <input class="school" placeholder="Nombre de la institución">
-    <label>Estudios o certificado</label>
-    <input class="degree" placeholder="Diploma, certificado o estudios">
-    <label>Año</label>
-    <input class="year" placeholder="Año">
-    <button type="button" class="secondary remove">Eliminar</button>
-  `;
+    <label>Escuela o institución</label><input class="school" placeholder="Nombre de la institución">
+    <label>Estudios o certificado</label><input class="degree" placeholder="Diploma, certificado o estudios">
+    <label>Año</label><input class="year" placeholder="Año">
+    <button type="button" class="secondary remove">Eliminar</button>`;
   div.querySelector(".school").value = data.school || "";
   div.querySelector(".degree").value = data.degree || "";
   div.querySelector(".year").value = data.year || "";
@@ -245,70 +157,41 @@ function addEducation(data = {}) {
 
 function collect() {
   return {
-    name: $("name").value,
-    email: $("email").value,
-    phone: $("phone").value,
-    city: $("city").value,
-    title: $("title").value,
-    summary: $("summary").value,
-    skills: $("skills").value,
-    language: $("language").value,
-    style: $("style").value,
+    name: $("name").value, email: $("email").value, phone: $("phone").value,
+    city: $("city").value, title: $("title").value, summary: $("summary").value,
+    skills: $("skills").value, language: $("language").value, style: $("style").value,
     jobs: [...document.querySelectorAll("#jobs .entry")].map(e => ({
-      company: e.querySelector(".company").value,
-      position: e.querySelector(".position").value,
-      dates: e.querySelector(".dates").value,
-      details: e.querySelector(".details").value
+      company: e.querySelector(".company").value, position: e.querySelector(".position").value,
+      dates: e.querySelector(".dates").value, details: e.querySelector(".details").value
     })),
     education: [...document.querySelectorAll("#education .entry")].map(e => ({
-      school: e.querySelector(".school").value,
-      degree: e.querySelector(".degree").value,
+      school: e.querySelector(".school").value, degree: e.querySelector(".degree").value,
       year: e.querySelector(".year").value
     }))
   };
 }
 
 function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
-  }[c]));
+  return String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 function generateCV() {
   const d = collect();
   const result = $("result");
-  const style = d.style;
-
-  result.style.fontFamily = style === "classic" ? "Georgia, serif" : "Arial, sans-serif";
-  result.style.borderTop = style === "modern" ? "6px solid #48b88c" : "none";
-
+  result.style.fontFamily = d.style === "classic" ? "Georgia, serif" : "Arial, sans-serif";
+  result.style.borderTop = d.style === "modern" ? "6px solid #48b88c" : "none";
   const jobs = d.jobs.map(j => `
-    <h3>${escapeHTML(j.position)}</h3>
-    <strong>${escapeHTML(j.company)}</strong> — ${escapeHTML(j.dates)}
-    <p>${escapeHTML(j.details).replace(/\n/g, "<br>")}</p>
-  `).join("");
-
-  const education = d.education.map(e => `
-    <p><strong>${escapeHTML(e.school)}</strong><br>
-    ${escapeHTML(e.degree)} — ${escapeHTML(e.year)}</p>
-  `).join("");
-
+    <h3>${escapeHTML(j.position)}</h3><strong>${escapeHTML(j.company)}</strong> — ${escapeHTML(j.dates)}
+    <p>${escapeHTML(j.details).replace(/\n/g, "<br>")}</p>`).join("");
+  const education = d.education.map(e => `<p><strong>${escapeHTML(e.school)}</strong><br>${escapeHTML(e.degree)} — ${escapeHTML(e.year)}</p>`).join("");
   result.innerHTML = `
-    <h1>${escapeHTML(d.name || "Tu nombre")}</h1>
-    <h3>${escapeHTML(d.title)}</h3>
+    <h1>${escapeHTML(d.name || "Tu nombre")}</h1><h3>${escapeHTML(d.title)}</h3>
     <p>${escapeHTML(d.city)} · ${escapeHTML(d.phone)} · ${escapeHTML(d.email)}</p>
-    <h2>Perfil profesional</h2>
-    <p>${escapeHTML(d.summary).replace(/\n/g, "<br>")}</p>
-    <h2>Experiencia laboral</h2>
-    ${jobs || "<p>Agrega tu experiencia laboral.</p>"}
-    <h2>Educación</h2>
-    ${education || "<p>Agrega tu educación.</p>"}
-    <h2>Habilidades</h2>
-    <p>${escapeHTML(d.skills).replace(/\n/g, "<br>")}</p>
-    <h2>Idiomas</h2>
-    <p>${escapeHTML(d.language)}</p>
-  `;
+    <h2>Perfil profesional</h2><p>${escapeHTML(d.summary).replace(/\n/g, "<br>")}</p>
+    <h2>Experiencia laboral</h2>${jobs || "<p>Agrega tu experiencia laboral.</p>"}
+    <h2>Educación</h2>${education || "<p>Agrega tu educación.</p>"}
+    <h2>Habilidades</h2><p>${escapeHTML(d.skills).replace(/\n/g, "<br>")}</p>
+    <h2>Idiomas</h2><p>${escapeHTML(d.language)}</p>`;
   result.classList.remove("hidden");
 }
 
@@ -321,10 +204,8 @@ function loadCV() {
   const raw = localStorage.getItem("jobflow_cv");
   if (!raw) return alert("No hay información guardada.");
   const d = JSON.parse(raw);
-
-  ["name","email","phone","city","title","summary","skills","language","style"]
+  ["name", "email", "phone", "city", "title", "summary", "skills", "language", "style"]
     .forEach(k => $(k).value = d[k] || "");
-
   $("jobs").innerHTML = "";
   $("education").innerHTML = "";
   (d.jobs || []).forEach(addJob);
@@ -332,127 +213,9 @@ function loadCV() {
   generateCV();
 }
 
-function downloadCV() {
-  generateCV();
-  window.print();
-}
+function downloadCV() { generateCV(); window.print(); }
 
-// Exporta e importa respaldos localmente; no se usa ningún servicio externo.
-function exportCVBackup() {
-  const backup = {
-    app: "jobflow-ai-cv",
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    data: collect()
-  };
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "jobflow-cv-respaldo.json";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  $("backup-status").textContent = "Respaldo JSON descargado. Guárdalo en un lugar seguro.";
-}
-
-function validateCVBackup(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value) ||
-      value.app !== "jobflow-ai-cv" || value.version !== 1 ||
-      !value.data || typeof value.data !== "object" || Array.isArray(value.data)) {
-    throw new Error("El archivo no tiene el formato de respaldo de JOBFLOW AI.");
-  }
-
-  const data = value.data;
-  const textFields = ["name", "email", "phone", "city", "title", "summary", "skills", "language", "style"];
-  textFields.forEach(key => {
-    if (typeof data[key] !== "string" || data[key].length > 50000) {
-      throw new Error("El respaldo contiene un campo inválido: " + key + ".");
-    }
-  });
-  if (!["modern", "classic", "simple"].includes(data.style)) {
-    throw new Error("El diseño del currículum del respaldo no es válido.");
-  }
-  if (!Array.isArray(data.jobs) || data.jobs.length > 100 ||
-      !Array.isArray(data.education) || data.education.length > 100) {
-    throw new Error("Las listas de experiencia o educación no son válidas.");
-  }
-
-  const validateEntries = (entries, fields, label) => entries.forEach((entry, index) => {
-    if (!entry || typeof entry !== "object" || Array.isArray(entry) ||
-        fields.some(field => typeof entry[field] !== "string" || entry[field].length > 50000)) {
-      throw new Error("El elemento " + (index + 1) + " de " + label + " no es válido.");
-    }
-  });
-  validateEntries(data.jobs, ["company", "position", "dates", "details"], "experiencia");
-  validateEntries(data.education, ["school", "degree", "year"], "educación");
-
-  // Devuelve una copia de los campos admitidos; no se aplica nada antes de validar todo.
-  return {
-    name: data.name,
-    email: data.email,
-    phone: data.phone,
-    city: data.city,
-    title: data.title,
-    summary: data.summary,
-    skills: data.skills,
-    language: data.language,
-    style: data.style,
-    jobs: data.jobs.map(job => ({ company: job.company, position: job.position, dates: job.dates, details: job.details })),
-    education: data.education.map(item => ({ school: item.school, degree: item.degree, year: item.year }))
-  };
-}
-
-function importCVBackup(event) {
-  const input = event.target;
-  const file = input.files && input.files[0];
-  const status = $("backup-status");
-  if (!file) return;
-
-  // Evita cargar archivos inesperadamente grandes y conserva los datos actuales ante errores.
-  if (file.size > 1024 * 1024) {
-    status.textContent = "El archivo supera el límite de 1 MB; no se importó y tus datos siguen intactos.";
-    input.value = "";
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(String(reader.result || ""));
-      const data = validateCVBackup(parsed);
-
-      // Solo después de validar el archivo se sustituyen los campos actuales.
-      ["name", "email", "phone", "city", "title", "summary", "skills", "language", "style"]
-        .forEach(key => $(key).value = data[key]);
-      $("jobs").replaceChildren();
-      $("education").replaceChildren();
-      data.jobs.forEach(addJob);
-      data.education.forEach(addEducation);
-      generateCV();
-
-      try {
-        localStorage.setItem("jobflow_cv", JSON.stringify(data));
-        status.textContent = "Respaldo importado y guardado en este dispositivo.";
-      } catch (storageError) {
-        status.textContent = "Respaldo importado. No se pudo actualizar el guardado local del navegador.";
-      }
-    } catch (error) {
-      status.textContent = (error instanceof SyntaxError ? "El archivo no contiene JSON válido." : error.message) + " No se importó y tus datos actuales siguen intactos.";
-    } finally {
-      input.value = "";
-    }
-  };
-  reader.onerror = () => {
-    status.textContent = "No se pudo leer el archivo. Tus datos actuales siguen intactos.";
-    input.value = "";
-  };
-  reader.readAsText(file);
-}
-
-// Glosario local: se analizan solo términos conocidos y útiles para vacantes.
-// La normalización permite comparar variantes en español e inglés sin conexión.
+// Glosario único compartido por el analizador y la carta. Análisis local y sin APIs.
 const JOB_KEYWORDS = [
   { name: "Excel", terms: ["excel", "microsoft excel"] },
   { name: "Entrada de datos (data entry)", terms: ["data entry", "entrada de datos", "captura de datos"] },
@@ -477,16 +240,27 @@ const JOB_KEYWORDS = [
 ];
 
 function normalizeText(value) {
-  return String(value || "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+  return String(value || "").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 function containsPhrase(text, phrase) {
   return (" " + text + " ").includes(" " + normalizeText(phrase) + " ");
+}
+
+function getResumeKeywordEvidence(resume, keyword) {
+  const sources = [
+    { label: "habilidades del currículum", text: resume.skills },
+    { label: "resumen profesional", text: resume.summary },
+    { label: "perfil profesional", text: resume.title },
+    ...resume.jobs.flatMap(job => [
+      { label: "puesto " + (job.position.trim() || "anterior"), text: [job.position, job.details].filter(Boolean).join(" — ") }
+    ])
+  ];
+  return sources.filter(source => {
+    const normalized = normalizeText(source.text);
+    return keyword.terms.some(term => containsPhrase(normalized, term));
+  }).map(source => ({ label: source.label, text: source.text.trim() }));
 }
 
 function renderAnalysisList(parent, heading, items, emptyText) {
@@ -494,7 +268,6 @@ function renderAnalysisList(parent, heading, items, emptyText) {
   const title = document.createElement("h3");
   title.textContent = heading;
   section.appendChild(title);
-
   if (!items.length) {
     const p = document.createElement("p");
     p.textContent = emptyText;
@@ -515,68 +288,53 @@ function analyzeJob() {
   const description = normalizeText($("jobDescription").value);
   const output = $("analysis");
   output.replaceChildren();
+  if (!description) { output.textContent = "Primero pega una descripción de trabajo."; return; }
 
-  if (!description) {
-    output.textContent = "Primero pega una descripción de trabajo.";
-    return;
-  }
-
-  // Incluye habilidades, resumen, título y todos los puestos/funciones anteriores.
   const resume = collect();
   const resumeText = normalizeText([
-    resume.skills,
-    resume.summary,
-    resume.title,
+    resume.skills, resume.summary, resume.title,
     resume.jobs.map(job => [job.position, job.details, job.company].join(" ")).join(" "),
     resume.education.map(item => [item.degree, item.school].join(" ")).join(" ")
   ].join(" "));
-
-  const detected = JOB_KEYWORDS.filter(keyword =>
-    keyword.terms.some(term => containsPhrase(description, term))
-  );
-
+  const detected = JOB_KEYWORDS.filter(keyword => keyword.terms.some(term => containsPhrase(description, term)));
   if (!detected.length) {
     output.textContent = "No detecté palabras clave del glosario local en esta vacante. Prueba con otra descripción más completa; no se envían datos a ningún servicio.";
     return;
   }
-
   const found = detected.filter(keyword => keyword.terms.some(term => containsPhrase(resumeText, term)));
   const missing = detected.filter(keyword => !found.includes(keyword));
   const score = Math.round(found.length / detected.length * 100);
-
   const scoreHeading = document.createElement("h3");
   scoreHeading.className = "analysis-score";
   scoreHeading.textContent = "Compatibilidad por palabras clave detectadas: " + score + "%";
   output.appendChild(scoreHeading);
-
   const scoreNote = document.createElement("p");
   scoreNote.textContent = "Coinciden " + found.length + " de " + detected.length + " requisitos del glosario. Es una comparación orientativa, no una predicción de contratación.";
   output.appendChild(scoreNote);
-
   renderAnalysisList(output, "Requisitos encontrados en mi currículum", found.map(item => item.name), "No se encontraron requisitos del glosario en el currículum.");
   renderAnalysisList(output, "Requisitos que no se encontraron", missing.map(item => item.name), "Todos los requisitos detectados aparecen en alguna sección del currículum.");
   renderAnalysisList(output, "Palabras clave que puedo considerar agregar si realmente tengo esa experiencia", missing.map(item => item.name), "No hay palabras clave pendientes de revisar.");
-
   const recommendations = [];
-  if (missing.length) {
-    recommendations.push("Revisa los requisitos no encontrados y agrega solo los que puedas respaldar con experiencia, formación o habilidades reales.");
-  }
+  if (missing.length) recommendations.push("Revisa los requisitos no encontrados y agrega solo los que puedas respaldar con experiencia, formación o habilidades reales.");
   recommendations.push("Cuando sea cierto, describe en el resumen y en cada puesto cómo aplicaste esas habilidades y qué responsabilidades asumiste.");
-  recommendations.push("Añade logros concretos y verificables —por ejemplo, volumen procesado, precisión o mejoras— únicamente si puedes confirmarlos.");
-  recommendations.push("Usa en el currículum los términos de la vacante que describan fielmente tu experiencia; no agregues habilidades para elevar el porcentaje.");
+  recommendations.push("Añade logros concretos y verificables únicamente si puedes confirmarlos.");
+  recommendations.push("Usa los términos de la vacante solo cuando describan fielmente tu experiencia.");
   renderAnalysisList(output, "Recomendaciones para mejorar el currículum sin inventar experiencia", recommendations, "");
 }
 
 function getCoverLetterFacts(resume) {
-  const experience = resume.jobs
-    .map(job => ({
-      position: job.position.trim(),
-      company: job.company.trim(),
-      details: job.details.trim()
-    }))
-    .filter(job => job.position || job.company || job.details);
+  const experience = resume.jobs.map(job => ({
+    position: job.position.trim(), company: job.company.trim(), details: job.details.trim()
+  })).filter(job => job.position || job.company || job.details);
   const skills = resume.skills.split(/[,;\n]+/).map(skill => skill.trim()).filter(Boolean);
   return { experience, skills };
+}
+
+function getCoverLetterEvidence(resume, description) {
+  if (!description.trim()) return [];
+  const normalizedVacancy = normalizeText(description);
+  return JOB_KEYWORDS.filter(keyword => keyword.terms.some(term => containsPhrase(normalizedVacancy, term)))
+    .flatMap(keyword => getResumeKeywordEvidence(resume, keyword).map(evidence => ({ keyword, evidence })));
 }
 
 function generateCoverLetter() {
@@ -587,246 +345,179 @@ function generateCoverLetter() {
   const vacancy = $("letter-description").value.trim();
   const status = $("cover-letter-status");
   const facts = getCoverLetterFacts(resume);
+  const matchedEvidence = getCoverLetterEvidence(resume, vacancy);
+  const uniqueEvidence = [];
+  const seenEvidence = new Set();
+  matchedEvidence.forEach(item => {
+    const key = item.keyword.name + "|" + item.evidence.label + "|" + item.evidence.text;
+    if (!seenEvidence.has(key)) { seenEvidence.add(key); uniqueEvidence.push(item); }
+  });
+  const missingRequirements = vacancy.trim()
+    ? JOB_KEYWORDS.filter(keyword => keyword.terms.some(term => containsPhrase(normalizeText(vacancy), term)) && !matchedEvidence.some(item => item.keyword === keyword))
+    : [];
   const hasResumeInfo = Boolean(resume.name.trim() || resume.summary.trim() || resume.title.trim() || facts.experience.length || facts.skills.length);
-  const output = [];
+  const lines = [];
 
   if (language === "en") {
-    output.push("Dear Hiring Manager" + (company ? " at " + company : "") + ",", "");
-    if (position) {
-      output.push("I am writing to express my interest in the " + position + " position" + (company ? " at " + company : "") + ".");
-    } else {
-      output.push("I am writing to express my interest in an opportunity with your organization.");
-    }
-    output.push("");
-    if (resume.summary.trim()) {
-      output.push(resume.summary.trim());
-      output.push("");
-    } else if (resume.title.trim()) {
-      output.push("My professional profile is focused on " + resume.title.trim() + ".");
-      output.push("");
-    } else {
-      output.push("I would welcome the opportunity to discuss how my background may fit your team's needs.");
-      output.push("");
-    }
-    if (facts.experience.length) {
-      output.push("My resume includes the following relevant experience:");
+    lines.push("Dear Hiring Manager" + (company ? " at " + company : "") + ",", "");
+    lines.push(position
+      ? "I am writing to express my interest in the " + position + " position" + (company ? " at " + company : "") + "."
+      : "I am writing to express my interest in an opportunity with your organization.", "");
+    if (resume.summary.trim()) lines.push(resume.summary.trim(), "");
+    else if (resume.title.trim()) lines.push("My resume lists my professional focus as " + resume.title.trim() + ".", "");
+    if (uniqueEvidence.length) {
+      lines.push("The following information in my resume relates to terms in the job description:");
+      uniqueEvidence.forEach(item => lines.push("- " + item.keyword.name + " — " + item.evidence.label + ": “" + item.evidence.text + "”"));
+      lines.push("");
+    } else if (facts.experience.length) {
+      lines.push("My resume includes the following work history:");
       facts.experience.forEach(job => {
         const heading = [job.position, job.company].filter(Boolean).join(" at ");
-        output.push("- " + (heading || "Experience listed in my resume") + (job.details ? ": " + job.details : ""));
+        lines.push("- " + heading + (job.details ? ": " + job.details : ""));
       });
-      output.push("");
+      lines.push("");
+    } else if (facts.skills.length) {
+      lines.push("Skills listed in my resume include: " + facts.skills.join(", ") + ".", "");
     }
-    if (facts.skills.length) {
-      output.push("Skills listed in my resume include: " + facts.skills.join(", ") + ".");
-      output.push("");
-    }
-    if (vacancy) {
-      output.push("I have reviewed the job description and would be glad to discuss how the experience and skills documented in my resume relate to the role.");
-      output.push("");
-    }
-    output.push("Thank you for your time and consideration. I look forward to the opportunity to speak with you.", "", "Sincerely,", resume.name.trim() || "[Your name]");
-    status.textContent = hasResumeInfo
-      ? "Carta creada con los datos disponibles del currículum. Revisa y personaliza el texto antes de enviarlo."
-      : "No hay información de currículum disponible. Se generó una carta general y honesta; completa tu CV para personalizarla.";
+    lines.push("I would welcome the opportunity to discuss my background and learn more about your needs.", "", "Thank you for your time and consideration.", "", "Sincerely,", resume.name.trim() || "[Your name]");
+    status.textContent = !hasResumeInfo
+      ? "No hay información de CV disponible; se creó una carta general sin atribuirte habilidades. Completa tu currículum para personalizarla."
+      : missingRequirements.length
+        ? "Carta lista. No se atribuyeron los requisitos no encontrados en tu CV: " + missingRequirements.map(item => item.name).join(", ") + ". Revisa y edita antes de enviarla."
+        : "Carta lista con información del CV relacionada con la vacante. Revisa y edita antes de enviarla.";
   } else {
-    output.push("Estimado equipo de selección" + (company ? " de " + company : "") + ",", "");
-    if (position) {
-      output.push("Me dirijo a ustedes para expresar mi interés en el puesto de " + position + (company ? " en " + company : "") + ".");
-    } else {
-      output.push("Me dirijo a ustedes para expresar mi interés en una oportunidad en su organización.");
-    }
-    output.push("");
-    if (resume.summary.trim()) {
-      output.push(resume.summary.trim());
-      output.push("");
-    } else if (resume.title.trim()) {
-      output.push("Mi perfil profesional está orientado a " + resume.title.trim() + ".");
-      output.push("");
-    } else {
-      output.push("Me gustaría conversar sobre cómo mi trayectoria puede responder a las necesidades de su equipo.");
-      output.push("");
-    }
-    if (facts.experience.length) {
-      output.push("En mi currículum incluyo la siguiente experiencia relevante:");
+    lines.push("Estimado equipo de selección" + (company ? " de " + company : "") + ",", "");
+    lines.push(position
+      ? "Me dirijo a ustedes para expresar mi interés en el puesto de " + position + (company ? " en " + company : "") + "."
+      : "Me dirijo a ustedes para expresar mi interés en una oportunidad en su organización.", "");
+    if (resume.summary.trim()) lines.push(resume.summary.trim(), "");
+    else if (resume.title.trim()) lines.push("En mi currículum indico mi perfil profesional como " + resume.title.trim() + ".", "");
+    if (uniqueEvidence.length) {
+      lines.push("La siguiente información de mi currículum se relaciona con términos de la vacante:");
+      uniqueEvidence.forEach(item => lines.push("- " + item.keyword.name + " — " + item.evidence.label + ": «" + item.evidence.text + "»"));
+      lines.push("");
+    } else if (facts.experience.length) {
+      lines.push("Mi currículum incluye la siguiente trayectoria laboral:");
       facts.experience.forEach(job => {
         const heading = [job.position, job.company].filter(Boolean).join(" en ");
-        output.push("- " + (heading || "Experiencia incluida en mi currículum") + (job.details ? ": " + job.details : ""));
+        lines.push("- " + heading + (job.details ? ": " + job.details : ""));
       });
-      output.push("");
+      lines.push("");
+    } else if (facts.skills.length) {
+      lines.push("Entre las habilidades que he incluido en mi currículum se encuentran: " + facts.skills.join(", ") + ".", "");
     }
-    if (facts.skills.length) {
-      output.push("Entre las habilidades que he incluido en mi currículum se encuentran: " + facts.skills.join(", ") + ".");
-      output.push("");
-    }
-    if (vacancy) {
-      output.push("He revisado la descripción de la vacante y me gustaría conversar sobre cómo la experiencia y las habilidades documentadas en mi currículum se relacionan con el puesto.");
-      output.push("");
-    }
-    output.push("Gracias por su tiempo y consideración. Quedo a su disposición para conversar.", "", "Atentamente,", resume.name.trim() || "[Tu nombre]");
-    status.textContent = hasResumeInfo
-      ? "Carta creada con los datos disponibles del currículum. Revísala y personalízala antes de enviarla."
-      : "No hay información de currículum disponible. Se generó una carta general y honesta; completa tu CV para personalizarla.";
+    lines.push("Quedo a su disposición para conversar sobre mi trayectoria y conocer mejor las necesidades del puesto.", "", "Gracias por su tiempo y consideración.", "", "Atentamente,", resume.name.trim() || "[Tu nombre]");
+    status.textContent = !hasResumeInfo
+      ? "No hay información de CV disponible; se creó una carta general sin atribuirte habilidades. Completa tu currículum para personalizarla."
+      : missingRequirements.length
+        ? "Carta lista. No se atribuyeron los requisitos no encontrados en tu CV: " + missingRequirements.map(item => item.name).join(", ") + ". Revísala y edítala antes de enviarla."
+        : "Carta lista con información del CV relacionada con la vacante. Revísala y edítala antes de enviarla.";
   }
-
-  $("cover-letter-text").value = output.join("\n");
+  $("cover-letter-text").value = lines.join("\n");
 }
 
 async function copyCoverLetter() {
   const text = $("cover-letter-text").value.trim();
   const status = $("cover-letter-status");
-  if (!text) {
-    status.textContent = "Primero genera o escribe una carta para poder copiarla.";
-    return;
-  }
+  if (!text) { status.textContent = "Primero genera o escribe una carta para poder copiarla."; return; }
   try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-    } else {
+    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+    else {
       const field = $("cover-letter-text");
-      field.focus();
-      field.select();
+      field.focus(); field.select();
       if (!document.execCommand("copy")) throw new Error("copy unavailable");
       field.setSelectionRange(field.value.length, field.value.length);
     }
     status.textContent = "Carta copiada al portapapeles.";
   } catch (error) {
-    status.textContent = "No se pudo copiar automáticamente. Selecciona el texto de la carta y cópialo manualmente.";
+    status.textContent = "No se pudo copiar automáticamente. Selecciona la carta y cópiala manualmente.";
   }
 }
 
 function downloadCoverLetter() {
   const text = $("cover-letter-text").value.trim();
   const status = $("cover-letter-status");
-  if (!text) {
-    status.textContent = "Primero genera o escribe una carta para descargarla.";
-    return;
-  }
+  if (!text) { status.textContent = "Primero genera o escribe una carta para descargarla."; return; }
   const blob = new Blob(["\uFEFF", text], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
   link.download = "carta-presentacion-jobflow.txt";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+  document.body.appendChild(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   status.textContent = "Carta descargada como archivo TXT.";
 }
 
-// Glosario local: se analizan solo términos conocidos y útiles para vacantes.
-// La normalización permite comparar variantes en español e inglés sin conexión.
-const JOB_KEYWORDS = [
-  { name: "Excel", terms: ["excel", "microsoft excel"] },
-  { name: "Entrada de datos (data entry)", terms: ["data entry", "entrada de datos", "captura de datos"] },
-  { name: "Inventario", terms: ["inventory", "inventario", "control de inventario"] },
-  { name: "Control de calidad", terms: ["quality control", "quality assurance", "control de calidad", "aseguramiento de calidad"] },
-  { name: "Montacargas (forklift)", terms: ["forklift", "fork lift", "montacargas", "montacarga"] },
-  { name: "Producción", terms: ["production", "produccion", "manufacturing", "manufactura"] },
-  { name: "Seguridad", terms: ["safety", "seguridad", "workplace safety", "seguridad laboral"] },
-  { name: "Informes y reportes", terms: ["reporting", "reports", "reportes", "informes", "elaboracion de informes"] },
-  { name: "Comunicación", terms: ["communication", "comunicacion", "verbal communication", "comunicacion verbal"] },
-  { name: "Microsoft Office", terms: ["microsoft office", "ms office"] },
-  { name: "Google Sheets", terms: ["google sheets", "hojas de calculo de google"] },
-  { name: "Almacén", terms: ["warehouse", "almacen", "bodega"] },
-  { name: "Recepción y despacho", terms: ["shipping and receiving", "shipping", "receiving", "envios", "recepcion de mercancia", "despacho"] },
-  { name: "Control de calidad de producción", terms: ["production quality", "inspeccion de calidad", "quality inspection"] },
-  { name: "Trabajo en equipo", terms: ["teamwork", "team work", "trabajo en equipo"] },
-  { name: "Atención al detalle", terms: ["attention to detail", "detail oriented", "atencion al detalle"] },
-  { name: "Manejo de materiales", terms: ["material handling", "manejo de materiales"] },
-  { name: "Empaque", terms: ["packaging", "packing", "empaque"] },
-  { name: "Mantenimiento", terms: ["maintenance", "mantenimiento"] },
-  { name: "Liderazgo", terms: ["leadership", "liderazgo", "supervision", "supervision de personal"] }
-];
+function openCVBackupPicker() { $("backup-file").click(); }
 
-function normalizeText(value) {
-  return String(value || "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+// Exporta e importa respaldos localmente; no se usa ningún servicio externo.
+function exportCVBackup() {
+  const backup = { app: "jobflow-ai-cv", version: 1, exportedAt: new Date().toISOString(), data: collect() };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url; link.download = "jobflow-cv-respaldo.json";
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $("backup-status").textContent = "Respaldo JSON descargado. Guárdalo en un lugar seguro.";
 }
 
-function containsPhrase(text, phrase) {
-  return (" " + text + " ").includes(" " + normalizeText(phrase) + " ");
+function validateCVBackup(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value) || value.app !== "jobflow-ai-cv" || value.version !== 1 || !value.data || typeof value.data !== "object" || Array.isArray(value.data)) {
+    throw new Error("El archivo no tiene el formato de respaldo de JOBFLOW AI.");
+  }
+  const data = value.data;
+  const textFields = ["name", "email", "phone", "city", "title", "summary", "skills", "language", "style"];
+  textFields.forEach(key => {
+    if (typeof data[key] !== "string" || data[key].length > 50000) throw new Error("El respaldo contiene un campo inválido: " + key + ".");
+  });
+  if (!["modern", "classic", "simple"].includes(data.style)) throw new Error("El diseño del currículum del respaldo no es válido.");
+  if (!Array.isArray(data.jobs) || data.jobs.length > 100 || !Array.isArray(data.education) || data.education.length > 100) {
+    throw new Error("Las listas de experiencia o educación no son válidas.");
+  }
+  const validateEntries = (entries, fields, label) => entries.forEach((entry, index) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry) || fields.some(field => typeof entry[field] !== "string" || entry[field].length > 50000)) {
+      throw new Error("El elemento " + (index + 1) + " de " + label + " no es válido.");
+    }
+  });
+  validateEntries(data.jobs, ["company", "position", "dates", "details"], "experiencia");
+  validateEntries(data.education, ["school", "degree", "year"], "educación");
+  return {
+    name: data.name, email: data.email, phone: data.phone, city: data.city, title: data.title,
+    summary: data.summary, skills: data.skills, language: data.language, style: data.style,
+    jobs: data.jobs.map(job => ({ company: job.company, position: job.position, dates: job.dates, details: job.details })),
+    education: data.education.map(item => ({ school: item.school, degree: item.degree, year: item.year }))
+  };
 }
 
-function renderAnalysisList(parent, heading, items, emptyText) {
-  const section = document.createElement("section");
-  const title = document.createElement("h3");
-  title.textContent = heading;
-  section.appendChild(title);
-
-  if (!items.length) {
-    const p = document.createElement("p");
-    p.textContent = emptyText;
-    section.appendChild(p);
-  } else {
-    const list = document.createElement("ul");
-    items.forEach(item => {
-      const li = document.createElement("li");
-      li.textContent = item;
-      list.appendChild(li);
-    });
-    section.appendChild(list);
+function importCVBackup(event) {
+  const input = event.target;
+  const file = input.files && input.files[0];
+  const status = $("backup-status");
+  if (!file) return;
+  if (file.size > 1024 * 1024) {
+    status.textContent = "El archivo supera el límite de 1 MB; no se importó y tus datos siguen intactos.";
+    input.value = ""; return;
   }
-  parent.appendChild(section);
-}
-
-function analyzeJob() {
-  const description = normalizeText($("jobDescription").value);
-  const output = $("analysis");
-  output.replaceChildren();
-
-  if (!description) {
-    output.textContent = "Primero pega una descripción de trabajo.";
-    return;
-  }
-
-  // Incluye habilidades, resumen, título y todos los puestos/funciones anteriores.
-  const resume = collect();
-  const resumeText = normalizeText([
-    resume.skills,
-    resume.summary,
-    resume.title,
-    resume.jobs.map(job => [job.position, job.details, job.company].join(" ")).join(" "),
-    resume.education.map(item => [item.degree, item.school].join(" ")).join(" ")
-  ].join(" "));
-
-  const detected = JOB_KEYWORDS.filter(keyword =>
-    keyword.terms.some(term => containsPhrase(description, term))
-  );
-
-  if (!detected.length) {
-    output.textContent = "No detecté palabras clave del glosario local en esta vacante. Prueba con otra descripción más completa; no se envían datos a ningún servicio.";
-    return;
-  }
-
-  const found = detected.filter(keyword => keyword.terms.some(term => containsPhrase(resumeText, term)));
-  const missing = detected.filter(keyword => !found.includes(keyword));
-  const score = Math.round(found.length / detected.length * 100);
-
-  const scoreHeading = document.createElement("h3");
-  scoreHeading.className = "analysis-score";
-  scoreHeading.textContent = "Compatibilidad por palabras clave detectadas: " + score + "%";
-  output.appendChild(scoreHeading);
-
-  const scoreNote = document.createElement("p");
-  scoreNote.textContent = "Coinciden " + found.length + " de " + detected.length + " requisitos del glosario. Es una comparación orientativa, no una predicción de contratación.";
-  output.appendChild(scoreNote);
-
-  renderAnalysisList(output, "Requisitos encontrados en mi currículum", found.map(item => item.name), "No se encontraron requisitos del glosario en el currículum.");
-  renderAnalysisList(output, "Requisitos que no se encontraron", missing.map(item => item.name), "Todos los requisitos detectados aparecen en alguna sección del currículum.");
-  renderAnalysisList(output, "Palabras clave que puedo considerar agregar si realmente tengo esa experiencia", missing.map(item => item.name), "No hay palabras clave pendientes de revisar.");
-
-  const recommendations = [];
-  if (missing.length) {
-    recommendations.push("Revisa los requisitos no encontrados y agrega solo los que puedas respaldar con experiencia, formación o habilidades reales.");
-  }
-  recommendations.push("Cuando sea cierto, describe en el resumen y en cada puesto cómo aplicaste esas habilidades y qué responsabilidades asumiste.");
-  recommendations.push("Añade logros concretos y verificables —por ejemplo, volumen procesado, precisión o mejoras— únicamente si puedes confirmarlos.");
-  recommendations.push("Usa en el currículum los términos de la vacante que describan fielmente tu experiencia; no agregues habilidades para elevar el porcentaje.");
-  renderAnalysisList(output, "Recomendaciones para mejorar el currículum sin inventar experiencia", recommendations, "");
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = validateCVBackup(JSON.parse(String(reader.result || "")));
+      ["name", "email", "phone", "city", "title", "summary", "skills", "language", "style"].forEach(key => $(key).value = data[key]);
+      $("jobs").replaceChildren(); $("education").replaceChildren();
+      data.jobs.forEach(addJob); data.education.forEach(addEducation); generateCV();
+      try {
+        localStorage.setItem("jobflow_cv", JSON.stringify(data));
+        status.textContent = "Respaldo importado y guardado en este dispositivo.";
+      } catch (storageError) {
+        status.textContent = "Respaldo importado. No se pudo actualizar el guardado local del navegador.";
+      }
+    } catch (error) {
+      status.textContent = (error instanceof SyntaxError ? "El archivo no contiene JSON válido." : error.message) + " No se importó y tus datos actuales siguen intactos.";
+    } finally { input.value = ""; }
+  };
+  reader.onerror = () => { status.textContent = "No se pudo leer el archivo. Tus datos actuales siguen intactos."; input.value = ""; };
+  reader.readAsText(file);
 }
 
 addJob();
