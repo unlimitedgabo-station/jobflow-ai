@@ -79,7 +79,17 @@
       padding-bottom: 5px;
       margin-top: 22px;
     }
+    #analysis { overflow-wrap: anywhere; }
+    #analysis h3 { margin: 18px 0 8px; }
+    #analysis ul { padding-left: 22px; }
+    #analysis li { margin: 5px 0; }
+    .analysis-score { color: var(--accent); font-size: 1.4rem; font-weight: 700; }
     .hidden { display: none; }
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      .panel { padding: 14px; }
+      #result { padding: 20px 16px; }
+    }
     @media print {
       body { background: white; padding: 0; }
       main > *:not(#result) { display: none !important; }
@@ -144,10 +154,11 @@
 
   <section class="panel">
     <h2>Analizador de empleo</h2>
-    <p class="sub">Pega una descripción de trabajo para comparar sus palabras clave con tus habilidades.</p>
+    <p class="sub">Compara las palabras clave de la vacante con todas las secciones de tu currículum. El análisis se realiza en este dispositivo y no envía tus datos.</p>
+    <label for="jobDescription">Descripción del empleo</label>
     <textarea id="jobDescription" placeholder="Pega aquí la descripción del empleo..."></textarea>
     <button type="button" onclick="analyzeJob()">Analizar compatibilidad</button>
-    <div id="analysis"></div>
+    <div id="analysis" aria-live="polite"></div>
   </section>
 
   <section class="panel">
@@ -298,30 +309,120 @@ function downloadCV() {
   window.print();
 }
 
+// Glosario local: se analizan solo términos conocidos y útiles para vacantes.
+// La normalización permite comparar variantes en español e inglés sin conexión.
+const JOB_KEYWORDS = [
+  { name: "Excel", terms: ["excel", "microsoft excel"] },
+  { name: "Entrada de datos (data entry)", terms: ["data entry", "entrada de datos", "captura de datos"] },
+  { name: "Inventario", terms: ["inventory", "inventario", "control de inventario"] },
+  { name: "Control de calidad", terms: ["quality control", "quality assurance", "control de calidad", "aseguramiento de calidad"] },
+  { name: "Montacargas (forklift)", terms: ["forklift", "fork lift", "montacargas", "montacarga"] },
+  { name: "Producción", terms: ["production", "produccion", "manufacturing", "manufactura"] },
+  { name: "Seguridad", terms: ["safety", "seguridad", "workplace safety", "seguridad laboral"] },
+  { name: "Informes y reportes", terms: ["reporting", "reports", "reportes", "informes", "elaboracion de informes"] },
+  { name: "Comunicación", terms: ["communication", "comunicacion", "verbal communication", "comunicacion verbal"] },
+  { name: "Microsoft Office", terms: ["microsoft office", "ms office"] },
+  { name: "Google Sheets", terms: ["google sheets", "hojas de calculo de google"] },
+  { name: "Almacén", terms: ["warehouse", "almacen", "bodega"] },
+  { name: "Recepción y despacho", terms: ["shipping and receiving", "shipping", "receiving", "envios", "recepcion de mercancia", "despacho"] },
+  { name: "Control de calidad de producción", terms: ["production quality", "inspeccion de calidad", "quality inspection"] },
+  { name: "Trabajo en equipo", terms: ["teamwork", "team work", "trabajo en equipo"] },
+  { name: "Atención al detalle", terms: ["attention to detail", "detail oriented", "atencion al detalle"] },
+  { name: "Manejo de materiales", terms: ["material handling", "manejo de materiales"] },
+  { name: "Empaque", terms: ["packaging", "packing", "empaque"] },
+  { name: "Mantenimiento", terms: ["maintenance", "mantenimiento"] },
+  { name: "Liderazgo", terms: ["leadership", "liderazgo", "supervision", "supervision de personal"] }
+];
+
+function normalizeText(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function containsPhrase(text, phrase) {
+  return (" " + text + " ").includes(" " + normalizeText(phrase) + " ");
+}
+
+function renderAnalysisList(parent, heading, items, emptyText) {
+  const section = document.createElement("section");
+  const title = document.createElement("h3");
+  title.textContent = heading;
+  section.appendChild(title);
+
+  if (!items.length) {
+    const p = document.createElement("p");
+    p.textContent = emptyText;
+    section.appendChild(p);
+  } else {
+    const list = document.createElement("ul");
+    items.forEach(item => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      list.appendChild(li);
+    });
+    section.appendChild(list);
+  }
+  parent.appendChild(section);
+}
+
 function analyzeJob() {
-  const description = $("jobDescription").value.toLowerCase();
-  const skills = $("skills").value.toLowerCase()
-    .split(",").map(s => s.trim()).filter(Boolean);
+  const description = normalizeText($("jobDescription").value);
+  const output = $("analysis");
+  output.replaceChildren();
 
-  if (!description.trim()) {
-    $("analysis").textContent = "Primero pega una descripción de trabajo.";
-    return;
-  }
-  if (!skills.length) {
-    $("analysis").textContent = "Agrega tus habilidades para poder compararlas.";
+  if (!description) {
+    output.textContent = "Primero pega una descripción de trabajo.";
     return;
   }
 
-  const matched = skills.filter(s => description.includes(s));
-  const missing = skills.filter(s => !description.includes(s));
-  const score = Math.round(matched.length / skills.length * 100);
+  // Incluye habilidades, resumen, título y todos los puestos/funciones anteriores.
+  const resume = collect();
+  const resumeText = normalizeText([
+    resume.skills,
+    resume.summary,
+    resume.title,
+    resume.jobs.map(job => [job.position, job.details, job.company].join(" ")).join(" "),
+    resume.education.map(item => [item.degree, item.school].join(" ")).join(" ")
+  ].join(" "));
 
-  $("analysis").innerHTML = `
-    <h3>Coincidencia de habilidades: ${score}%</h3>
-    <p><strong>Coinciden:</strong> ${escapeHTML(matched.join(", ") || "Ninguna")}</p>
-    <p><strong>No aparecen:</strong> ${escapeHTML(missing.join(", ") || "Ninguna")}</p>
-    <p>Este resultado es una comparación sencilla de palabras clave, no una predicción de contratación.</p>
-  `;
+  const detected = JOB_KEYWORDS.filter(keyword =>
+    keyword.terms.some(term => containsPhrase(description, term))
+  );
+
+  if (!detected.length) {
+    output.textContent = "No detecté palabras clave del glosario local en esta vacante. Prueba con otra descripción más completa; no se envían datos a ningún servicio.";
+    return;
+  }
+
+  const found = detected.filter(keyword => keyword.terms.some(term => containsPhrase(resumeText, term)));
+  const missing = detected.filter(keyword => !found.includes(keyword));
+  const score = Math.round(found.length / detected.length * 100);
+
+  const scoreHeading = document.createElement("h3");
+  scoreHeading.className = "analysis-score";
+  scoreHeading.textContent = "Compatibilidad por palabras clave detectadas: " + score + "%";
+  output.appendChild(scoreHeading);
+
+  const scoreNote = document.createElement("p");
+  scoreNote.textContent = "Coinciden " + found.length + " de " + detected.length + " requisitos del glosario. Es una comparación orientativa, no una predicción de contratación.";
+  output.appendChild(scoreNote);
+
+  renderAnalysisList(output, "Requisitos encontrados en mi currículum", found.map(item => item.name), "No se encontraron requisitos del glosario en el currículum.");
+  renderAnalysisList(output, "Requisitos que no se encontraron", missing.map(item => item.name), "Todos los requisitos detectados aparecen en alguna sección del currículum.");
+  renderAnalysisList(output, "Palabras clave que puedo considerar agregar si realmente tengo esa experiencia", missing.map(item => item.name), "No hay palabras clave pendientes de revisar.");
+
+  const recommendations = [];
+  if (missing.length) {
+    recommendations.push("Revisa los requisitos no encontrados y agrega solo los que puedas respaldar con experiencia, formación o habilidades reales.");
+  }
+  recommendations.push("Cuando sea cierto, describe en el resumen y en cada puesto cómo aplicaste esas habilidades y qué responsabilidades asumiste.");
+  recommendations.push("Añade logros concretos y verificables —por ejemplo, volumen procesado, precisión o mejoras— únicamente si puedes confirmarlos.");
+  recommendations.push("Usa en el currículum los términos de la vacante que describan fielmente tu experiencia; no agregues habilidades para elevar el porcentaje.");
+  renderAnalysisList(output, "Recomendaciones para mejorar el currículum sin inventar experiencia", recommendations, "");
 }
 
 addJob();
