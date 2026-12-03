@@ -1,58 +1,774 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
-  <title>JOBFLOW AI | Encuentra tu futuro</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #101827;
-      color: white;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-    }
-    main {
-      width: 100%;
-      max-width: 520px;
-      text-align: center;
-      padding: 35px 22px;
-      background: #1c293b;
-      border: 1px solid #34445b;
-      border-radius: 20px;
-    }
-    .logo { font-size: 42px; }
-    h1 { font-size: 34px; margin-bottom: 12px; }
-    h1 span { color: #38bdf8; }
-    p { color: #cbd5e1; line-height: 1.6; }
-    button {
-      margin-top: 18px;
-      padding: 14px 24px;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A1428">
+<meta name="description" content="JobFlow AI: busca empleo, crea tu currículum y prepara entrevistas. / Find jobs, build your resume and practice interviews.">
+<title>JobFlow AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232F6BFF'/%3E%3Cpath d='M9 17l5 5 9-11' fill='none' stroke='%232EE59D' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0A1428;
+    --bg-2: #0E1B36;
+    --panel: #12233F;
+    --line: #223559;
+    --text: #EAF0FF;
+    --muted: #9AAAD0;
+    --blue: #2F6BFF;
+    --blue-soft: #7BA0FF;
+    --green: #2EE59D;
+    --r-lg: 24px;
+    --r-md: 16px;
+    --r-sm: 10px;
+    --font-display: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    scroll-padding-top: 84px;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  p { margin: 0; }
+  a { color: inherit; }
+
+  :focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: rgba(10, 20, 40, 0.92);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.01em;
+  }
+  .logo svg { display: block; }
+  .logo-ai {
+    margin-left: 6px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--green);
+    color: var(--bg);
+    font-size: 0.8em;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 20px 16px;
+  }
+  .site-header.open .nav { display: block; }
+  .nav a {
+    display: block;
+    padding: 12px 4px;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 500;
+    border-bottom: 1px solid var(--line);
+  }
+  .nav a:last-child { border-bottom: 0; }
+
+  .lang {
+    margin-left: auto;
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg-2);
+  }
+  .lang button {
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    min-width: 44px;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .lang button[aria-pressed="true"] {
+    background: var(--blue);
+    color: #fff;
+  }
+
+  .menu-btn {
+    width: 44px;
+    height: 44px;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  @media (min-width: 760px) {
+    .menu-btn { display: none; }
+    .nav {
+      display: flex;
+      position: static;
+      background: transparent;
       border: 0;
-      border-radius: 10px;
-      background: #0284c7;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
+      padding: 0;
+      gap: 4px;
+      margin-left: 28px;
     }
-  </style>
+    .nav a {
+      border: 0;
+      padding: 8px 12px;
+      border-radius: var(--r-sm);
+      color: var(--muted);
+    }
+    .nav a:hover { color: var(--text); background: var(--bg-2); }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    padding: 48px 0 40px;
+  }
+  .hero-grid {
+    display: grid;
+    gap: 36px;
+  }
+  .hero h1 {
+    font-size: clamp(2.1rem, 7vw, 3.7rem);
+    font-weight: 800;
+    max-width: 14ch;
+  }
+  .hero-text {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 46ch;
+  }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--green); color: var(--bg); }
+  .btn-primary:hover { background: #5af0b4; }
+  .btn-outline { border-color: var(--blue); color: var(--blue-soft); background: transparent; }
+  .btn-outline:hover { background: rgba(47, 107, 255, 0.14); }
+
+  /* Application board (the memorable element) */
+  .board {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 18px;
+  }
+  .board-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .board-head h2 {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .tag {
+    flex: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .col h3 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex: none; }
+  .col-offer .dot { background: var(--green); }
+  .job {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 10px;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+  .job small { display: block; color: var(--muted); font-size: 0.75rem; margin-top: 2px; }
+  .col-offer .job { border-color: var(--green); }
+
+  @media (min-width: 900px) {
+    .hero { padding: 80px 0 64px; }
+    .hero-grid { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 56px; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .hero-copy { animation: rise 0.6s ease both; }
+    .board     { animation: rise 0.6s ease 0.15s both; }
+  }
+
+  /* ---------- Tools ---------- */
+  .section { padding: 48px 0; }
+  .section-head { margin-bottom: 28px; }
+  .section-head h2 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); font-weight: 700; }
+  .section-head p { margin-top: 10px; color: var(--muted); max-width: 52ch; }
+
+  .tools {
+    display: grid;
+    gap: 16px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card-main {
+    border-radius: var(--r-lg);
+    border-color: var(--blue);
+    padding: 28px;
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: rgba(47, 107, 255, 0.18);
+    color: var(--blue-soft);
+  }
+  .card-main .icon { background: var(--blue); color: #fff; }
+  .card h3 { font-size: 1.2rem; font-weight: 700; }
+  .card-main h3 { font-size: 1.55rem; }
+  .card p { color: var(--muted); }
+  .card .btn { margin-top: auto; align-self: flex-start; }
+
+  .search {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .search input {
+    width: 100%;
+    min-height: 50px;
+    padding: 0 16px;
+    font: inherit;
+    font-size: 1rem; /* 16px avoids zoom on iPhone */
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .search input::placeholder { color: #6F82AD; }
+  .search input:focus-visible { outline-offset: 1px; border-color: var(--green); }
+
+  @media (min-width: 560px) {
+    .search { flex-direction: row; }
+    .search input { flex: 1; }
+  }
+  @media (min-width: 900px) {
+    .tools {
+      grid-template-columns: 1.4fr 1fr;
+      grid-template-rows: auto auto;
+    }
+    .card-main { grid-row: span 2; }
+  }
+
+  /* ---------- Roadmap ---------- */
+  .roadmap { border-top: 1px solid var(--line); }
+  .rm-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 20px;
+  }
+  .rm-list li {
+    padding-left: 18px;
+    border-left: 3px solid var(--green);
+  }
+  .rm-list strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    margin-bottom: 2px;
+  }
+  .rm-list span { color: var(--muted); }
+  @media (min-width: 760px) {
+    .rm-list { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  }
+
+  /* ---------- Footer ---------- */
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding: 24px 0 32px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+    max-width: 420px;
+    padding: 14px 18px;
+    background: var(--bg-2);
+    border: 1px solid var(--green);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    font-weight: 500;
+    z-index: 30;
+  }
+  .toast[hidden] { display: none; }
+</style>
 </head>
+
 <body>
-  <main>
-    <div class="logo">🚀</div>
-    <h1>JOBFLOW <span>AI</span></h1>
-    <p>Tu próximo trabajo comienza aquí.</p>
-    <p>Your next opportunity starts here.</p>
-    <button onclick="alert('JOBFLOW AI está comenzando 🚀')">
-      Comenzar / Get Started
+
+<header class="site-header" id="top">
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="JOBFLOW AI">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#2F6BFF"/>
+        <path d="M9 17l5 5 9-11" fill="none" stroke="#2EE59D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>JOBFLOW<span class="logo-ai">AI</span></span>
+    </a>
+
+    <nav class="nav" id="nav" data-i18n-aria="nav_label" aria-label="Navegación principal">
+      <a href="#top" data-i18n="nav_home">Inicio</a>
+      <a href="#tools" data-i18n="nav_tools">Herramientas</a>
+      <a href="#roadmap" data-i18n="nav_roadmap">Próximamente</a>
+    </nav>
+
+    <div class="lang" role="group" data-i18n-aria="lang_label" aria-label="Idioma">
+      <button type="button" data-lang="es" aria-pressed="true">ES</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav" data-i18n-aria="menu_label" aria-label="Abrir menú">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16"/>
+      </svg>
     </button>
-    <p>Tu futuro. Tus oportunidades. Un solo lugar.</p>
-  </main>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 data-i18n="hero_title">Tu búsqueda de empleo, en un solo lugar.</h1>
+        <p class="hero-text" data-i18n="hero_text">Encuentra ofertas, crea tu currículum y practica entrevistas. Gratis y desde tu teléfono.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#tools" data-i18n="hero_cta1">Ver herramientas</a>
+          <a class="btn btn-outline" href="#roadmap" data-i18n="hero_cta2">Ver lo que viene</a>
+        </div>
+      </div>
+
+      <div class="board" aria-labelledby="board-title">
+        <div class="board-head">
+          <h2 id="board-title" data-i18n="board_title">Así organizarás tus solicitudes</h2>
+          <span class="tag" data-i18n="board_sample">Ejemplo</span>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <h3><span class="dot"></span><span data-i18n="col_saved">Guardadas</span></h3>
+            <div class="job"><span data-i18n="job_sales">Ventas</span><small data-i18n="company_a">Empresa A</small></div>
+            <div class="job"><span data-i18n="job_support">Soporte</span><small data-i18n="company_b">Empresa B</small></div>
+          </div>
+          <div class="col">
+            <h3><span class="dot"></span><span data-i18n="col_interview">Entrevista</span></h3>
+            <div class="job"><span data-i18n="job_design">Diseño</span><small data-i18n="company_c">Empresa C</small></div>
+          </div>
+          <div class="col col-offer">
+            <h3><span class="dot"></span><span data-i18n="col_offer">Oferta</span></h3>
+            <div class="job"><span data-i18n="job_support">Soporte</span><small data-i18n="company_d">Empresa D</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tools -->
+  <section class="section" id="tools">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="tools_title">Herramientas</h2>
+        <p data-i18n="tools_intro">Todo lo que necesitas para conseguir trabajo, sin pagar suscripciones.</p>
+      </div>
+
+      <div class="tools">
+        <article class="card card-main">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            </span>
+            <span class="tag" data-i18n="soon_chip">Próximamente</span>
+          </div>
+          <h3 data-i18n="card_search_title">Buscar empleo</h3>
+          <p data-i18n="card_search_text">Escribe el puesto que quieres y verás ofertas reales en un solo lugar.</p>
+          <form class="search" id="search-form">
+            <input type="search" id="search-input" data-i18n-placeholder="search_placeholder" placeholder="Ej: asistente administrativo" data-i18n-aria="search_label" aria-label="Puesto de trabajo">
+            <button class="btn btn-primary" type="submit" data-i18n="search_btn">Buscar</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+            </span>
+            <span class="tag" data-i18n="soon_chip">Próximamente</span>
+          </div>
+          <h3 data-i18n="card_cv_title">Crear currículum</h3>
+          <p data-i18n="card_cv_text">Llena tus datos y descarga un currículum profesional en PDF.</p>
+          <button class="btn btn-outline soon-btn" type="button" data-i18n="card_cv_btn">Crear currículum</button>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h4"/></svg>
+            </span>
+            <span class="tag" data-i18n="soon_chip">Próximamente</span>
+          </div>
+          <h3 data-i18n="card_prep_title">Preparar entrevistas</h3>
+          <p data-i18n="card_prep_text">Practica preguntas comunes y mejora tus respuestas antes del gran día.</p>
+          <button class="btn btn-outline soon-btn" type="button" data-i18n="card_prep_btn">Practicar ahora</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roadmap -->
+  <section class="section roadmap" id="roadmap">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="roadmap_title">Lo que viene</h2>
+        <p data-i18n="roadmap_intro">Estamos construyendo JobFlow AI paso a paso.</p>
+      </div>
+      <ul class="rm-list">
+        <li>
+          <strong data-i18n="rm1_title">Organizador de solicitudes</strong>
+          <span data-i18n="rm1_text">Guarda cada empleo y sigue su estado hasta la oferta.</span>
+        </li>
+        <li>
+          <strong data-i18n="rm2_title">Certificaciones gratuitas</strong>
+          <span data-i18n="rm2_text">Cursos sin costo que suman a tu currículum.</span>
+        </li>
+        <li>
+          <strong data-i18n="rm3_title">Recomendaciones de empleo</strong>
+          <span data-i18n="rm3_text">Ofertas sugeridas según tus habilidades.</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p data-i18n="footer_text">© 2026 JobFlow AI. Proyecto en construcción.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+  // ---------- Textos en español e inglés ----------
+  var I18N = {
+    es: {
+      nav_label: "Navegación principal",
+      nav_home: "Inicio",
+      nav_tools: "Herramientas",
+      nav_roadmap: "Próximamente",
+      lang_label: "Idioma",
+      menu_label: "Abrir menú",
+      hero_title: "Tu búsqueda de empleo, en un solo lugar.",
+      hero_text: "Encuentra ofertas, crea tu currículum y practica entrevistas. Gratis y desde tu teléfono.",
+      hero_cta1: "Ver herramientas",
+      hero_cta2: "Ver lo que viene",
+      board_title: "Así organizarás tus solicitudes",
+      board_sample: "Ejemplo",
+      col_saved: "Guardadas",
+      col_interview: "Entrevista",
+      col_offer: "Oferta",
+      job_sales: "Ventas",
+      job_support: "Soporte",
+      job_design: "Diseño",
+      company_a: "Empresa A",
+      company_b: "Empresa B",
+      company_c: "Empresa C",
+      company_d: "Empresa D",
+      tools_title: "Herramientas",
+      tools_intro: "Todo lo que necesitas para conseguir trabajo, sin pagar suscripciones.",
+      soon_chip: "Próximamente",
+      card_search_title: "Buscar empleo",
+      card_search_text: "Escribe el puesto que quieres y verás ofertas reales en un solo lugar.",
+      search_placeholder: "Ej: asistente administrativo",
+      search_label: "Puesto de trabajo",
+      search_btn: "Buscar",
+      card_cv_title: "Crear currículum",
+      card_cv_text: "Llena tus datos y descarga un currículum profesional en PDF.",
+      card_cv_btn: "Crear currículum",
+      card_prep_title: "Preparar entrevistas",
+      card_prep_text: "Practica preguntas comunes y mejora tus respuestas antes del gran día.",
+      card_prep_btn: "Practicar ahora",
+      roadmap_title: "Lo que viene",
+      roadmap_intro: "Estamos construyendo JobFlow AI paso a paso.",
+      rm1_title: "Organizador de solicitudes",
+      rm1_text: "Guarda cada empleo y sigue su estado hasta la oferta.",
+      rm2_title: "Certificaciones gratuitas",
+      rm2_text: "Cursos sin costo que suman a tu currículum.",
+      rm3_title: "Recomendaciones de empleo",
+      rm3_text: "Ofertas sugeridas según tus habilidades.",
+      footer_text: "© 2026 JobFlow AI. Proyecto en construcción.",
+      toast_soon: "Esta herramienta se activa en una próxima fase del proyecto."
+    },
+    en: {
+      nav_label: "Main navigation",
+      nav_home: "Home",
+      nav_tools: "Tools",
+      nav_roadmap: "Coming soon",
+      lang_label: "Language",
+      menu_label: "Open menu",
+      hero_title: "Your job search, all in one place.",
+      hero_text: "Find openings, build your resume and practice interviews. Free and right from your phone.",
+      hero_cta1: "See the tools",
+      hero_cta2: "See what is next",
+      board_title: "How you will track your applications",
+      board_sample: "Example",
+      col_saved: "Saved",
+      col_interview: "Interview",
+      col_offer: "Offer",
+      job_sales: "Sales",
+      job_support: "Support",
+      job_design: "Design",
+      company_a: "Company A",
+      company_b: "Company B",
+      company_c: "Company C",
+      company_d: "Company D",
+      tools_title: "Tools",
+      tools_intro: "Everything you need to land a job, with no subscriptions.",
+      soon_chip: "Coming soon",
+      card_search_title: "Find jobs",
+      card_search_text: "Type the job you want and see real openings in one place.",
+      search_placeholder: "Ex: administrative assistant",
+      search_label: "Job title",
+      search_btn: "Search",
+      card_cv_title: "Build your resume",
+      card_cv_text: "Fill in your details and download a professional resume as a PDF.",
+      card_cv_btn: "Build resume",
+      card_prep_title: "Prepare for interviews",
+      card_prep_text: "Practice common questions and improve your answers before the big day.",
+      card_prep_btn: "Practice now",
+      roadmap_title: "What is next",
+      roadmap_intro: "We are building JobFlow AI step by step.",
+      rm1_title: "Application tracker",
+      rm1_text: "Save every job and follow its status all the way to the offer.",
+      rm2_title: "Free certifications",
+      rm2_text: "No-cost courses that strengthen your resume.",
+      rm3_title: "Job recommendations",
+      rm3_text: "Suggested openings based on your skills.",
+      footer_text: "© 2026 JobFlow AI. Project under construction.",
+      toast_soon: "This tool is coming in an upcoming phase of the project."
+    }
+  };
+
+  var STORAGE_KEY = "jobflow-lang";
+  var currentLang = "es";
+
+  function setLang(lang) {
+    if (!I18N[lang]) { lang = "es"; }
+    currentLang = lang;
+    var dict = I18N[lang];
+
+    document.documentElement.lang = lang;
+
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      if (dict[key] !== undefined) { el.textContent = dict[key]; }
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-placeholder");
+      if (dict[key] !== undefined) { el.setAttribute("placeholder", dict[key]); }
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-aria");
+      if (dict[key] !== undefined) { el.setAttribute("aria-label", dict[key]); }
+    });
+    document.querySelectorAll(".lang button").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-lang") === lang ? "true" : "false");
+    });
+
+    try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* sin almacenamiento */ }
+  }
+
+  function detectLang() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved && I18N[saved]) { return saved; }
+    } catch (e) { /* ignorar */ }
+    var nav = (navigator.language || "es").toLowerCase();
+    return nav.indexOf("es") === 0 ? "es" : "en";
+  }
+
+  // ---------- Selector de idioma ----------
+  document.querySelectorAll(".lang button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setLang(btn.getAttribute("data-lang"));
+    });
+  });
+
+  // ---------- Menú en móvil ----------
+  var header = document.querySelector(".site-header");
+  var menuBtn = document.getElementById("menu-btn");
+
+  function setMenu(open) {
+    header.classList.toggle("open", open);
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  menuBtn.addEventListener("click", function () {
+    setMenu(!header.classList.contains("open"));
+  });
+  document.querySelectorAll(".nav a").forEach(function (a) {
+    a.addEventListener("click", function () { setMenu(false); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { setMenu(false); }
+  });
+
+  // ---------- Aviso (toast) ----------
+  var toast = document.getElementById("toast");
+  var toastTimer = null;
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.hidden = true; }, 3500);
+  }
+
+  document.querySelectorAll(".soon-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () { showToast(I18N[currentLang].toast_soon); });
+  });
+  document.getElementById("search-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    showToast(I18N[currentLang].toast_soon);
+  });
+
+  // ---------- Inicio ----------
+  setLang(detectLang());
+</script>
 </body>
 </html>
