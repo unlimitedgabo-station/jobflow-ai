@@ -1,36 +1,331 @@
-JOBFLOW AI · CV STUDIO
-Volver a JOBFLOW AI
-Crea un currículum que abra puertas.
-Completa tus datos, elige un diseño y descarga tu CV en PDF. Tus cambios se guardan en este dispositivo.
-Tu información
-Nombre completo
 
-Puesto deseado / título profesional
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>JOBFLOW AI — CV Studio</title>
+  <style>
+    :root {
+      --bg: #101827;
+      --panel: #192538;
+      --text: #f4f7fb;
+      --muted: #aab7c8;
+      --accent: #48d6a0;
+      --line: #34445b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+    }
+    main { max-width: 900px; margin: auto; }
+    h1 { margin-bottom: 5px; }
+    .sub { color: var(--muted); margin-top: 0; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 18px 0;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 13px 0 6px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #101827;
+      color: white;
+      font: inherit;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 12px 16px;
+      margin: 8px 5px 0 0;
+      background: var(--accent);
+      color: #09251c;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.secondary { background: #34445b; color: white; }
+    .entry {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    #result {
+      background: white;
+      color: #172033;
+      padding: 30px;
+      border-radius: 8px;
+      margin-top: 20px;
+      line-height: 1.5;
+    }
+    #result h1, #result h2 { color: #172033; }
+    #result h2 {
+      border-bottom: 1px solid #ccd3dd;
+      padding-bottom: 5px;
+      margin-top: 22px;
+    }
+    .hidden { display: none; }
+    @media print {
+      body { background: white; padding: 0; }
+      main > *:not(#result) { display: none !important; }
+      #result { display: block !important; margin: 0; padding: 20px; }
+      button { display: none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>JOBFLOW AI — CV Studio</h1>
+  <p class="sub">Crea, organiza y descarga tu currículum profesional.</p>
 
-Email
+  <section class="panel">
+    <h2>Información personal</h2>
+    <label for="name">Nombre completo</label>
+    <input id="name" placeholder="Tu nombre">
 
-Teléfono
+    <label for="email">Correo electrónico</label>
+    <input id="email" type="email" placeholder="correo@email.com">
 
-Ciudad, Estado
+    <label for="phone">Teléfono</label>
+    <input id="phone" placeholder="Tu teléfono">
 
-Resumen profesional
-Habilidades (separadas por comas)
-Descripción del empleo al que quieres aplicar (opcional)
-Revisar palabras clave
-La revisión funciona sin conexión. No inventa experiencia ni certificaciones.
-Experiencia laboral
+    <label for="city">Ciudad y estado</label>
+    <input id="city" placeholder="Soledad, California">
 
-+ Agregar experiencia
-Educación y cursos
+    <label for="title">Puesto profesional</label>
+    <input id="title" placeholder="Production Data Analyst">
 
-+ Agregar educación
-Diseño del currículum
-Moderno
-Clásico
-Sencillo
-Descargar PDF
-Borrar datos
+    <label for="summary">Resumen profesional</label>
+    <textarea id="summary" placeholder="Describe tu experiencia y tus habilidades..."></textarea>
+  </section>
 
-Privacidad: los datos se guardan localmente en este navegador. No introduzcas información sensible. Esta versión ofrece revisión local de palabras clave; no afirma estar conectada a un servicio externo de IA.
-Vista previa
+  <section class="panel">
+    <h2>Experiencia laboral</h2>
+    <div id="jobs"></div>
+    <button type="button" onclick="addJob()">+ Agregar experiencia</button>
+  </section>
 
+  <section class="panel">
+    <h2>Educación</h2>
+    <div id="education"></div>
+    <button type="button" onclick="addEducation()">+ Agregar educación</button>
+  </section>
+
+  <section class="panel">
+    <h2>Habilidades</h2>
+    <label for="skills">Separa tus habilidades con comas</label>
+    <textarea id="skills" placeholder="Excel, Google Sheets, Data Entry, Inventory, Quality Control..."></textarea>
+
+    <label for="language">Idiomas</label>
+    <input id="language" placeholder="Español e inglés">
+
+    <label for="style">Diseño del currículum</label>
+    <select id="style">
+      <option value="modern">Moderno</option>
+      <option value="classic">Clásico</option>
+      <option value="simple">Sencillo</option>
+    </select>
+  </section>
+
+  <section class="panel">
+    <h2>Analizador de empleo</h2>
+    <p class="sub">Pega una descripción de trabajo para comparar sus palabras clave con tus habilidades.</p>
+    <textarea id="jobDescription" placeholder="Pega aquí la descripción del empleo..."></textarea>
+    <button type="button" onclick="analyzeJob()">Analizar compatibilidad</button>
+    <div id="analysis"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Tu currículum</h2>
+    <button type="button" onclick="generateCV()">Generar currículum</button>
+    <button type="button" class="secondary" onclick="saveCV()">Guardar en este dispositivo</button>
+    <button type="button" class="secondary" onclick="loadCV()">Cargar información guardada</button>
+    <button type="button" onclick="downloadCV()">Descargar PDF / Imprimir</button>
+    <div id="result" class="hidden"></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function addJob(data = {}) {
+  const div = document.createElement("div");
+  div.className = "entry";
+  div.innerHTML = `
+    <label>Empresa</label>
+    <input class="company" placeholder="Nombre de la empresa">
+    <label>Puesto</label>
+    <input class="position" placeholder="Nombre del puesto">
+    <label>Fechas</label>
+    <input class="dates" placeholder="2022 - 2025">
+    <label>Responsabilidades y logros</label>
+    <textarea class="details" placeholder="Describe tus responsabilidades..."></textarea>
+    <button type="button" class="secondary remove">Eliminar</button>
+  `;
+  div.querySelector(".company").value = data.company || "";
+  div.querySelector(".position").value = data.position || "";
+  div.querySelector(".dates").value = data.dates || "";
+  div.querySelector(".details").value = data.details || "";
+  div.querySelector(".remove").onclick = () => div.remove();
+  $("jobs").appendChild(div);
+}
+
+function addEducation(data = {}) {
+  const div = document.createElement("div");
+  div.className = "entry";
+  div.innerHTML = `
+    <label>Escuela o institución</label>
+    <input class="school" placeholder="Nombre de la institución">
+    <label>Estudios o certificado</label>
+    <input class="degree" placeholder="Diploma, certificado o estudios">
+    <label>Año</label>
+    <input class="year" placeholder="Año">
+    <button type="button" class="secondary remove">Eliminar</button>
+  `;
+  div.querySelector(".school").value = data.school || "";
+  div.querySelector(".degree").value = data.degree || "";
+  div.querySelector(".year").value = data.year || "";
+  div.querySelector(".remove").onclick = () => div.remove();
+  $("education").appendChild(div);
+}
+
+function collect() {
+  return {
+    name: $("name").value,
+    email: $("email").value,
+    phone: $("phone").value,
+    city: $("city").value,
+    title: $("title").value,
+    summary: $("summary").value,
+    skills: $("skills").value,
+    language: $("language").value,
+    style: $("style").value,
+    jobs: [...document.querySelectorAll("#jobs .entry")].map(e => ({
+      company: e.querySelector(".company").value,
+      position: e.querySelector(".position").value,
+      dates: e.querySelector(".dates").value,
+      details: e.querySelector(".details").value
+    })),
+    education: [...document.querySelectorAll("#education .entry")].map(e => ({
+      school: e.querySelector(".school").value,
+      degree: e.querySelector(".degree").value,
+      year: e.querySelector(".year").value
+    }))
+  };
+}
+
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function generateCV() {
+  const d = collect();
+  const result = $("result");
+  const style = d.style;
+
+  result.style.fontFamily = style === "classic" ? "Georgia, serif" : "Arial, sans-serif";
+  result.style.borderTop = style === "modern" ? "6px solid #48b88c" : "none";
+
+  const jobs = d.jobs.map(j => `
+    <h3>${escapeHTML(j.position)}</h3>
+    <strong>${escapeHTML(j.company)}</strong> — ${escapeHTML(j.dates)}
+    <p>${escapeHTML(j.details).replace(/\n/g, "<br>")}</p>
+  `).join("");
+
+  const education = d.education.map(e => `
+    <p><strong>${escapeHTML(e.school)}</strong><br>
+    ${escapeHTML(e.degree)} — ${escapeHTML(e.year)}</p>
+  `).join("");
+
+  result.innerHTML = `
+    <h1>${escapeHTML(d.name || "Tu nombre")}</h1>
+    <h3>${escapeHTML(d.title)}</h3>
+    <p>${escapeHTML(d.city)} · ${escapeHTML(d.phone)} · ${escapeHTML(d.email)}</p>
+    <h2>Perfil profesional</h2>
+    <p>${escapeHTML(d.summary).replace(/\n/g, "<br>")}</p>
+    <h2>Experiencia laboral</h2>
+    ${jobs || "<p>Agrega tu experiencia laboral.</p>"}
+    <h2>Educación</h2>
+    ${education || "<p>Agrega tu educación.</p>"}
+    <h2>Habilidades</h2>
+    <p>${escapeHTML(d.skills).replace(/\n/g, "<br>")}</p>
+    <h2>Idiomas</h2>
+    <p>${escapeHTML(d.language)}</p>
+  `;
+  result.classList.remove("hidden");
+}
+
+function saveCV() {
+  localStorage.setItem("jobflow_cv", JSON.stringify(collect()));
+  alert("Información guardada en este dispositivo.");
+}
+
+function loadCV() {
+  const raw = localStorage.getItem("jobflow_cv");
+  if (!raw) return alert("No hay información guardada.");
+  const d = JSON.parse(raw);
+
+  ["name","email","phone","city","title","summary","skills","language","style"]
+    .forEach(k => $(k).value = d[k] || "");
+
+  $("jobs").innerHTML = "";
+  $("education").innerHTML = "";
+  (d.jobs || []).forEach(addJob);
+  (d.education || []).forEach(addEducation);
+  generateCV();
+}
+
+function downloadCV() {
+  generateCV();
+  window.print();
+}
+
+function analyzeJob() {
+  const description = $("jobDescription").value.toLowerCase();
+  const skills = $("skills").value.toLowerCase()
+    .split(",").map(s => s.trim()).filter(Boolean);
+
+  if (!description.trim()) {
+    $("analysis").textContent = "Primero pega una descripción de trabajo.";
+    return;
+  }
+  if (!skills.length) {
+    $("analysis").textContent = "Agrega tus habilidades para poder compararlas.";
+    return;
+  }
+
+  const matched = skills.filter(s => description.includes(s));
+  const missing = skills.filter(s => !description.includes(s));
+  const score = Math.round(matched.length / skills.length * 100);
+
+  $("analysis").innerHTML = `
+    <h3>Coincidencia de habilidades: ${score}%</h3>
+    <p><strong>Coinciden:</strong> ${escapeHTML(matched.join(", ") || "Ninguna")}</p>
+    <p><strong>No aparecen:</strong> ${escapeHTML(missing.join(", ") || "Ninguna")}</p>
+    <p>Este resultado es una comparación sencilla de palabras clave, no una predicción de contratación.</p>
+  `;
+}
+
+addJob();
+addEducation();
+</script>
+</body>
+</html>
