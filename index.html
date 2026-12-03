@@ -435,6 +435,49 @@
     .apps { grid-template-columns: 1fr 1fr; }
   }
 
+  /* ---------- CV ---------- */
+  .cv-layout { display: grid; gap: 24px; }
+  .cv-form h3 { font-size: 1.05rem; font-weight: 700; margin-top: 6px; }
+  .cv-group { display: grid; gap: 12px; }
+  .cv-row {
+    display: grid; gap: 12px; padding: 14px;
+    border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg);
+  }
+  .cv-row .btn { justify-self: start; }
+  .cv-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  .cv-paper {
+    margin-top: 14px; background: #fff; color: #111;
+    border-radius: 8px; padding: 24px 20px;
+    font-size: 0.92rem; line-height: 1.5; overflow-wrap: anywhere;
+  }
+  .cv-paper h2 { font-size: 1.6rem; color: #0A1428; }
+  .cv-headline { font-weight: 600; color: #1d4ed8; }
+  .cv-contact { color: #444; font-size: 0.88rem; }
+  .cv-sec { margin-top: 16px; }
+  .cv-sec h3 {
+    font-size: 0.95rem; font-weight: 700; letter-spacing: 0; color: #0A1428;
+    border-bottom: 2px solid #2F6BFF; padding-bottom: 3px; margin-bottom: 8px;
+  }
+  .cv-item { margin-bottom: 10px; }
+  .cv-line { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .cv-dates { color: #555; font-size: 0.88rem; }
+  .cv-text { white-space: pre-wrap; }
+  .cv-empty { color: #667; }
+  @media (min-width: 1000px) {
+    .cv-layout { grid-template-columns: 1fr 1fr; align-items: start; }
+    .cv-preview { position: sticky; top: 84px; }
+  }
+  @media print {
+    @page { margin: 14mm; }
+    body { background: #fff; }
+    .site-header, .site-footer, .toast, main > section:not(#cv),
+    #cv .section-head, .cv-form, .cv-actions, .cv-print-hide { display: none !important; }
+    #cv, #cv .wrap { padding: 0; max-width: none; }
+    .cv-layout { display: block; }
+    .cv-preview { position: static; }
+    .cv-paper { margin: 0; padding: 0; border-radius: 0; font-size: 11pt; }
+  }
+
   /* ---------- Roadmap ---------- */
   .roadmap { border-top: 1px solid var(--line); }
   .rm-list {
@@ -503,6 +546,7 @@
       <a href="#top" data-i18n="nav_home">Inicio</a>
       <a href="#tools" data-i18n="nav_tools">Herramientas</a>
       <a href="#tracker" data-i18n="nav_tracker">Solicitudes</a>
+      <a href="#cv" data-i18n="nav_cv">Currículum</a>
       <a href="#roadmap" data-i18n="nav_roadmap">Próximamente</a>
     </nav>
 
@@ -585,11 +629,10 @@
             <span class="icon" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
             </span>
-            <span class="tag" data-i18n="soon_chip">Próximamente</span>
           </div>
           <h3 data-i18n="card_cv_title">Crear currículum</h3>
           <p data-i18n="card_cv_text">Llena tus datos y descarga un currículum profesional en PDF.</p>
-          <button class="btn btn-outline soon-btn" type="button" data-i18n="card_cv_btn">Crear currículum</button>
+          <a class="btn btn-outline" href="#cv" data-i18n="card_cv_btn">Crear currículum</a>
         </article>
 
         <article class="card">
@@ -653,6 +696,55 @@
           <button class="btn btn-outline btn-small" type="button" id="backup-restore" data-i18n="backup_restore">Restaurar</button>
         </div>
       </details>
+    </div>
+  </section>
+
+  <!-- CV -->
+  <section class="section" id="cv">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="cv_title">Mi currículum</h2>
+        <p data-i18n="cv_intro">Llena tus datos y verás tu currículum al instante. Se guarda en este teléfono.</p>
+      </div>
+
+      <div class="cv-layout">
+        <form class="card cv-form" id="cv-form" autocomplete="off">
+          <label class="field"><span data-i18n="cv_lang">Idioma del currículum</span>
+            <select id="cv-lang"><option value="es">Español</option><option value="en">English</option></select></label>
+          <label class="field"><span data-i18n="cv_name">Nombre completo</span>
+            <input type="text" id="cv-name" maxlength="80"></label>
+          <label class="field"><span data-i18n="cv_headline">Puesto que buscas</span>
+            <input type="text" id="cv-headline" maxlength="80"></label>
+          <label class="field"><span data-i18n="cv_email">Correo electrónico</span>
+            <input type="text" id="cv-email" maxlength="80" inputmode="email" autocapitalize="off"></label>
+          <label class="field"><span data-i18n="cv_phone">Teléfono</span>
+            <input type="text" id="cv-phone" maxlength="40" inputmode="tel"></label>
+          <label class="field"><span data-i18n="cv_city">Ciudad</span>
+            <input type="text" id="cv-city" maxlength="80"></label>
+          <label class="field"><span data-i18n="cv_summary">Resumen breve</span>
+            <textarea id="cv-summary" maxlength="800"></textarea></label>
+
+          <h3 data-i18n="cv_exp_title">Experiencia</h3>
+          <div class="cv-group" id="cv-jobs"></div>
+          <button class="btn btn-outline btn-small" type="button" id="cv-add-job" data-i18n="cv_add_exp">Agregar experiencia</button>
+
+          <h3 data-i18n="cv_edu_title">Educación</h3>
+          <div class="cv-group" id="cv-edu"></div>
+          <button class="btn btn-outline btn-small" type="button" id="cv-add-edu" data-i18n="cv_add_edu">Agregar estudio</button>
+
+          <label class="field"><span data-i18n="cv_skills">Habilidades (separadas por comas)</span>
+            <textarea id="cv-skills" maxlength="500"></textarea></label>
+        </form>
+
+        <div class="cv-preview">
+          <div class="cv-actions">
+            <button class="btn btn-primary" type="button" id="cv-print" data-i18n="cv_print">Descargar PDF</button>
+            <button class="btn btn-outline" type="button" id="cv-clear" data-i18n="cv_clear">Borrar todo</button>
+          </div>
+          <p class="muted cv-print-hide" data-i18n="cv_print_tip">Se abre el menú de impresión: elige guardar como PDF.</p>
+          <article class="cv-paper" id="cv-paper"></article>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -778,7 +870,35 @@
       backup_copied: "Copia lista. Pégala en Notas.",
       backup_manual: "Selecciona y copia el texto de abajo.",
       backup_ok: "Copia restaurada.",
-      backup_bad: "El texto no es una copia válida."
+      backup_bad: "El texto no es una copia válida.",
+      nav_cv: "Currículum",
+      cv_title: "Mi currículum",
+      cv_intro: "Llena tus datos y verás tu currículum al instante. Se guarda en este teléfono.",
+      cv_lang: "Idioma del currículum",
+      cv_name: "Nombre completo",
+      cv_headline: "Puesto que buscas",
+      cv_email: "Correo electrónico",
+      cv_phone: "Teléfono",
+      cv_city: "Ciudad",
+      cv_summary: "Resumen breve",
+      cv_exp_title: "Experiencia",
+      cv_edu_title: "Educación",
+      cv_skills: "Habilidades (separadas por comas)",
+      cv_role: "Puesto",
+      cv_company: "Empresa",
+      cv_dates: "Fechas (ej: 2022 - 2024)",
+      cv_desc: "Qué hiciste",
+      cv_degree: "Título o curso",
+      cv_school: "Institución",
+      cv_add_exp: "Agregar experiencia",
+      cv_add_edu: "Agregar estudio",
+      cv_remove: "Quitar",
+      cv_print: "Descargar PDF",
+      cv_print_tip: "Se abre el menú de impresión: elige guardar como PDF.",
+      cv_clear: "Borrar todo",
+      cv_clear_confirm: "¿Borrar todo tu currículum?",
+      cv_cleared: "Currículum borrado.",
+      cv_empty: "Tu currículum aparecerá aquí mientras escribes."
     },
     en: {
       nav_label: "Main navigation",
@@ -866,7 +986,35 @@
       backup_copied: "Backup copied. Paste it in Notes.",
       backup_manual: "Select and copy the text below.",
       backup_ok: "Backup restored.",
-      backup_bad: "That text is not a valid backup."
+      backup_bad: "That text is not a valid backup.",
+      nav_cv: "Resume",
+      cv_title: "My resume",
+      cv_intro: "Fill in your details and see your resume instantly. It is saved on this phone.",
+      cv_lang: "Resume language",
+      cv_name: "Full name",
+      cv_headline: "Job you are looking for",
+      cv_email: "Email",
+      cv_phone: "Phone",
+      cv_city: "City",
+      cv_summary: "Short summary",
+      cv_exp_title: "Experience",
+      cv_edu_title: "Education",
+      cv_skills: "Skills (separated by commas)",
+      cv_role: "Job title",
+      cv_company: "Company",
+      cv_dates: "Dates (ex: 2022 - 2024)",
+      cv_desc: "What you did",
+      cv_degree: "Degree or course",
+      cv_school: "School",
+      cv_add_exp: "Add experience",
+      cv_add_edu: "Add education",
+      cv_remove: "Remove",
+      cv_print: "Download PDF",
+      cv_print_tip: "The print menu opens: choose save as PDF.",
+      cv_clear: "Clear all",
+      cv_clear_confirm: "Clear your whole resume?",
+      cv_cleared: "Resume cleared.",
+      cv_empty: "Your resume will appear here as you type."
     }
   };
 
@@ -899,6 +1047,7 @@
     try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* sin almacenamiento */ }
 
     if (typeof renderApps === "function") { renderApps(); }
+    if (typeof renderCv === "function") { renderCvForm(); renderCv(); }
   }
 
   function detectLang() {
@@ -1196,6 +1345,176 @@
     renderApps();
     backupBox.value = "";
     showToast(d.backup_ok);
+  });
+
+  // ---------- Creador de currículum ----------
+  var CV_KEY = "jobflow-cv-v1";
+  var CV_HEAD = {
+    es: { summary: "Resumen", experience: "Experiencia", education: "Educación", skills: "Habilidades" },
+    en: { summary: "Summary", experience: "Experience", education: "Education", skills: "Skills" }
+  };
+  var CV_FIELDS = [
+    ["cv-name", "name"], ["cv-headline", "title"], ["cv-email", "email"],
+    ["cv-phone", "phone"], ["cv-city", "city"], ["cv-summary", "summary"], ["cv-skills", "skills"]
+  ];
+  var cv;
+
+  function cleanCv(o) {
+    o = o && typeof o === "object" ? o : {};
+    var c = {
+      lang: o.lang === "en" ? "en" : "es",
+      name: str(o.name, 80), title: str(o.title, 80), email: str(o.email, 80),
+      phone: str(o.phone, 40), city: str(o.city, 80),
+      summary: str(o.summary, 800), skills: str(o.skills, 500),
+      jobs: [], edu: []
+    };
+    (Array.isArray(o.jobs) ? o.jobs : []).slice(0, 15).forEach(function (j) {
+      j = j || {};
+      c.jobs.push({ role: str(j.role, 80), company: str(j.company, 80), dates: str(j.dates, 40), desc: str(j.desc, 800) });
+    });
+    (Array.isArray(o.edu) ? o.edu : []).slice(0, 10).forEach(function (e) {
+      e = e || {};
+      c.edu.push({ degree: str(e.degree, 80), school: str(e.school, 80), dates: str(e.dates, 40) });
+    });
+    return c;
+  }
+
+  function loadCv() {
+    try {
+      var raw = localStorage.getItem(CV_KEY);
+      if (raw) { return cleanCv(JSON.parse(raw)); }
+    } catch (e) { /* datos dañados o sin almacenamiento */ }
+    return cleanCv({ lang: detectLang() });
+  }
+
+  function saveCv() {
+    try { localStorage.setItem(CV_KEY, JSON.stringify(cv)); } catch (e) { /* sin almacenamiento */ }
+  }
+
+  function changed() { saveCv(); renderCv(); }
+
+  function syncFields() {
+    CV_FIELDS.forEach(function (p) { document.getElementById(p[0]).value = cv[p[1]]; });
+    document.getElementById("cv-lang").value = cv.lang;
+  }
+
+  // Dibuja una lista de filas (experiencia o educación)
+  function buildList(boxId, items, fields) {
+    var d = I18N[currentLang];
+    var box = document.getElementById(boxId);
+    box.textContent = "";
+    items.forEach(function (item, i) {
+      var row = el("div", "cv-row");
+      fields.forEach(function (f) {
+        var label = el("label", "field");
+        label.appendChild(el("span", "", d[f[1]]));
+        var input = f[2] ? el("textarea") : el("input");
+        if (!f[2]) { input.type = "text"; }
+        input.maxLength = f[2] ? 800 : 80;
+        input.value = item[f[0]];
+        input.addEventListener("input", function () { item[f[0]] = input.value; changed(); });
+        label.appendChild(input);
+        row.appendChild(label);
+      });
+      var rm = el("button", "btn btn-outline btn-small", d.cv_remove);
+      rm.type = "button";
+      rm.addEventListener("click", function () { items.splice(i, 1); changed(); renderCvForm(); });
+      row.appendChild(rm);
+      box.appendChild(row);
+    });
+  }
+
+  function renderCvForm() {
+    buildList("cv-jobs", cv.jobs, [["role", "cv_role"], ["company", "cv_company"], ["dates", "cv_dates"], ["desc", "cv_desc", true]]);
+    buildList("cv-edu", cv.edu, [["degree", "cv_degree"], ["school", "cv_school"], ["dates", "cv_dates"]]);
+  }
+
+  function renderCv() {
+    var h = CV_HEAD[cv.lang];
+    var paper = document.getElementById("cv-paper");
+    paper.textContent = "";
+    paper.lang = cv.lang;
+
+    var jobs = cv.jobs.filter(function (j) { return j.role || j.company; });
+    var edu = cv.edu.filter(function (e) { return e.degree || e.school; });
+    var contact = [cv.email, cv.phone, cv.city].filter(Boolean).join("  ·  ");
+
+    if (!(cv.name || cv.title || contact || cv.summary || cv.skills || jobs.length || edu.length)) {
+      paper.appendChild(el("p", "cv-empty", I18N[currentLang].cv_empty));
+      return;
+    }
+
+    function section(title) {
+      var s = el("section", "cv-sec");
+      s.appendChild(el("h3", "", title));
+      paper.appendChild(s);
+      return s;
+    }
+    function item(box, main, dates, text) {
+      var it = el("div", "cv-item");
+      var line = el("div", "cv-line");
+      line.appendChild(el("strong", "", main));
+      if (dates) { line.appendChild(el("span", "cv-dates", dates)); }
+      it.appendChild(line);
+      if (text) { it.appendChild(el("p", "cv-text", text)); }
+      box.appendChild(it);
+    }
+
+    if (cv.name) { paper.appendChild(el("h2", "", cv.name)); }
+    if (cv.title) { paper.appendChild(el("p", "cv-headline", cv.title)); }
+    if (contact) { paper.appendChild(el("p", "cv-contact", contact)); }
+    if (cv.summary) { section(h.summary).appendChild(el("p", "cv-text", cv.summary)); }
+    if (jobs.length) {
+      var sj = section(h.experience);
+      jobs.forEach(function (j) { item(sj, [j.role, j.company].filter(Boolean).join(", "), j.dates, j.desc); });
+    }
+    if (edu.length) {
+      var se = section(h.education);
+      edu.forEach(function (e) { item(se, [e.degree, e.school].filter(Boolean).join(", "), e.dates, ""); });
+    }
+    if (cv.skills) { section(h.skills).appendChild(el("p", "cv-text", cv.skills)); }
+  }
+
+  cv = loadCv();
+  syncFields();
+
+  CV_FIELDS.forEach(function (p) {
+    document.getElementById(p[0]).addEventListener("input", function (e) {
+      cv[p[1]] = e.target.value;
+      changed();
+    });
+  });
+  document.getElementById("cv-lang").addEventListener("change", function (e) {
+    cv.lang = e.target.value === "en" ? "en" : "es";
+    changed();
+  });
+  document.getElementById("cv-form").addEventListener("submit", function (e) { e.preventDefault(); });
+
+  function addRow(list, blank, boxId) {
+    list.push(blank);
+    changed();
+    renderCvForm();
+    var rows = document.querySelectorAll("#" + boxId + " .cv-row");
+    var first = rows[rows.length - 1].querySelector("input");
+    if (first) { first.focus(); }
+  }
+  document.getElementById("cv-add-job").addEventListener("click", function () {
+    addRow(cv.jobs, { role: "", company: "", dates: "", desc: "" }, "cv-jobs");
+  });
+  document.getElementById("cv-add-edu").addEventListener("click", function () {
+    addRow(cv.edu, { degree: "", school: "", dates: "" }, "cv-edu");
+  });
+
+  document.getElementById("cv-print").addEventListener("click", function () { window.print(); });
+  document.getElementById("cv-clear").addEventListener("click", function () {
+    var d = I18N[currentLang];
+    if (!window.confirm(d.cv_clear_confirm)) { return; }
+    cv = cleanCv({ lang: cv.lang });
+    saveCv();
+    syncFields();
+    renderCvForm();
+    renderCv();
+    showToast(d.cv_cleared);
   });
 
   apps = loadApps();
