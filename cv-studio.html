@@ -167,6 +167,10 @@
     <button type="button" class="secondary" onclick="saveCV()">Guardar en este dispositivo</button>
     <button type="button" class="secondary" onclick="loadCV()">Cargar información guardada</button>
     <button type="button" onclick="downloadCV()">Descargar PDF / Imprimir</button>
+    <button type="button" class="secondary" onclick="exportCVBackup()">Exportar respaldo JSON</button>
+    <button type="button" class="secondary" onclick="$(\"backup-file\").click()">Importar respaldo JSON</button>
+    <input id="backup-file" type="file" accept=".json,application/json" hidden onchange="importCVBackup(event)">
+    <p id="backup-status" class="sub" role="status" aria-live="polite"></p>
     <div id="result" class="hidden"></div>
   </section>
 </main>
@@ -307,6 +311,120 @@ function loadCV() {
 function downloadCV() {
   generateCV();
   window.print();
+}
+
+// Exporta e importa respaldos localmente; no se usa ningún servicio externo.
+function exportCVBackup() {
+  const backup = {
+    app: "jobflow-ai-cv",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: collect()
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "jobflow-cv-respaldo.json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $("backup-status").textContent = "Respaldo JSON descargado. Guárdalo en un lugar seguro.";
+}
+
+function validateCVBackup(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      value.app !== "jobflow-ai-cv" || value.version !== 1 ||
+      !value.data || typeof value.data !== "object" || Array.isArray(value.data)) {
+    throw new Error("El archivo no tiene el formato de respaldo de JOBFLOW AI.");
+  }
+
+  const data = value.data;
+  const textFields = ["name", "email", "phone", "city", "title", "summary", "skills", "language", "style"];
+  textFields.forEach(key => {
+    if (typeof data[key] !== "string" || data[key].length > 50000) {
+      throw new Error("El respaldo contiene un campo inválido: " + key + ".");
+    }
+  });
+  if (!["modern", "classic", "simple"].includes(data.style)) {
+    throw new Error("El diseño del currículum del respaldo no es válido.");
+  }
+  if (!Array.isArray(data.jobs) || data.jobs.length > 100 ||
+      !Array.isArray(data.education) || data.education.length > 100) {
+    throw new Error("Las listas de experiencia o educación no son válidas.");
+  }
+
+  const validateEntries = (entries, fields, label) => entries.forEach((entry, index) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry) ||
+        fields.some(field => typeof entry[field] !== "string" || entry[field].length > 50000)) {
+      throw new Error("El elemento " + (index + 1) + " de " + label + " no es válido.");
+    }
+  });
+  validateEntries(data.jobs, ["company", "position", "dates", "details"], "experiencia");
+  validateEntries(data.education, ["school", "degree", "year"], "educación");
+
+  // Devuelve una copia de los campos admitidos; no se aplica nada antes de validar todo.
+  return {
+    name: data.name,
+    email: data.email,
+    phone: data.phone,
+    city: data.city,
+    title: data.title,
+    summary: data.summary,
+    skills: data.skills,
+    language: data.language,
+    style: data.style,
+    jobs: data.jobs.map(job => ({ company: job.company, position: job.position, dates: job.dates, details: job.details })),
+    education: data.education.map(item => ({ school: item.school, degree: item.degree, year: item.year }))
+  };
+}
+
+function importCVBackup(event) {
+  const input = event.target;
+  const file = input.files && input.files[0];
+  const status = $("backup-status");
+  if (!file) return;
+
+  // Evita cargar archivos inesperadamente grandes y conserva los datos actuales ante errores.
+  if (file.size > 1024 * 1024) {
+    status.textContent = "El archivo supera el límite de 1 MB; no se importó y tus datos siguen intactos.";
+    input.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || ""));
+      const data = validateCVBackup(parsed);
+
+      // Solo después de validar el archivo se sustituyen los campos actuales.
+      ["name", "email", "phone", "city", "title", "summary", "skills", "language", "style"]
+        .forEach(key => $(key).value = data[key]);
+      $("jobs").replaceChildren();
+      $("education").replaceChildren();
+      data.jobs.forEach(addJob);
+      data.education.forEach(addEducation);
+      generateCV();
+
+      try {
+        localStorage.setItem("jobflow_cv", JSON.stringify(data));
+        status.textContent = "Respaldo importado y guardado en este dispositivo.";
+      } catch (storageError) {
+        status.textContent = "Respaldo importado. No se pudo actualizar el guardado local del navegador.";
+      }
+    } catch (error) {
+      status.textContent = (error instanceof SyntaxError ? "El archivo no contiene JSON válido." : error.message) + " No se importó y tus datos actuales siguen intactos.";
+    } finally {
+      input.value = "";
+    }
+  };
+  reader.onerror = () => {
+    status.textContent = "No se pudo leer el archivo. Tus datos actuales siguen intactos.";
+    input.value = "";
+  };
+  reader.readAsText(file);
 }
 
 // Glosario local: se analizan solo términos conocidos y útiles para vacantes.
