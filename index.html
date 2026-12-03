@@ -386,6 +386,55 @@
     .card-main { grid-row: span 2; }
   }
 
+  /* ---------- Tracker ---------- */
+  .tracker-form { margin-bottom: 20px; }
+  .fields { display: grid; gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 0.92rem; }
+  .field input, .field select, .field textarea, .app select, .backup textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 1rem; /* 16px evita el zoom en iPhone */
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0 14px;
+    min-height: 48px;
+  }
+  .field textarea, .backup textarea { min-height: 84px; padding: 12px 14px; resize: vertical; }
+  .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible,
+  .app select:focus-visible, .backup textarea:focus-visible { outline-offset: 1px; border-color: var(--green); }
+  .form-actions, .app-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn-small { min-height: 42px; padding: 0 16px; font-size: 0.92rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip {
+    font: inherit; font-size: 0.88rem; font-weight: 600;
+    min-height: 40px; padding: 0 14px;
+    border-radius: 999px; border: 1px solid var(--line);
+    background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .apps { display: grid; gap: 12px; }
+  .app {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--r-md); padding: 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .app.st-offer { border-color: var(--green); }
+  .app h3 { font-size: 1.1rem; font-weight: 700; overflow-wrap: anywhere; }
+  .app .company { font-weight: 600; overflow-wrap: anywhere; }
+  .app .meta { color: var(--muted); font-size: 0.88rem; }
+  .app .notes { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
+  .app select { min-height: 42px; width: auto; flex: 1 1 140px; }
+  .muted { color: var(--muted); }
+  .backup { margin-top: 24px; }
+  .backup summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  @media (min-width: 760px) {
+    .fields { grid-template-columns: 1fr 1fr; }
+    .field-wide { grid-column: 1 / -1; }
+    .apps { grid-template-columns: 1fr 1fr; }
+  }
+
   /* ---------- Roadmap ---------- */
   .roadmap { border-top: 1px solid var(--line); }
   .rm-list {
@@ -453,6 +502,7 @@
     <nav class="nav" id="nav" data-i18n-aria="nav_label" aria-label="Navegación principal">
       <a href="#top" data-i18n="nav_home">Inicio</a>
       <a href="#tools" data-i18n="nav_tools">Herramientas</a>
+      <a href="#tracker" data-i18n="nav_tracker">Solicitudes</a>
       <a href="#roadmap" data-i18n="nav_roadmap">Próximamente</a>
     </nav>
 
@@ -557,6 +607,55 @@
     </div>
   </section>
 
+  <!-- Tracker -->
+  <section class="section" id="tracker">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="tracker_title">Mis solicitudes</h2>
+        <p data-i18n="tracker_intro">Guarda cada empleo al que aplicas y sigue su estado. Tus datos se quedan en este teléfono.</p>
+      </div>
+
+      <form class="card tracker-form" id="app-form" autocomplete="off">
+        <div class="fields">
+          <label class="field"><span data-i18n="f_position">Puesto</span>
+            <input type="text" id="f-position" maxlength="80"></label>
+          <label class="field"><span data-i18n="f_company">Empresa</span>
+            <input type="text" id="f-company" maxlength="80"></label>
+          <label class="field"><span data-i18n="f_url">Enlace de la oferta (opcional)</span>
+            <input type="text" id="f-url" maxlength="300" inputmode="url" autocapitalize="off"></label>
+          <label class="field"><span data-i18n="f_status">Estado</span>
+            <select id="f-status">
+              <option value="saved" data-i18n="st_saved">Guardada</option>
+              <option value="applied" data-i18n="st_applied">Aplicada</option>
+              <option value="interview" data-i18n="st_interview">Entrevista</option>
+              <option value="offer" data-i18n="st_offer">Oferta</option>
+              <option value="rejected" data-i18n="st_rejected">Rechazada</option>
+            </select></label>
+          <label class="field field-wide"><span data-i18n="f_notes">Notas (opcional)</span>
+            <textarea id="f-notes" maxlength="1000"></textarea></label>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" id="f-submit" data-i18n="btn_add">Agregar solicitud</button>
+          <button class="btn btn-outline" type="button" id="f-cancel" data-i18n="btn_cancel" hidden>Cancelar</button>
+        </div>
+      </form>
+
+      <div class="chips" id="chips" role="group" data-i18n-aria="tracker_filter" aria-label="Filtrar por estado"></div>
+      <div class="apps" id="apps"></div>
+      <p class="muted" id="empty" data-i18n="empty_list" hidden>Aún no tienes solicitudes aquí. Agrega la primera arriba.</p>
+
+      <details class="card backup">
+        <summary data-i18n="backup_title">Copia de seguridad</summary>
+        <p class="muted" data-i18n="backup_text">Copia tus datos para guardarlos en Notas o pegarlos en otro teléfono.</p>
+        <textarea id="backup-text" data-i18n-placeholder="backup_placeholder" placeholder="Pega aquí tu copia para restaurarla"></textarea>
+        <div class="form-actions">
+          <button class="btn btn-outline btn-small" type="button" id="backup-copy" data-i18n="backup_copy">Copiar copia</button>
+          <button class="btn btn-outline btn-small" type="button" id="backup-restore" data-i18n="backup_restore">Restaurar</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
   <!-- Roadmap -->
   <section class="section roadmap" id="roadmap">
     <div class="wrap">
@@ -566,8 +665,8 @@
       </div>
       <ul class="rm-list">
         <li>
-          <strong data-i18n="rm1_title">Organizador de solicitudes</strong>
-          <span data-i18n="rm1_text">Guarda cada empleo y sigue su estado hasta la oferta.</span>
+          <strong data-i18n="rm1_title">Cuentas y sincronización</strong>
+          <span data-i18n="rm1_text">Guarda tus solicitudes en la nube y úsalas desde cualquier teléfono.</span>
         </li>
         <li>
           <strong data-i18n="rm2_title">Certificaciones gratuitas</strong>
@@ -632,14 +731,54 @@
       card_prep_btn: "Practicar ahora",
       roadmap_title: "Lo que viene",
       roadmap_intro: "Estamos construyendo JobFlow AI paso a paso.",
-      rm1_title: "Organizador de solicitudes",
-      rm1_text: "Guarda cada empleo y sigue su estado hasta la oferta.",
+      rm1_title: "Cuentas y sincronización",
+      rm1_text: "Guarda tus solicitudes en la nube y úsalas desde cualquier teléfono.",
       rm2_title: "Certificaciones gratuitas",
       rm2_text: "Cursos sin costo que suman a tu currículum.",
       rm3_title: "Recomendaciones de empleo",
       rm3_text: "Ofertas sugeridas según tus habilidades.",
       footer_text: "© 2026 JobFlow AI. Proyecto en construcción.",
-      toast_soon: "Esta herramienta se activa en una próxima fase del proyecto."
+      toast_soon: "Esta herramienta se activa en una próxima fase del proyecto.",
+      nav_tracker: "Solicitudes",
+      tracker_title: "Mis solicitudes",
+      tracker_intro: "Guarda cada empleo al que aplicas y sigue su estado. Tus datos se quedan en este teléfono.",
+      tracker_filter: "Filtrar por estado",
+      f_position: "Puesto",
+      f_company: "Empresa",
+      f_url: "Enlace de la oferta (opcional)",
+      f_status: "Estado",
+      f_notes: "Notas (opcional)",
+      f_all: "Todas",
+      st_saved: "Guardada",
+      st_applied: "Aplicada",
+      st_interview: "Entrevista",
+      st_offer: "Oferta",
+      st_rejected: "Rechazada",
+      btn_add: "Agregar solicitud",
+      btn_save: "Guardar cambios",
+      btn_cancel: "Cancelar",
+      btn_edit: "Editar",
+      btn_delete: "Eliminar",
+      link_open: "Abrir oferta",
+      added_on: "Agregada el",
+      empty_list: "Aún no tienes solicitudes aquí. Agrega la primera arriba.",
+      err_required: "Escribe el puesto y la empresa.",
+      err_url: "El enlace no es válido.",
+      err_storage: "No se pudo guardar en este navegador.",
+      toast_added: "Solicitud agregada.",
+      toast_saved: "Cambios guardados.",
+      toast_deleted: "Solicitud eliminada.",
+      confirm_delete: "¿Eliminar esta solicitud?",
+      confirm_restore: "¿Reemplazar tus solicitudes actuales con esta copia?",
+      backup_title: "Copia de seguridad",
+      backup_text: "Copia tus datos para guardarlos en Notas o pegarlos en otro teléfono.",
+      backup_placeholder: "Pega aquí tu copia para restaurarla",
+      backup_copy: "Copiar copia",
+      backup_restore: "Restaurar",
+      backup_copied: "Copia lista. Pégala en Notas.",
+      backup_manual: "Selecciona y copia el texto de abajo.",
+      backup_ok: "Copia restaurada.",
+      backup_bad: "El texto no es una copia válida."
     },
     en: {
       nav_label: "Main navigation",
@@ -680,14 +819,54 @@
       card_prep_btn: "Practice now",
       roadmap_title: "What is next",
       roadmap_intro: "We are building JobFlow AI step by step.",
-      rm1_title: "Application tracker",
-      rm1_text: "Save every job and follow its status all the way to the offer.",
+      rm1_title: "Accounts and sync",
+      rm1_text: "Keep your applications in the cloud and use them from any phone.",
       rm2_title: "Free certifications",
       rm2_text: "No-cost courses that strengthen your resume.",
       rm3_title: "Job recommendations",
       rm3_text: "Suggested openings based on your skills.",
       footer_text: "© 2026 JobFlow AI. Project under construction.",
-      toast_soon: "This tool is coming in an upcoming phase of the project."
+      toast_soon: "This tool is coming in an upcoming phase of the project.",
+      nav_tracker: "Applications",
+      tracker_title: "My applications",
+      tracker_intro: "Save every job you apply to and track its status. Your data stays on this phone.",
+      tracker_filter: "Filter by status",
+      f_position: "Job title",
+      f_company: "Company",
+      f_url: "Job link (optional)",
+      f_status: "Status",
+      f_notes: "Notes (optional)",
+      f_all: "All",
+      st_saved: "Saved",
+      st_applied: "Applied",
+      st_interview: "Interview",
+      st_offer: "Offer",
+      st_rejected: "Rejected",
+      btn_add: "Add application",
+      btn_save: "Save changes",
+      btn_cancel: "Cancel",
+      btn_edit: "Edit",
+      btn_delete: "Delete",
+      link_open: "Open job post",
+      added_on: "Added on",
+      empty_list: "You have no applications here yet. Add your first one above.",
+      err_required: "Enter the job title and company.",
+      err_url: "That link is not valid.",
+      err_storage: "Could not save in this browser.",
+      toast_added: "Application added.",
+      toast_saved: "Changes saved.",
+      toast_deleted: "Application deleted.",
+      confirm_delete: "Delete this application?",
+      confirm_restore: "Replace your current applications with this backup?",
+      backup_title: "Backup",
+      backup_text: "Copy your data to keep it in Notes or paste it on another phone.",
+      backup_placeholder: "Paste your backup here to restore it",
+      backup_copy: "Copy backup",
+      backup_restore: "Restore",
+      backup_copied: "Backup copied. Paste it in Notes.",
+      backup_manual: "Select and copy the text below.",
+      backup_ok: "Backup restored.",
+      backup_bad: "That text is not a valid backup."
     }
   };
 
@@ -718,6 +897,8 @@
     });
 
     try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* sin almacenamiento */ }
+
+    if (typeof renderApps === "function") { renderApps(); }
   }
 
   function detectLang() {
@@ -772,6 +953,252 @@
     e.preventDefault();
     showToast(I18N[currentLang].toast_soon);
   });
+
+  // ---------- Organizador de solicitudes ----------
+  var APPS_KEY = "jobflow-apps-v1";
+  var STATUSES = ["saved", "applied", "interview", "offer", "rejected"];
+  var apps = [];
+  var filter = "all";
+  var editingId = null;
+
+  function str(v, max) { return typeof v === "string" ? v.slice(0, max) : ""; }
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  // Solo permite enlaces http/https (evita enlaces peligrosos)
+  function cleanUrl(u) {
+    u = str(u, 300).trim();
+    if (!u) { return ""; }
+    if (!/^https?:\/\//i.test(u)) { u = "https://" + u; }
+    try {
+      var p = new URL(u);
+      return (p.protocol === "http:" || p.protocol === "https:") ? p.href : "";
+    } catch (e) { return ""; }
+  }
+
+  function cleanApps(list) {
+    if (!Array.isArray(list)) { return []; }
+    return list.slice(0, 500).map(function (a) {
+      a = a || {};
+      return {
+        id: str(a.id, 40) || newId(),
+        position: str(a.position, 80).trim(),
+        company: str(a.company, 80).trim(),
+        url: cleanUrl(a.url),
+        status: STATUSES.indexOf(a.status) >= 0 ? a.status : "saved",
+        notes: str(a.notes, 1000),
+        created: str(a.created, 40) || new Date().toISOString()
+      };
+    }).filter(function (a) { return a.position && a.company; });
+  }
+
+  function loadApps() {
+    try {
+      var raw = localStorage.getItem(APPS_KEY);
+      if (raw) { return cleanApps(JSON.parse(raw)); }
+    } catch (e) { /* datos dañados o sin almacenamiento */ }
+    return [];
+  }
+
+  function saveApps() {
+    try { localStorage.setItem(APPS_KEY, JSON.stringify(apps)); }
+    catch (e) { showToast(I18N[currentLang].err_storage); }
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined) { n.textContent = text; }
+    return n;
+  }
+
+  function fmtDate(iso) {
+    try {
+      return new Date(iso).toLocaleDateString(currentLang, { day: "numeric", month: "short", year: "numeric" });
+    } catch (e) { return ""; }
+  }
+
+  var form = document.getElementById("app-form");
+  var fPosition = document.getElementById("f-position");
+  var fCompany = document.getElementById("f-company");
+  var fUrl = document.getElementById("f-url");
+  var fStatus = document.getElementById("f-status");
+  var fNotes = document.getElementById("f-notes");
+  var fSubmit = document.getElementById("f-submit");
+  var fCancel = document.getElementById("f-cancel");
+
+  function setSubmitLabel(key) {
+    fSubmit.setAttribute("data-i18n", key);
+    fSubmit.textContent = I18N[currentLang][key];
+  }
+
+  function resetForm() {
+    form.reset();
+    editingId = null;
+    fCancel.hidden = true;
+    setSubmitLabel("btn_add");
+  }
+
+  function startEdit(a) {
+    editingId = a.id;
+    fPosition.value = a.position;
+    fCompany.value = a.company;
+    fUrl.value = a.url;
+    fStatus.value = a.status;
+    fNotes.value = a.notes;
+    fCancel.hidden = false;
+    setSubmitLabel("btn_save");
+    form.scrollIntoView();
+    fPosition.focus();
+  }
+
+  function renderApps() {
+    var d = I18N[currentLang];
+
+    var chips = document.getElementById("chips");
+    chips.textContent = "";
+    ["all"].concat(STATUSES).forEach(function (s) {
+      var count = s === "all" ? apps.length : apps.filter(function (a) { return a.status === s; }).length;
+      var label = (s === "all" ? d.f_all : d["st_" + s]) + " (" + count + ")";
+      var b = el("button", "chip", label);
+      b.type = "button";
+      b.setAttribute("aria-pressed", filter === s ? "true" : "false");
+      b.addEventListener("click", function () { filter = s; renderApps(); });
+      chips.appendChild(b);
+    });
+
+    var shown = apps.filter(function (a) { return filter === "all" || a.status === filter; });
+    document.getElementById("empty").hidden = shown.length > 0;
+
+    var box = document.getElementById("apps");
+    box.textContent = "";
+    shown.forEach(function (a) {
+      var card = el("article", "app st-" + a.status);
+      card.appendChild(el("h3", "", a.position));
+      card.appendChild(el("p", "company", a.company));
+      card.appendChild(el("p", "meta", d.added_on + " " + fmtDate(a.created)));
+      if (a.notes) { card.appendChild(el("p", "notes", a.notes)); }
+
+      var sel = el("select");
+      sel.setAttribute("aria-label", d.f_status);
+      STATUSES.forEach(function (s) {
+        var o = el("option", "", d["st_" + s]);
+        o.value = s;
+        if (s === a.status) { o.selected = true; }
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", function () {
+        a.status = sel.value;
+        saveApps();
+        renderApps();
+      });
+
+      var actions = el("div", "app-actions");
+      actions.appendChild(sel);
+      if (a.url) {
+        var link = el("a", "btn btn-outline btn-small", d.link_open);
+        link.href = a.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        actions.appendChild(link);
+      }
+      var edit = el("button", "btn btn-outline btn-small", d.btn_edit);
+      edit.type = "button";
+      edit.addEventListener("click", function () { startEdit(a); });
+      actions.appendChild(edit);
+
+      var del = el("button", "btn btn-outline btn-small", d.btn_delete);
+      del.type = "button";
+      del.addEventListener("click", function () {
+        if (!window.confirm(d.confirm_delete)) { return; }
+        apps = apps.filter(function (x) { return x.id !== a.id; });
+        if (editingId === a.id) { resetForm(); }
+        saveApps();
+        renderApps();
+        showToast(d.toast_deleted);
+      });
+      actions.appendChild(del);
+
+      card.appendChild(actions);
+      box.appendChild(card);
+    });
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = I18N[currentLang];
+    var position = fPosition.value.trim();
+    var company = fCompany.value.trim();
+    var rawUrl = fUrl.value.trim();
+    var url = cleanUrl(rawUrl);
+
+    if (!position || !company) { showToast(d.err_required); return; }
+    if (rawUrl && !url) { showToast(d.err_url); return; }
+
+    if (editingId) {
+      var current = apps.filter(function (x) { return x.id === editingId; })[0];
+      if (current) {
+        current.position = position;
+        current.company = company;
+        current.url = url;
+        current.status = fStatus.value;
+        current.notes = fNotes.value;
+      }
+      showToast(d.toast_saved);
+    } else {
+      apps.unshift({
+        id: newId(),
+        position: position,
+        company: company,
+        url: url,
+        status: fStatus.value,
+        notes: fNotes.value,
+        created: new Date().toISOString()
+      });
+      showToast(d.toast_added);
+    }
+    saveApps();
+    resetForm();
+    renderApps();
+  });
+
+  fCancel.addEventListener("click", resetForm);
+
+  // ---------- Copia de seguridad (copiar / restaurar como texto) ----------
+  var backupBox = document.getElementById("backup-text");
+
+  document.getElementById("backup-copy").addEventListener("click", function () {
+    var d = I18N[currentLang];
+    var text = JSON.stringify({ app: "jobflow-ai", version: 1, apps: apps }, null, 2);
+    backupBox.value = text;
+    backupBox.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { showToast(d.backup_copied); },
+        function () { showToast(d.backup_manual); }
+      );
+    } else {
+      showToast(d.backup_manual);
+    }
+  });
+
+  document.getElementById("backup-restore").addEventListener("click", function () {
+    var d = I18N[currentLang];
+    var data;
+    try {
+      var parsed = JSON.parse(backupBox.value);
+      data = Array.isArray(parsed) ? parsed : parsed.apps;
+    } catch (e) { data = null; }
+    if (!Array.isArray(data)) { showToast(d.backup_bad); return; }
+    if (!window.confirm(d.confirm_restore)) { return; }
+    apps = cleanApps(data);
+    saveApps();
+    resetForm();
+    renderApps();
+    backupBox.value = "";
+    showToast(d.backup_ok);
+  });
+
+  apps = loadApps();
 
   // ---------- Inicio ----------
   setLang(detectLang());
