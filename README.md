@@ -6,9 +6,19 @@ Plataforma gratuita para organizar la búsqueda de empleo, crear un currículum 
 
 - Página principal bilingüe (español/inglés), adaptable a móvil e instalable como PWA.
 - Seguimiento de solicitudes y creador de CV con almacenamiento local.
+- [`resume-import.html`](./resume-import.html): importa PDF con texto, DOCX o TXT en el navegador; extrae datos, rellena un borrador editable y lo guarda o exporta para CV Studio.
 - [`account.html`](./account.html): autenticación Supabase, perfil sincronizado, búsqueda de vacantes, búsquedas guardadas, solicitudes y respaldos de CV.
 - [`interview.html`](./interview.html): preguntas de práctica en español e inglés, guía local basada en la estructura de respuesta e historial privado sincronizado.
 - Esquema, RLS y Storage: [`supabase/schema.sql`](./supabase/schema.sql). Instrucciones: [`supabase/README.md`](./supabase/README.md).
+
+## Importar un currículum
+
+1. Abre `resume-import.html` desde el sitio publicado.
+2. Selecciona un PDF con texto seleccionable, DOCX o TXT (máximo 10 MB). El procesamiento se realiza en el navegador; el archivo no se sube.
+3. Revisa y corrige los campos extraídos; la estructura del documento puede afectar el resultado.
+4. Guarda el borrador local y abre CV Studio para cargarlo, o descarga el respaldo JSON compatible.
+
+Los PDF escaneados como imagen no se procesan con OCR en esta versión. Los lectores de PDF/DOCX se descargan desde CDN cuando se utilizan; TXT funciona sin esas bibliotecas.
 
 ## Activar sincronización
 
