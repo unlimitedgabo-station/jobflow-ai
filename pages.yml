@@ -1,0 +1,78 @@
+# Despliegue de JobFlow AI en GitHub Pages.
+# Solo se ejecuta al actualizar `main` o manualmente (Actions -> Run workflow).
+# Nunca incluyas claves secretas aquí: solo la URL y la clave PÚBLICA (anon / publishable) de Supabase.
+name: Deploy JobFlow AI to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Stage site files
+        run: |
+          mkdir _site
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude '*.md' ./ _site/
+
+      - name: Write public Supabase config
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          node <<'NODE'
+          const fs = require("fs");
+          const url = (process.env.SUPABASE_URL || "").trim();
+          const key = (process.env.SUPABASE_ANON_KEY || "").trim();
+          const fail = (msg) => { console.error("ERROR: " + msg); process.exit(1); };
+          const jwtRole = (k) => {
+            try { return JSON.parse(Buffer.from(k.split(".")[1], "base64url").toString("utf8")).role; }
+            catch (e) { return ""; }
+          };
+          if (key && (key.startsWith("sb_secret_") || jwtRole(key) === "service_role")) {
+            fail("SUPABASE_ANON_KEY parece una clave SECRETA (service_role). Usa solo la clave pública anon/publishable.");
+          }
+          if (url && !/^https:\/\/[A-Za-z0-9.-]+$/.test(url)) {
+            fail("SUPABASE_URL debe empezar con https:// y no llevar rutas ni espacios.");
+          }
+          if (!url || !key) {
+            console.warn("AVISO: faltan SUPABASE_URL o SUPABASE_ANON_KEY. Se publica la configuración vacía (modo local).");
+          }
+          const cfg = { url: url, anonKey: key };
+          const out = "// Generado por GitHub Actions. Solo datos públicos.\nwindow.JOBFLOW_SUPABASE = " + JSON.stringify(cfg) + ";\n";
+          fs.writeFileSync("_site/supabase-config.js", out);
+          console.log("supabase-config.js generado (url " + (url ? "definida" : "vacía") + ", clave " + (key ? "definida" : "vacía") + ").");
+          NODE
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
