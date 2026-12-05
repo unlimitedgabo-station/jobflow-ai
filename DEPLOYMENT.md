@@ -11,6 +11,12 @@ El archivo `.github/workflows/pages.yml` publica el sitio con GitHub Actions:
 Se ejecuta al actualizar `main` o a mano (Actions → *Deploy JobFlow AI to GitHub Pages* → Run workflow).
 Si faltan las variables de Supabase, el sitio se publica igual con la configuración vacía y la app usa su alternativa local.
 
+### Cómo se conectan las páginas
+- `account.html` e `interview.html` cargan `supabase-config.js`.
+- **Con variables definidas:** el archivo deja la configuración pública lista y ambas páginas se conectan solas. Esa configuración reemplaza la que alguien haya escrito a mano en su navegador.
+- **Sin variables:** nada cambia; `account.html` sigue mostrando el formulario para escribir la URL y la clave pública.
+- La carpeta `supabase/` (SQL) y `pages.yml` no se publican en el sitio.
+
 ## Seguridad (léelo antes de configurar)
 - **Solo** se usa la URL del proyecto y la clave **pública** (`anon` / `publishable`).
 - **NUNCA** uses `service_role` ni claves que empiecen con `sb_secret_`. El despliegue se detiene con un error si detecta una.
