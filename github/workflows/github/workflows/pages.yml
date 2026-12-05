@@ -30,7 +30,7 @@ jobs:
       - name: Stage site files
         run: |
           mkdir _site
-          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude '*.md' ./ _site/
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'supabase' --exclude 'pages.yml' --exclude '*.md' ./ _site/
 
       - name: Write public Supabase config
         env:
@@ -56,8 +56,11 @@ jobs:
             console.warn("AVISO: faltan SUPABASE_URL o SUPABASE_ANON_KEY. Se publica la configuración vacía (modo local).");
           }
           const cfg = { url: url, anonKey: key };
-          const out = "// Generado por GitHub Actions. Solo datos públicos.\nwindow.JOBFLOW_SUPABASE = " + JSON.stringify(cfg) + ";\n";
-          fs.writeFileSync("_site/supabase-config.js", out);
+          const file = "_site/supabase-config.js";
+          const line = /^window\.JOBFLOW_SUPABASE = .*;$/m;
+          const base = fs.readFileSync(file, "utf8");
+          if (!line.test(base)) fail("supabase-config.js no tiene la línea window.JOBFLOW_SUPABASE esperada.");
+          fs.writeFileSync(file, base.replace(line, () => "window.JOBFLOW_SUPABASE = " + JSON.stringify(cfg) + ";"));
           console.log("supabase-config.js generado (url " + (url ? "definida" : "vacía") + ", clave " + (key ? "definida" : "vacía") + ").");
           NODE
 
