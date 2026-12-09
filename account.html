@@ -316,6 +316,9 @@
     lastSearch={query:$('job-query').value.trim(),location:$('job-location').value.trim(),modality:''};
     searchJobs();
     document.getElementById('vacantes').scrollIntoView();
+  }else{
+    lastSearch={query:'',location:'',modality:''};
+    searchJobs();
   }
   const config=getConfig();
   if(config){$('project-url').value=config.url||'';$('public-key').value=config.key||'';connect(config.url,config.key,false).catch(e=>{showConnection(false);showError('setup-status',e);});}

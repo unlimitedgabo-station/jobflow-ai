@@ -363,6 +363,14 @@
   .card-main h3 { font-size: 1.55rem; }
   .card p { color: var(--muted); }
   .card .btn { margin-top: auto; align-self: flex-start; }
+  .job-feed { display: grid; gap: 16px; }
+  @media (min-width: 700px) { .job-feed { grid-template-columns: 1fr 1fr; } }
+  .job-card .company { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+  .job-card .meta { color: var(--muted); font-size: 0.88rem; }
+  .job-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+  .tag-foryou { border-color: var(--green); color: var(--green); }
+  .jobs-more { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .alert-banner { border: 1px solid var(--green); border-radius: var(--r-md); padding: 14px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 
   .search {
     display: flex;
@@ -557,6 +565,7 @@
     <nav class="nav" id="nav" data-i18n-aria="nav_label" aria-label="Navegación principal">
       <a href="#top" data-i18n="nav_home">Inicio</a>
       <a href="#tools" data-i18n="nav_tools">Herramientas</a>
+      <a href="#jobs" data-i18n="nav_jobs">Vacantes</a>
       <a href="#tracker" data-i18n="nav_tracker">Solicitudes</a>
       <a href="#cv" data-i18n="nav_cv">Currículum</a>
       <a href="./interview.html" data-i18n="nav_interview">Entrevistas</a>
@@ -663,6 +672,24 @@
   </section>
 
   <!-- Tracker -->
+  <!-- Vacantes recientes / recomendadas -->
+  <section class="section" id="jobs">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="jobs-title">Vacantes recientes</h2>
+        <p data-i18n="jobs_intro">Ofertas remotas reales, listas para aplicar. Si llenas tus habilidades en tu currículum, te mostramos primero las que coinciden contigo. Para empleo cerca de ti, usa el buscador.</p>
+      </div>
+      <div id="jobs-alert"></div>
+      <div class="chips" id="job-chips" role="group" aria-label="Categorías"></div>
+      <p id="jobs-status" class="muted" role="status" data-i18n="jobs_loading">Cargando vacantes…</p>
+      <div class="job-feed" id="job-feed"></div>
+      <div class="jobs-more">
+        <a class="btn btn-primary" href="./account.html#vacantes" data-i18n="jobs_more">Ver más vacantes y buscar cerca de ti</a>
+        <span class="muted" data-i18n="jobs_credit">Ofertas remotas de Remotive; verifica la oferta en el sitio original antes de aplicar.</span>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="tracker">
     <div class="wrap">
       <div class="section-head">
@@ -806,6 +833,7 @@
       nav_label: "Navegación principal",
       nav_home: "Inicio",
       nav_tools: "Herramientas",
+      nav_jobs: "Vacantes",
       nav_interview: "Entrevistas",
       nav_account: "Cuenta",
       lang_label: "Idioma",
@@ -850,6 +878,26 @@
       footer_text: "© 2026 JobFlow AI. Proyecto en construcción.",
       nav_tracker: "Solicitudes",
       tracker_title: "Mis solicitudes",
+      jobs_title: "Vacantes recientes",
+      jobs_title_foryou: "Vacantes para ti",
+      jobs_intro: "Ofertas remotas reales, listas para aplicar. Si llenas tus habilidades en tu currículum, te mostramos primero las que coinciden contigo. Para empleo cerca de ti, usa el buscador.",
+      jobs_loading: "Cargando vacantes…",
+      jobs_error: "No se pudieron cargar las vacantes ahora. Toca «Ver más vacantes» para buscar en Indeed, LinkedIn y más.",
+      jobs_none: "No hay vacantes en esta categoría ahora. Prueba con otra.",
+      jobs_more: "Ver más vacantes y buscar cerca de ti",
+      jobs_credit: "Ofertas remotas de Remotive; verifica la oferta en el sitio original antes de aplicar.",
+      jobs_view: "Ver oferta ↗",
+      jobs_save: "Guardar",
+      jobs_saved: "Guardada ✓",
+      jobs_saved_toast: "Vacante guardada en Mis solicitudes.",
+      jobs_foryou_badge: "Para ti ★",
+      cat_all: "Todas",
+      cat_support: "Servicio al cliente",
+      cat_sales: "Ventas",
+      cat_marketing: "Marketing",
+      cat_design: "Diseño",
+      cat_data: "Datos",
+      cat_dev: "Programación",
       tracker_intro: "Guarda cada empleo al que aplicas y sigue su estado. Tus datos se quedan en este teléfono.",
       tracker_cloud_link: "¿Quieres guardarlas en tu cuenta y verlas en cualquier teléfono? →",
       sync_on: "✓ Sincronizado con tu cuenta",
@@ -925,6 +973,7 @@
       nav_label: "Main navigation",
       nav_home: "Home",
       nav_tools: "Tools",
+      nav_jobs: "Jobs",
       nav_interview: "Interviews",
       nav_account: "Account",
       lang_label: "Language",
@@ -969,6 +1018,26 @@
       footer_text: "© 2026 JobFlow AI. Project under construction.",
       nav_tracker: "Applications",
       tracker_title: "My applications",
+      jobs_title: "Recent openings",
+      jobs_title_foryou: "Openings for you",
+      jobs_intro: "Real remote openings, ready to apply. Fill in your skills in your resume and we will show the ones that match you first. For jobs near you, use the search.",
+      jobs_loading: "Loading openings…",
+      jobs_error: "Openings could not load right now. Tap “See more openings” to search on Indeed, LinkedIn and more.",
+      jobs_none: "No openings in this category right now. Try another one.",
+      jobs_more: "See more openings and search near you",
+      jobs_credit: "Remote openings from Remotive; verify the listing on the original site before applying.",
+      jobs_view: "View listing ↗",
+      jobs_save: "Save",
+      jobs_saved: "Saved ✓",
+      jobs_saved_toast: "Opening saved to My applications.",
+      jobs_foryou_badge: "For you ★",
+      cat_all: "All",
+      cat_support: "Customer support",
+      cat_sales: "Sales",
+      cat_marketing: "Marketing",
+      cat_design: "Design",
+      cat_data: "Data",
+      cat_dev: "Software",
       tracker_intro: "Save every job you apply to and track its status. Your data stays on this phone.",
       tracker_cloud_link: "Want to keep them in your account and see them on any phone? →",
       sync_on: "✓ Synced with your account",
@@ -1071,6 +1140,7 @@
     try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* sin almacenamiento */ }
 
     if (typeof renderApps === "function") { renderApps(); }
+    if (typeof renderJobFeed === "function" && jobFeed.length) { renderJobFeed(); }
     if (typeof renderCv === "function") { renderCvForm(); renderCv(); }
   }
 
@@ -1545,6 +1615,122 @@
     showToast(d.cv_cleared);
   });
 
+  // ---------- Vacantes recientes / recomendadas ----------
+  var jobFeed = [], jobCategory = "all";
+  var JOB_CATEGORIES = [
+    ["all", "cat_all"], ["customer support", "cat_support"], ["sales", "cat_sales"],
+    ["marketing", "cat_marketing"], ["design", "cat_design"], ["data", "cat_data"],
+    ["software", "cat_dev"]
+  ];
+  function normalizeText(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+  function skillTerms() {
+    var terms = [];
+    try {
+      var raw = ((cv && cv.skills) || "") + "," + ((cv && cv.title) || "");
+      raw.split(/[,;\n]+/).forEach(function (x) {
+        x = normalizeText(x).trim();
+        if (x.length >= 3) { terms.push(x); }
+      });
+    } catch (e) { /* sin currículum todavía */ }
+    return terms;
+  }
+  function jobScore(job, terms) {
+    if (!terms.length) { return 0; }
+    var hay = normalizeText([job.title, job.company, job.tags, job.category].join(" "));
+    var score = 0;
+    terms.forEach(function (term) { if (hay.indexOf(term) >= 0) { score++; } });
+    return score;
+  }
+  async function loadJobFeed() {
+    var status = document.getElementById("jobs-status");
+    try {
+      var cache = null;
+      try { cache = JSON.parse(localStorage.getItem("jobflow_remotive_cache_v1") || "null"); } catch (e) {}
+      if (cache && Array.isArray(cache.jobs) && Date.now() - cache.at < 6 * 60 * 60 * 1000) {
+        jobFeed = cache.jobs;
+      } else {
+        var res = await fetch("https://remotive.com/api/remote-jobs?limit=100");
+        if (!res.ok) { throw new Error("Remotive " + res.status); }
+        var data = await res.json();
+        jobFeed = (data.jobs || []).map(function (j) {
+          return { source: "Remotive", title: j.title || "", company: j.company_name || "",
+            location: j.candidate_required_location || "Remoto", type: j.job_type || "",
+            salary: j.salary || "", url: j.url || "", date: (j.publication_date || "").slice(0, 10),
+            tags: (j.tags || []).join(" "), category: j.category || "" };
+        });
+        try { localStorage.setItem("jobflow_remotive_cache_v1", JSON.stringify({ at: Date.now(), jobs: jobFeed })); } catch (e) {}
+      }
+      renderJobFeed();
+      if (typeof checkJobAlerts === "function") { checkJobAlerts(); }
+    } catch (e) {
+      if (status) { status.textContent = I18N[currentLang].jobs_error; }
+    }
+  }
+  function renderJobFeed() {
+    var box = document.getElementById("job-feed");
+    if (!box) { return; }
+    var d = I18N[currentLang];
+    var terms = skillTerms();
+    document.getElementById("jobs-title").textContent = terms.length ? d.jobs_title_foryou : d.jobs_title;
+    var chips = document.getElementById("job-chips");
+    chips.textContent = "";
+    JOB_CATEGORIES.forEach(function (pair) {
+      var b = el("button", "chip", d[pair[1]]);
+      b.type = "button";
+      b.setAttribute("aria-pressed", jobCategory === pair[0] ? "true" : "false");
+      b.addEventListener("click", function () { jobCategory = pair[0]; renderJobFeed(); });
+      chips.appendChild(b);
+    });
+    var list = jobFeed.filter(function (job) {
+      return jobCategory === "all" || normalizeText(job.category).indexOf(jobCategory) >= 0;
+    }).map(function (job) { return { job: job, score: jobScore(job, terms) }; })
+      .sort(function (a, b) {
+        return b.score - a.score || String(b.job.date).localeCompare(String(a.job.date));
+      }).slice(0, 8);
+    box.textContent = "";
+    list.forEach(function (item) {
+      var job = item.job;
+      var card = el("article", "card job-card");
+      var top = el("div", "card-top");
+      top.appendChild(el("span", "tag", job.category || "Remoto"));
+      if (item.score > 0) { top.appendChild(el("span", "tag tag-foryou", d.jobs_foryou_badge)); }
+      card.appendChild(top);
+      card.appendChild(el("h3", "", job.title));
+      card.appendChild(el("p", "company", job.company));
+      card.appendChild(el("p", "meta",
+        [job.location, job.type, job.salary, job.date].filter(Boolean).join(" · ")));
+      var actions = el("div", "job-actions");
+      if (job.url) {
+        var link = el("a", "btn btn-primary btn-small", d.jobs_view);
+        link.href = job.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        actions.appendChild(link);
+      }
+      var save = el("button", "btn btn-outline btn-small", d.jobs_save);
+      save.type = "button";
+      save.addEventListener("click", function () {
+        var app = { id: newId(), position: job.title.slice(0, 80), company: job.company.slice(0, 80),
+          url: job.url || "", status: "saved",
+          notes: "Guardada desde Vacantes recientes (Remotive).", created: new Date().toISOString() };
+        apps.unshift(app);
+        saveApps();
+        renderApps();
+        cloudInsert(app);
+        save.textContent = d.jobs_saved;
+        save.disabled = true;
+        showToast(d.jobs_saved_toast);
+      });
+      actions.appendChild(save);
+      card.appendChild(actions);
+      box.appendChild(card);
+    });
+    var status = document.getElementById("jobs-status");
+    if (status) { status.textContent = list.length ? "" : d.jobs_none; }
+  }
+
   // ---------- Sincronización con la cuenta (opcional, si hay sesión) ----------
   var sbClient = null, sbUser = null, cvCloudTimer = null;
 
@@ -1691,6 +1877,7 @@
   // ---------- Inicio ----------
   setLang(detectLang());
   initSync();
+  loadJobFeed();
 
   // ---------- PWA: service worker (permite instalar y usar sin conexión) ----------
   if ("serviceWorker" in navigator) {
