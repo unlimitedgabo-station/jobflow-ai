@@ -58,17 +58,12 @@ alter table public.applications
 -- RLS no limita columnas: se impone con trigger.
 create or replace function public.guard_employer_application_update()
 returns trigger language plpgsql as $$
+declare
+  o jsonb := to_jsonb(old) - 'employer_status' - 'employer_updated_at' - 'updated_at';
+  n jsonb := to_jsonb(new) - 'employer_status' - 'employer_updated_at' - 'updated_at';
 begin
-  if auth.uid() is not null and auth.uid() <> old.user_id then
-    if new.user_id is distinct from old.user_id
-       or new.position is distinct from old.position
-       or new.company is distinct from old.company
-       or new.status is distinct from old.status
-       or new.notes is distinct from old.notes
-       or new.job_id is distinct from old.job_id
-       or new.cv_path is distinct from old.cv_path then
-      raise exception 'La empresa solo puede actualizar el estado empresarial';
-    end if;
+  if auth.uid() is not null and auth.uid() <> old.user_id and o is distinct from n then
+    raise exception 'La empresa solo puede actualizar el estado empresarial';
   end if;
   return new;
 end $$;
