@@ -31,14 +31,12 @@ begin
   end if;
 end $$;
 
--- Últimas 20 donaciones (vacío si la tabla no existe todavía).
-select id, name, amount, created_at
-from (
-  select * from public.donations
-  where to_regclass('public.donations') is not null
-) d
-order by created_at desc
-limit 20;
+-- Para ver las últimas 20 donaciones (solo si la tabla ya existe),
+-- descomenta la siguiente consulta después de confirmar en A) que existe:
+-- select id, name, amount, created_at
+-- from public.donations
+-- order by created_at desc
+-- limit 20;
 
 -- D) Políticas de jobs (detectar políticas permisivas abiertas que se
 --    sumarían a "Owners can manage jobs").
