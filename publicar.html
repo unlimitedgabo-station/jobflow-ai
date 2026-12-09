@@ -27,6 +27,9 @@
 
   <section class="panel">
     <h2 data-i18n="form_title">Datos de la vacante</h2>
+    <div class="field"><label for="flyer-file">📸 ¿Tienes foto de un volante de empleo? Súbela y llenamos el formulario solos</label>
+    <input type="file" id="flyer-file" accept="image/*">
+    <p class="muted" id="flyer-status"></p></div>
     <form id="job-form">
       <div class="grid">
         <div class="field"><label for="f-company" data-i18n="f_company">Nombre del negocio *</label><input id="f-company" maxlength="160" required placeholder="Taquería La Esperanza"></div>
@@ -229,6 +232,37 @@
     status(t('editing'));
     document.getElementById('job-form').scrollIntoView({behavior:'smooth'});
   }
+
+  $('flyer-file').addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const st = $('flyer-status');
+    st.textContent = 'Leyendo la foto… puede tardar unos segundos.';
+    try {
+      if (!window.Tesseract) {
+        await new Promise((res, rej) => { const sc = document.createElement('script');
+          sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+      }
+      const out = await window.Tesseract.recognize(file, 'spa+eng');
+      const text = (out && out.data && out.data.text) || '';
+      const phone = text.match(/(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/);
+      const email = text.match(/[\w.+-]+@[\w-]+\.[\w.]+/);
+      const salary = text.match(/\$\s?\d+(?:\.\d{2})?\s?(?:\/|per\s)?\s?(?:hr|hora|hour)?/i);
+      const cities = ['Soledad','Salinas','Gonzales','Greenfield','King City','Monterey','Watsonville','Gilroy','Hollister','Seaside','Marina'];
+      const city = cities.find(c => new RegExp(c, 'i').test(text));
+      if (phone || email) $('f-contact').value = (phone ? phone[0] : email[0]);
+      if (salary) $('f-salary').value = salary[0].replace(/\s+/g,'') + '/hora';
+      if (city) $('f-city').value = city + ', CA';
+      const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 3);
+      const titleLine = lines.find(l => /hiring|contratando|se busca|warehouse|cocinero|cook|driver|chofer|limpieza|cleaning|empacador|packer|campo|field/i.test(l) && !/we.re hiring|estamos contratando/i.test(l));
+      if (titleLine && !$('f-title').value) $('f-title').value = titleLine.slice(0, 80);
+      if (text.trim() && !$('f-desc').value) $('f-desc').value = text.trim().slice(0, 1500);
+      st.textContent = '✅ Foto leída. Revisa los datos, corrige lo que haga falta y publica.';
+    } catch (err) {
+      st.textContent = 'No se pudo leer la foto. Llena el formulario a mano, por favor.';
+    }
+  });
   $('job-form').addEventListener('submit', async e => {
     e.preventDefault();
     if(!user || !client){ status(t('need_login'), true); $('login-panel').hidden=false; $('login-panel').scrollIntoView({behavior:'smooth'}); return; }
