@@ -547,7 +547,8 @@
       <a href="#tools" data-i18n="nav_tools">Herramientas</a>
       <a href="#tracker" data-i18n="nav_tracker">Solicitudes</a>
       <a href="#cv" data-i18n="nav_cv">Currículum</a>
-      <a href="#roadmap" data-i18n="nav_roadmap">Próximamente</a>
+      <a href="./interview.html" data-i18n="nav_interview">Entrevistas</a>
+      <a href="./account.html" data-i18n="nav_account">Cuenta</a>
     </nav>
 
     <div class="lang" role="group" data-i18n-aria="lang_label" aria-label="Idioma">
@@ -572,7 +573,7 @@
         <p class="hero-text" data-i18n="hero_text">Encuentra ofertas, crea tu currículum y practica entrevistas. Gratis y desde tu teléfono.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="#tools" data-i18n="hero_cta1">Ver herramientas</a>
-          <a class="btn btn-outline" href="#roadmap" data-i18n="hero_cta2">Ver lo que viene</a>
+          <a class="btn btn-outline" href="./account.html" data-i18n="hero_cta2">Crear cuenta gratis</a>
         </div>
       </div>
 
@@ -614,7 +615,6 @@
             <span class="icon" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
             </span>
-            <span class="tag" data-i18n="soon_chip">Próximamente</span>
           </div>
           <h3 data-i18n="card_search_title">Buscar empleo</h3>
           <p data-i18n="card_search_text">Escribe el puesto que quieres y verás ofertas reales en un solo lugar.</p>
@@ -633,6 +633,7 @@
           <h3 data-i18n="card_cv_title">Crear currículum</h3>
           <p data-i18n="card_cv_text">Llena tus datos y descarga un currículum profesional en PDF.</p>
           <a class="btn btn-outline" href="#cv" data-i18n="card_cv_btn">Crear currículum</a>
+          <a class="btn btn-outline" href="./resume-import.html" data-i18n="cv_upload_btn">📄 Subir mi currículum</a>
         </article>
 
         <article class="card">
@@ -640,11 +641,10 @@
             <span class="icon" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h4"/></svg>
             </span>
-            <span class="tag" data-i18n="soon_chip">Próximamente</span>
           </div>
           <h3 data-i18n="card_prep_title">Preparar entrevistas</h3>
           <p data-i18n="card_prep_text">Practica preguntas comunes y mejora tus respuestas antes del gran día.</p>
-          <button class="btn btn-outline soon-btn" type="button" data-i18n="card_prep_btn">Practicar ahora</button>
+          <a class="btn btn-outline" href="./interview.html" data-i18n="card_prep_btn">Practicar ahora</a>
         </article>
       </div>
     </div>
@@ -656,6 +656,7 @@
       <div class="section-head">
         <h2 data-i18n="tracker_title">Mis solicitudes</h2>
         <p data-i18n="tracker_intro">Guarda cada empleo al que aplicas y sigue su estado. Tus datos se quedan en este teléfono.</p>
+        <p><a href="./account.html" data-i18n="tracker_cloud_link">¿Quieres guardarlas en tu cuenta y verlas en cualquier teléfono? →</a></p>
       </div>
 
       <form class="card tracker-form" id="app-form" autocomplete="off">
@@ -761,8 +762,8 @@
       </div>
       <ul class="rm-list">
         <li>
-          <strong data-i18n="rm1_title">Cuentas y sincronización</strong>
-          <span data-i18n="rm1_text">Guarda tus solicitudes en la nube y úsalas desde cualquier teléfono.</span>
+          <strong data-i18n="rm1_title">Alertas de vacantes</strong>
+          <span data-i18n="rm1_text">Guarda tu búsqueda y recibe un aviso cuando aparezcan ofertas nuevas.</span>
         </li>
         <li>
           <strong data-i18n="rm2_title">Certificaciones gratuitas</strong>
@@ -792,13 +793,14 @@
       nav_label: "Navegación principal",
       nav_home: "Inicio",
       nav_tools: "Herramientas",
-      nav_roadmap: "Próximamente",
+      nav_interview: "Entrevistas",
+      nav_account: "Cuenta",
       lang_label: "Idioma",
       menu_label: "Abrir menú",
       hero_title: "Tu búsqueda de empleo, en un solo lugar.",
       hero_text: "Encuentra ofertas, crea tu currículum y practica entrevistas. Gratis y desde tu teléfono.",
       hero_cta1: "Ver herramientas",
-      hero_cta2: "Ver lo que viene",
+      hero_cta2: "Crear cuenta gratis",
       board_title: "Así organizarás tus solicitudes",
       board_sample: "Ejemplo",
       col_saved: "Guardadas",
@@ -813,7 +815,6 @@
       company_d: "Empresa D",
       tools_title: "Herramientas",
       tools_intro: "Todo lo que necesitas para conseguir trabajo, sin pagar suscripciones.",
-      soon_chip: "Próximamente",
       card_search_title: "Buscar empleo",
       card_search_text: "Escribe el puesto que quieres y verás ofertas reales en un solo lugar.",
       search_placeholder: "Ej: asistente administrativo",
@@ -827,17 +828,17 @@
       card_prep_btn: "Practicar ahora",
       roadmap_title: "Lo que viene",
       roadmap_intro: "Estamos construyendo JobFlow AI paso a paso.",
-      rm1_title: "Cuentas y sincronización",
-      rm1_text: "Guarda tus solicitudes en la nube y úsalas desde cualquier teléfono.",
+      rm1_title: "Alertas de vacantes",
+      rm1_text: "Guarda tu búsqueda y recibe un aviso cuando aparezcan ofertas nuevas.",
       rm2_title: "Certificaciones gratuitas",
       rm2_text: "Cursos sin costo que suman a tu currículum.",
       rm3_title: "Recomendaciones de empleo",
       rm3_text: "Ofertas sugeridas según tus habilidades.",
       footer_text: "© 2026 JobFlow AI. Proyecto en construcción.",
-      toast_soon: "Esta herramienta se activa en una próxima fase del proyecto.",
       nav_tracker: "Solicitudes",
       tracker_title: "Mis solicitudes",
       tracker_intro: "Guarda cada empleo al que aplicas y sigue su estado. Tus datos se quedan en este teléfono.",
+      tracker_cloud_link: "¿Quieres guardarlas en tu cuenta y verlas en cualquier teléfono? →",
       tracker_filter: "Filtrar por estado",
       f_position: "Puesto",
       f_company: "Empresa",
@@ -910,13 +911,14 @@
       nav_label: "Main navigation",
       nav_home: "Home",
       nav_tools: "Tools",
-      nav_roadmap: "Coming soon",
+      nav_interview: "Interviews",
+      nav_account: "Account",
       lang_label: "Language",
       menu_label: "Open menu",
       hero_title: "Your job search, all in one place.",
       hero_text: "Find openings, build your resume and practice interviews. Free and right from your phone.",
       hero_cta1: "See the tools",
-      hero_cta2: "See what is next",
+      hero_cta2: "Create a free account",
       board_title: "How you will track your applications",
       board_sample: "Example",
       col_saved: "Saved",
@@ -931,7 +933,6 @@
       company_d: "Company D",
       tools_title: "Tools",
       tools_intro: "Everything you need to land a job, with no subscriptions.",
-      soon_chip: "Coming soon",
       card_search_title: "Find jobs",
       card_search_text: "Type the job you want and see real openings in one place.",
       search_placeholder: "Ex: administrative assistant",
@@ -945,17 +946,17 @@
       card_prep_btn: "Practice now",
       roadmap_title: "What is next",
       roadmap_intro: "We are building JobFlow AI step by step.",
-      rm1_title: "Accounts and sync",
-      rm1_text: "Keep your applications in the cloud and use them from any phone.",
+      rm1_title: "Job alerts",
+      rm1_text: "Save your search and get notified when new openings appear.",
       rm2_title: "Free certifications",
       rm2_text: "No-cost courses that strengthen your resume.",
       rm3_title: "Job recommendations",
       rm3_text: "Suggested openings based on your skills.",
       footer_text: "© 2026 JobFlow AI. Project under construction.",
-      toast_soon: "This tool is coming in an upcoming phase of the project.",
       nav_tracker: "Applications",
       tracker_title: "My applications",
       tracker_intro: "Save every job you apply to and track its status. Your data stays on this phone.",
+      tracker_cloud_link: "Want to keep them in your account and see them on any phone? →",
       tracker_filter: "Filter by status",
       f_position: "Job title",
       f_company: "Company",
@@ -1103,12 +1104,10 @@
     toastTimer = setTimeout(function () { toast.hidden = true; }, 3500);
   }
 
-  document.querySelectorAll(".soon-btn").forEach(function (btn) {
-    btn.addEventListener("click", function () { showToast(I18N[currentLang].toast_soon); });
-  });
   document.getElementById("search-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    showToast(I18N[currentLang].toast_soon);
+    var q = document.getElementById("search-input").value.trim();
+    window.location.href = "./account.html" + (q ? "?q=" + encodeURIComponent(q) : "") + "#vacantes";
   });
 
   // ---------- Organizador de solicitudes ----------
