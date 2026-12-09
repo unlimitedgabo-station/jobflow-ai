@@ -240,7 +240,7 @@
   function renderAccount(){
     $('account-status').removeAttribute('data-i18n');
     if(sbUser){
-      say('account-status',t('connected_as',{email:sbUser.email||t('your_account')}));
+      say('account-status',t('connected_as',{email:sbUser.email||sbUser.phone||t('your_account')}));
       $('cloud-save').disabled=false;
       listCloudFiles();
     }else{

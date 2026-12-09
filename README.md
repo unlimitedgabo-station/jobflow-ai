@@ -29,7 +29,7 @@ Las fotos y los PDF escaneados se leen con OCR en el navegador (Tesseract.js, es
 1. Crea un proyecto Supabase y ejecuta `supabase/schema.sql` en SQL Editor.
 2. Ejecuta las migraciones en orden, incluida `supabase/migrations/002_cv_backup_unique.sql`.
 3. En Supabase > Authentication > URL Configuration, agrega las URLs publicadas de `account.html` e `interview.html`.
-4. Activa los proveedores que quieras usar en Authentication > Providers.
+4. Activa los proveedores que quieras usar en Authentication > Providers. Para cuentas con número de teléfono sin costo de SMS: activa **Phone** y apaga **Confirm phone** (el usuario entra con su número y contraseña). Si prefieres código por SMS/WhatsApp, deja **Confirm phone** encendido y configura un proveedor SMS (Twilio u otro, con costo por mensaje); la app ya incluye el campo para escribir el código.
 5. Publica el sitio. Abre `account.html`, introduce la URL del proyecto y la clave **pública** `anon`/`publishable`, y crea una cuenta o inicia sesión.
 6. No uses `service_role` en el navegador. La configuración de Supabase se guarda solo en el almacenamiento local de ese dispositivo.
 

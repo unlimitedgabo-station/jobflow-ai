@@ -642,7 +642,7 @@ async function initCloud() {
     sbUser = data.session?.user || null;
   } catch { sbClient = null; sbUser = null; }
   status.textContent = sbUser
-    ? t("connected_as", { email: sbUser.email || t("your_account") })
+    ? t("connected_as", { email: sbUser.email || sbUser.phone || t("your_account") })
     : t("not_logged");
 }
 async function saveCVToCloud() {
