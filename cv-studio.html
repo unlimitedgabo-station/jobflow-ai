@@ -18,6 +18,7 @@
     body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); font-family: Arial, sans-serif; }
     main { max-width: 900px; margin: auto; }
     h1 { margin-bottom: 5px; }
+    .lang{display:inline-flex;gap:4px;float:right}.lang button{min-height:36px;padding:6px 12px}.lang button[aria-pressed="true"]{outline:2px solid var(--accent)}
     .sub { color: var(--muted); margin-top: 0; }
     .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 18px 0; }
     label { display: block; font-weight: bold; margin: 13px 0 6px; }
@@ -48,78 +49,79 @@
 </head>
 <body>
 <main>
-  <p><a href="./">← JobFlow AI</a> · <a href="./resume-import.html">Importar currículum</a> · <a href="./account.html">Mi cuenta</a></p>
+  <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  <p><a href="./">← JobFlow AI</a> · <a href="./resume-import.html" data-i18n="nav_import">Importar currículum</a> · <a href="./account.html" data-i18n="nav_account">Mi cuenta</a></p>
   <h1>JOBFLOW AI — CV Studio</h1>
-  <p class="sub">Crea, organiza y descarga tu currículum profesional.</p>
+  <p class="sub" data-i18n="intro">Crea, organiza y descarga tu currículum profesional.</p>
 
   <section class="panel">
-    <h2>Información personal</h2>
-    <label for="name">Nombre completo</label><input id="name" placeholder="Tu nombre">
-    <label for="email">Correo electrónico</label><input id="email" type="email" placeholder="correo@email.com">
-    <label for="phone">Teléfono</label><input id="phone" placeholder="Tu teléfono">
-    <label for="city">Ciudad y estado</label><input id="city" placeholder="Soledad, California">
-    <label for="title">Puesto profesional</label><input id="title" placeholder="Production Data Analyst">
-    <label for="summary">Resumen profesional</label><textarea id="summary" placeholder="Describe tu experiencia y tus habilidades..."></textarea>
+    <h2 data-i18n="personal">Información personal</h2>
+    <label for="name" data-i18n="f_name">Nombre completo</label><input id="name" data-i18n-placeholder="f_name_ph" placeholder="Tu nombre">
+    <label for="email" data-i18n="f_email">Correo electrónico</label><input id="email" type="email" placeholder="correo@email.com">
+    <label for="phone" data-i18n="f_phone">Teléfono</label><input id="phone" data-i18n-placeholder="f_phone_ph" placeholder="Tu teléfono">
+    <label for="city" data-i18n="f_city">Ciudad y estado</label><input id="city" placeholder="Soledad, California">
+    <label for="title" data-i18n="f_title">Puesto profesional</label><input id="title" placeholder="Production Data Analyst">
+    <label for="summary" data-i18n="f_summary">Resumen profesional</label><textarea id="summary" data-i18n-placeholder="f_summary_ph" placeholder="Describe tu experiencia y tus habilidades..."></textarea>
   </section>
 
   <section class="panel">
-    <h2>Experiencia laboral</h2><div id="jobs"></div>
-    <button type="button" onclick="addJob()">+ Agregar experiencia</button>
+    <h2 data-i18n="experience">Experiencia laboral</h2><div id="jobs"></div>
+    <button type="button" onclick="addJob()" data-i18n="add_job">+ Agregar experiencia</button>
   </section>
 
   <section class="panel">
-    <h2>Educación</h2><div id="education"></div>
-    <button type="button" onclick="addEducation()">+ Agregar educación</button>
+    <h2 data-i18n="education">Educación</h2><div id="education"></div>
+    <button type="button" onclick="addEducation()" data-i18n="add_education">+ Agregar educación</button>
   </section>
 
   <section class="panel">
-    <h2>Habilidades</h2>
-    <label for="skills">Separa tus habilidades con comas</label>
+    <h2 data-i18n="skills">Habilidades</h2>
+    <label for="skills" data-i18n="skills_label">Separa tus habilidades con comas</label>
     <textarea id="skills" placeholder="Excel, Google Sheets, Data Entry, Inventory, Quality Control..."></textarea>
-    <label for="language">Idiomas</label><input id="language" placeholder="Español e inglés">
-    <label for="style">Diseño del currículum</label>
-    <select id="style"><option value="modern">Moderno</option><option value="classic">Clásico</option><option value="simple">Sencillo</option></select>
+    <label for="language" data-i18n="languages">Idiomas</label><input id="language" data-i18n-placeholder="languages_ph" placeholder="Español e inglés">
+    <label for="style" data-i18n="style_label">Diseño del currículum</label>
+    <select id="style"><option value="modern" data-i18n="style_modern">Moderno</option><option value="classic" data-i18n="style_classic">Clásico</option><option value="simple" data-i18n="style_simple">Sencillo</option></select>
   </section>
 
   <section class="panel">
-    <h2>Analizador de empleo</h2>
-    <p class="sub">Compara las palabras clave de la vacante con todas las secciones de tu currículum. El análisis se realiza en este dispositivo y no envía tus datos.</p>
-    <label for="jobDescription">Descripción del empleo</label>
-    <textarea id="jobDescription" placeholder="Pega aquí la descripción del empleo..."></textarea>
-    <button type="button" onclick="analyzeJob()">Analizar compatibilidad</button>
+    <h2 data-i18n="analyzer">Analizador de empleo</h2>
+    <p class="sub" data-i18n="analyzer_note">Compara las palabras clave de la vacante con todas las secciones de tu currículum. El análisis se realiza en este dispositivo y no envía tus datos.</p>
+    <label for="jobDescription" data-i18n="job_desc">Descripción del empleo</label>
+    <textarea id="jobDescription" data-i18n-placeholder="job_desc_ph" placeholder="Pega aquí la descripción del empleo..."></textarea>
+    <button type="button" onclick="analyzeJob()" data-i18n="analyze_btn">Analizar compatibilidad</button>
     <div id="analysis" aria-live="polite"></div>
   </section>
 
   <section class="panel" id="cover-letter-section">
-    <h2>Generador de cartas de presentación</h2>
-    <p class="sub">Carta personalizada en este dispositivo con información real de tu currículum; no se envían datos a servicios externos.</p>
-    <label for="letter-company">Nombre de la empresa</label><input id="letter-company" type="text" maxlength="120" placeholder="Nombre de la empresa">
-    <label for="letter-position">Puesto solicitado</label><input id="letter-position" type="text" maxlength="120" placeholder="Puesto al que aplicas">
-    <label for="letter-language">Idioma de la carta</label>
+    <h2 data-i18n="letter_title">Generador de cartas de presentación</h2>
+    <p class="sub" data-i18n="letter_note">Carta personalizada en este dispositivo con información real de tu currículum; no se envían datos a servicios externos.</p>
+    <label for="letter-company" data-i18n="letter_company">Nombre de la empresa</label><input id="letter-company" type="text" maxlength="120" data-i18n-placeholder="letter_company" placeholder="Nombre de la empresa">
+    <label for="letter-position" data-i18n="letter_position">Puesto solicitado</label><input id="letter-position" type="text" maxlength="120" data-i18n-placeholder="letter_position_ph" placeholder="Puesto al que aplicas">
+    <label for="letter-language" data-i18n="letter_language">Idioma de la carta</label>
     <select id="letter-language"><option value="es">Español</option><option value="en">English</option></select>
-    <label for="letter-description">Descripción de la vacante (opcional)</label>
-    <textarea id="letter-description" placeholder="Pega aquí la descripción del puesto para relacionar requisitos con tu experiencia..."></textarea>
-    <button type="button" onclick="generateCoverLetter()">Generar carta</button>
-    <label for="cover-letter-text">Carta de presentación (puedes editarla)</label>
-    <textarea id="cover-letter-text" rows="16" placeholder="La carta generada aparecerá aquí; también puedes escribirla o editarla."></textarea>
+    <label for="letter-description" data-i18n="letter_desc">Descripción de la vacante (opcional)</label>
+    <textarea id="letter-description" data-i18n-placeholder="letter_desc_ph" placeholder="Pega aquí la descripción del puesto para relacionar requisitos con tu experiencia..."></textarea>
+    <button type="button" onclick="generateCoverLetter()" data-i18n="letter_generate">Generar carta</button>
+    <label for="cover-letter-text" data-i18n="letter_text">Carta de presentación (puedes editarla)</label>
+    <textarea id="cover-letter-text" rows="16" data-i18n-placeholder="letter_text_ph" placeholder="La carta generada aparecerá aquí; también puedes escribirla o editarla."></textarea>
     <div>
-      <button type="button" class="secondary" onclick="copyCoverLetter()">Copiar carta</button>
-      <button type="button" class="secondary" onclick="downloadCoverLetter()">Descargar TXT</button>
+      <button type="button" class="secondary" onclick="copyCoverLetter()" data-i18n="letter_copy">Copiar carta</button>
+      <button type="button" class="secondary" onclick="downloadCoverLetter()" data-i18n="letter_download">Descargar TXT</button>
     </div>
     <p id="cover-letter-status" class="sub" role="status" aria-live="polite"></p>
   </section>
 
   <section class="panel">
-    <h2>Tu currículum</h2>
-    <button type="button" onclick="generateCV()">Generar currículum</button>
-    <button type="button" class="secondary" onclick="saveCV()">Guardar en este dispositivo</button>
-    <button type="button" class="secondary" onclick="loadCV()">Cargar información guardada</button>
-    <button type="button" onclick="saveCVToCloud()">Guardar en mi cuenta</button>
-    <button type="button" class="secondary" onclick="loadCVFromCloud()">Cargar de mi cuenta</button>
+    <h2 data-i18n="your_cv">Tu currículum</h2>
+    <button type="button" onclick="generateCV()" data-i18n="generate_cv">Generar currículum</button>
+    <button type="button" class="secondary" onclick="saveCV()" data-i18n="save_local">Guardar en este dispositivo</button>
+    <button type="button" class="secondary" onclick="loadCV()" data-i18n="load_local">Cargar información guardada</button>
+    <button type="button" onclick="saveCVToCloud()" data-i18n="save_cloud">Guardar en mi cuenta</button>
+    <button type="button" class="secondary" onclick="loadCVFromCloud()" data-i18n="load_cloud">Cargar de mi cuenta</button>
     <p id="cloud-status" class="sub" role="status" aria-live="polite"></p>
-    <button type="button" onclick="downloadCV()">Descargar PDF / Imprimir</button>
-    <button type="button" class="secondary" onclick="exportCVBackup()">Exportar respaldo JSON</button>
-    <button type="button" class="secondary" onclick="openCVBackupPicker()">Importar respaldo JSON</button>
+    <button type="button" onclick="downloadCV()" data-i18n="download_pdf">Descargar PDF / Imprimir</button>
+    <button type="button" class="secondary" onclick="exportCVBackup()" data-i18n="export_json">Exportar respaldo JSON</button>
+    <button type="button" class="secondary" onclick="openCVBackupPicker()" data-i18n="import_json">Importar respaldo JSON</button>
     <input id="backup-file" type="file" accept=".json,application/json" hidden onchange="importCVBackup(event)">
     <p id="backup-status" class="sub" role="status" aria-live="polite"></p>
     <div id="result" class="hidden"></div>
@@ -128,16 +130,118 @@
 
 <script>
 const $ = id => document.getElementById(id);
+const I18N = {
+  es: { nav_import:'Importar currículum', nav_account:'Mi cuenta', intro:'Crea, organiza y descarga tu currículum profesional.',
+    personal:'Información personal', f_name:'Nombre completo', f_name_ph:'Tu nombre', f_email:'Correo electrónico',
+    f_phone:'Teléfono', f_phone_ph:'Tu teléfono', f_city:'Ciudad y estado', f_title:'Puesto profesional',
+    f_summary:'Resumen profesional', f_summary_ph:'Describe tu experiencia y tus habilidades...',
+    experience:'Experiencia laboral', add_job:'+ Agregar experiencia', education:'Educación', add_education:'+ Agregar educación',
+    skills:'Habilidades', skills_label:'Separa tus habilidades con comas', languages:'Idiomas', languages_ph:'Español e inglés',
+    style_label:'Diseño del currículum', style_modern:'Moderno', style_classic:'Clásico', style_simple:'Sencillo',
+    analyzer:'Analizador de empleo',
+    analyzer_note:'Compara las palabras clave de la vacante con todas las secciones de tu currículum. El análisis se realiza en este dispositivo y no envía tus datos.',
+    job_desc:'Descripción del empleo', job_desc_ph:'Pega aquí la descripción del empleo...', analyze_btn:'Analizar compatibilidad',
+    letter_title:'Generador de cartas de presentación',
+    letter_note:'Carta personalizada en este dispositivo con información real de tu currículum; no se envían datos a servicios externos.',
+    letter_company:'Nombre de la empresa', letter_position:'Puesto solicitado', letter_position_ph:'Puesto al que aplicas',
+    letter_language:'Idioma de la carta', letter_desc:'Descripción de la vacante (opcional)',
+    letter_desc_ph:'Pega aquí la descripción del puesto para relacionar requisitos con tu experiencia...',
+    letter_generate:'Generar carta', letter_text:'Carta de presentación (puedes editarla)',
+    letter_text_ph:'La carta generada aparecerá aquí; también puedes escribirla o editarla.',
+    letter_copy:'Copiar carta', letter_download:'Descargar TXT',
+    your_cv:'Tu currículum', generate_cv:'Generar currículum', save_local:'Guardar en este dispositivo',
+    load_local:'Cargar información guardada', save_cloud:'Guardar en mi cuenta', load_cloud:'Cargar de mi cuenta',
+    download_pdf:'Descargar PDF / Imprimir', export_json:'Exportar respaldo JSON', import_json:'Importar respaldo JSON',
+    j_company:'Empresa', j_company_ph:'Nombre de la empresa', j_position:'Puesto', j_position_ph:'Nombre del puesto',
+    j_dates:'Fechas', j_details:'Responsabilidades y logros', j_details_ph:'Describe tus responsabilidades...',
+    e_school:'Escuela o institución', e_school_ph:'Nombre de la institución', e_degree:'Estudios o certificado',
+    e_degree_ph:'Diploma, certificado o estudios', e_year:'Año', remove:'Eliminar',
+    saved_local_alert:'Información guardada en este dispositivo.', no_saved_alert:'No hay información guardada.',
+    letter_first_copy:'Primero genera o escribe una carta para poder copiarla.', letter_copied:'Carta copiada al portapapeles.',
+    letter_copy_error:'No se pudo copiar automáticamente. Selecciona la carta y cópiala manualmente.',
+    letter_first_download:'Primero genera o escribe una carta para descargarla.', letter_downloaded:'Carta descargada como archivo TXT.',
+    backup_too_big:'El archivo supera el límite de 1 MB; no se importó y tus datos siguen intactos.',
+    backup_imported:'Respaldo importado y guardado en este dispositivo.',
+    backup_imported_local_error:'Respaldo importado. No se pudo actualizar el guardado local del navegador.',
+    backup_bad_json:'El archivo no contiene JSON válido.',
+    backup_not_imported:' No se importó y tus datos actuales siguen intactos.',
+    backup_read_error:'No se pudo leer el archivo. Tus datos actuales siguen intactos.',
+    connected_as:'Conectado como {email}. Puedes guardar y cargar tu currículum desde la nube.', your_account:'tu cuenta',
+    not_logged:'Sin sesión: inicia sesión en tu cuenta para guardar tu currículum en la nube. El guardado local sigue funcionando.',
+    login_first:'Inicia sesión primero en tu cuenta (enlace arriba).', saving_cloud:'Guardando en tu cuenta…',
+    save_cloud_error:'No se pudo guardar: {error}', saved_cloud:'Currículum guardado en tu cuenta ✓',
+    loading_cloud:'Cargando desde tu cuenta…', load_cloud_error:'No se pudo cargar: {error}',
+    no_cloud_cv:'No hay un currículum guardado en tu cuenta todavía.', loaded_cloud:'Currículum cargado desde tu cuenta ✓' },
+  en: { nav_import:'Import resume', nav_account:'My account', intro:'Create, organize and download your professional resume.',
+    personal:'Personal information', f_name:'Full name', f_name_ph:'Your name', f_email:'Email',
+    f_phone:'Phone', f_phone_ph:'Your phone', f_city:'City and state', f_title:'Professional title',
+    f_summary:'Professional summary', f_summary_ph:'Describe your experience and skills...',
+    experience:'Work experience', add_job:'+ Add experience', education:'Education', add_education:'+ Add education',
+    skills:'Skills', skills_label:'Separate your skills with commas', languages:'Languages', languages_ph:'Spanish and English',
+    style_label:'Resume design', style_modern:'Modern', style_classic:'Classic', style_simple:'Simple',
+    analyzer:'Job analyzer',
+    analyzer_note:'Compare the opening keywords with every section of your resume. The analysis runs on this device and sends no data.',
+    job_desc:'Job description', job_desc_ph:'Paste the job description here...', analyze_btn:'Analyze match',
+    letter_title:'Cover letter generator',
+    letter_note:'A personalized letter made on this device with real information from your resume; no data is sent to external services.',
+    letter_company:'Company name', letter_position:'Position applied for', letter_position_ph:'Position you are applying for',
+    letter_language:'Letter language', letter_desc:'Opening description (optional)',
+    letter_desc_ph:'Paste the job description to match requirements with your experience...',
+    letter_generate:'Generate letter', letter_text:'Cover letter (you can edit it)',
+    letter_text_ph:'The generated letter will appear here; you can also write or edit it.',
+    letter_copy:'Copy letter', letter_download:'Download TXT',
+    your_cv:'Your resume', generate_cv:'Generate resume', save_local:'Save on this device',
+    load_local:'Load saved information', save_cloud:'Save to my account', load_cloud:'Load from my account',
+    download_pdf:'Download PDF / Print', export_json:'Export JSON backup', import_json:'Import JSON backup',
+    j_company:'Company', j_company_ph:'Company name', j_position:'Role', j_position_ph:'Role name',
+    j_dates:'Dates', j_details:'Responsibilities and achievements', j_details_ph:'Describe your responsibilities...',
+    e_school:'School or institution', e_school_ph:'Institution name', e_degree:'Studies or certificate',
+    e_degree_ph:'Diploma, certificate or studies', e_year:'Year', remove:'Delete',
+    saved_local_alert:'Information saved on this device.', no_saved_alert:'No saved information.',
+    letter_first_copy:'Generate or write a letter first so you can copy it.', letter_copied:'Letter copied to clipboard.',
+    letter_copy_error:'Could not copy automatically. Select the letter and copy it manually.',
+    letter_first_download:'Generate or write a letter first to download it.', letter_downloaded:'Letter downloaded as a TXT file.',
+    backup_too_big:'The file exceeds the 1 MB limit; it was not imported and your data is intact.',
+    backup_imported:'Backup imported and saved on this device.',
+    backup_imported_local_error:'Backup imported. The browser local save could not be updated.',
+    backup_bad_json:'The file does not contain valid JSON.',
+    backup_not_imported:' It was not imported and your current data is intact.',
+    backup_read_error:'Could not read the file. Your current data is intact.',
+    connected_as:'Connected as {email}. You can save and load your resume from the cloud.', your_account:'your account',
+    not_logged:'Not signed in: sign in to your account to save your resume to the cloud. Local saving still works.',
+    login_first:'Sign in to your account first (link above).', saving_cloud:'Saving to your account…',
+    save_cloud_error:'Could not save: {error}', saved_cloud:'Resume saved to your account ✓',
+    loading_cloud:'Loading from your account…', load_cloud_error:'Could not load: {error}',
+    no_cloud_cv:'No resume saved in your account yet.', loaded_cloud:'Resume loaded from your account ✓' }
+};
+let uiLang = 'es';
+const t = (k, vars) => { let s = (I18N[uiLang] && I18N[uiLang][k]) || I18N.es[k] || k; if (vars) for (const [name, v] of Object.entries(vars)) s = s.replace('{'+name+'}', v); return s; };
+function setUiLang(lang){
+  uiLang = I18N[lang] ? lang : 'es';
+  document.documentElement.lang = uiLang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ const v=I18N[uiLang][el.getAttribute('data-i18n')]; if(v!==undefined) el.textContent=v; });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{ const v=I18N[uiLang][el.getAttribute('data-i18n-placeholder')]; if(v!==undefined) el.setAttribute('placeholder',v); });
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed', b.getAttribute('data-lang')===uiLang?'true':'false'));
+  try{ localStorage.setItem('jobflow-lang', uiLang); }catch{}
+  const data = collect();
+  $("jobs").innerHTML = ""; $("education").innerHTML = "";
+  data.jobs.forEach(addJob); data.education.forEach(addEducation);
+  if (!$("jobs").children.length) addJob();
+  if (!$("education").children.length) addEducation();
+  if (typeof initCloud === 'function' && document.getElementById('cloud-status')) initCloud();
+}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setUiLang(b.getAttribute('data-lang'))));
+
 
 function addJob(data = {}) {
   const div = document.createElement("div");
   div.className = "entry";
   div.innerHTML = `
-    <label>Empresa</label><input class="company" placeholder="Nombre de la empresa">
-    <label>Puesto</label><input class="position" placeholder="Nombre del puesto">
-    <label>Fechas</label><input class="dates" placeholder="2022 - 2025">
-    <label>Responsabilidades y logros</label><textarea class="details" placeholder="Describe tus responsabilidades..."></textarea>
-    <button type="button" class="secondary remove">Eliminar</button>`;
+    <label>${t('j_company')}</label><input class="company" placeholder="${t('j_company_ph')}">
+    <label>${t('j_position')}</label><input class="position" placeholder="${t('j_position_ph')}">
+    <label>${t('j_dates')}</label><input class="dates" placeholder="2022 - 2025">
+    <label>${t('j_details')}</label><textarea class="details" placeholder="${t('j_details_ph')}"></textarea>
+    <button type="button" class="secondary remove">${t('remove')}</button>`;
   div.querySelector(".company").value = data.company || "";
   div.querySelector(".position").value = data.position || "";
   div.querySelector(".dates").value = data.dates || "";
@@ -150,10 +254,10 @@ function addEducation(data = {}) {
   const div = document.createElement("div");
   div.className = "entry";
   div.innerHTML = `
-    <label>Escuela o institución</label><input class="school" placeholder="Nombre de la institución">
-    <label>Estudios o certificado</label><input class="degree" placeholder="Diploma, certificado o estudios">
-    <label>Año</label><input class="year" placeholder="Año">
-    <button type="button" class="secondary remove">Eliminar</button>`;
+    <label>${t('e_school')}</label><input class="school" placeholder="${t('e_school_ph')}">
+    <label>${t('e_degree')}</label><input class="degree" placeholder="${t('e_degree_ph')}">
+    <label>${t('e_year')}</label><input class="year" placeholder="${t('e_year')}">
+    <button type="button" class="secondary remove">${t('remove')}</button>`;
   div.querySelector(".school").value = data.school || "";
   div.querySelector(".degree").value = data.degree || "";
   div.querySelector(".year").value = data.year || "";
@@ -203,12 +307,12 @@ function generateCV() {
 
 function saveCV() {
   localStorage.setItem("jobflow_cv", JSON.stringify(collect()));
-  alert("Información guardada en este dispositivo.");
+  alert(t("saved_local_alert"));
 }
 
 function loadCV() {
   const raw = localStorage.getItem("jobflow_cv");
-  if (!raw) return alert("No hay información guardada.");
+  if (!raw) return alert(t("no_saved_alert"));
   const d = JSON.parse(raw);
   ["name", "email", "phone", "city", "title", "summary", "skills", "language", "style"]
     .forEach(k => $(k).value = d[k] || "");
@@ -425,7 +529,7 @@ function generateCoverLetter() {
 async function copyCoverLetter() {
   const text = $("cover-letter-text").value.trim();
   const status = $("cover-letter-status");
-  if (!text) { status.textContent = "Primero genera o escribe una carta para poder copiarla."; return; }
+  if (!text) { status.textContent = t("letter_first_copy"); return; }
   try {
     if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
     else {
@@ -434,16 +538,16 @@ async function copyCoverLetter() {
       if (!document.execCommand("copy")) throw new Error("copy unavailable");
       field.setSelectionRange(field.value.length, field.value.length);
     }
-    status.textContent = "Carta copiada al portapapeles.";
+    status.textContent = t("letter_copied");
   } catch (error) {
-    status.textContent = "No se pudo copiar automáticamente. Selecciona la carta y cópiala manualmente.";
+    status.textContent = t("letter_copy_error");
   }
 }
 
 function downloadCoverLetter() {
   const text = $("cover-letter-text").value.trim();
   const status = $("cover-letter-status");
-  if (!text) { status.textContent = "Primero genera o escribe una carta para descargarla."; return; }
+  if (!text) { status.textContent = t("letter_first_download"); return; }
   const blob = new Blob(["\uFEFF", text], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -451,7 +555,7 @@ function downloadCoverLetter() {
   link.download = "carta-presentacion-jobflow.txt";
   document.body.appendChild(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  status.textContent = "Carta descargada como archivo TXT.";
+  status.textContent = t("letter_downloaded");
 }
 
 function openCVBackupPicker() { $("backup-file").click(); }
@@ -502,7 +606,7 @@ function importCVBackup(event) {
   const status = $("backup-status");
   if (!file) return;
   if (file.size > 1024 * 1024) {
-    status.textContent = "El archivo supera el límite de 1 MB; no se importó y tus datos siguen intactos.";
+    status.textContent = t("backup_too_big");
     input.value = ""; return;
   }
   const reader = new FileReader();
@@ -514,15 +618,15 @@ function importCVBackup(event) {
       data.jobs.forEach(addJob); data.education.forEach(addEducation); generateCV();
       try {
         localStorage.setItem("jobflow_cv", JSON.stringify(data));
-        status.textContent = "Respaldo importado y guardado en este dispositivo.";
+        status.textContent = t("backup_imported");
       } catch (storageError) {
-        status.textContent = "Respaldo importado. No se pudo actualizar el guardado local del navegador.";
+        status.textContent = t("backup_imported_local_error");
       }
     } catch (error) {
-      status.textContent = (error instanceof SyntaxError ? "El archivo no contiene JSON válido." : error.message) + " No se importó y tus datos actuales siguen intactos.";
+      status.textContent = (error instanceof SyntaxError ? t("backup_bad_json") : error.message) + t("backup_not_imported");
     } finally { input.value = ""; }
   };
-  reader.onerror = () => { status.textContent = "No se pudo leer el archivo. Tus datos actuales siguen intactos."; input.value = ""; };
+  reader.onerror = () => { status.textContent = t("backup_read_error"); input.value = ""; };
   reader.readAsText(file);
 }
 
@@ -538,28 +642,28 @@ async function initCloud() {
     sbUser = data.session?.user || null;
   } catch { sbClient = null; sbUser = null; }
   status.textContent = sbUser
-    ? "Conectado como " + (sbUser.email || "tu cuenta") + ". Puedes guardar y cargar tu currículum desde la nube."
-    : "Sin sesión: inicia sesión en tu cuenta para guardar tu currículum en la nube. El guardado local sigue funcionando.";
+    ? t("connected_as", { email: sbUser.email || t("your_account") })
+    : t("not_logged");
 }
 async function saveCVToCloud() {
   const status = $("cloud-status");
-  if (!sbClient || !sbUser) { status.textContent = "Inicia sesión primero en tu cuenta (enlace arriba)."; return; }
-  status.textContent = "Guardando en tu cuenta…";
+  if (!sbClient || !sbUser) { status.textContent = t("login_first"); return; }
+  status.textContent = t("saving_cloud");
   const { error } = await sbClient.from("cv_backups").upsert(
     { user_id: sbUser.id, title: "Currículum principal", content: collect(), updated_at: new Date().toISOString() },
     { onConflict: "user_id,title" });
-  if (error) { status.textContent = "No se pudo guardar: " + error.message; return; }
+  if (error) { status.textContent = t("save_cloud_error", { error: error.message }); return; }
   try { localStorage.setItem("jobflow_cv", JSON.stringify(collect())); } catch {}
-  status.textContent = "Currículum guardado en tu cuenta ✓";
+  status.textContent = t("saved_cloud");
 }
 async function loadCVFromCloud() {
   const status = $("cloud-status");
-  if (!sbClient || !sbUser) { status.textContent = "Inicia sesión primero en tu cuenta (enlace arriba)."; return; }
-  status.textContent = "Cargando desde tu cuenta…";
+  if (!sbClient || !sbUser) { status.textContent = t("login_first"); return; }
+  status.textContent = t("loading_cloud");
   const { data, error } = await sbClient.from("cv_backups").select("content")
     .eq("user_id", sbUser.id).order("updated_at", { ascending: false }).limit(1).maybeSingle();
-  if (error) { status.textContent = "No se pudo cargar: " + error.message; return; }
-  if (!data?.content) { status.textContent = "No hay un currículum guardado en tu cuenta todavía."; return; }
+  if (error) { status.textContent = t("load_cloud_error", { error: error.message }); return; }
+  if (!data?.content) { status.textContent = t("no_cloud_cv"); return; }
   const d = data.content;
   ["name", "email", "phone", "city", "title", "summary", "skills", "language", "style"]
     .forEach(k => { if ($(k)) $(k).value = Array.isArray(d[k]) ? d[k].join(", ") : (d[k] || ""); });
@@ -569,12 +673,9 @@ async function loadCVFromCloud() {
   if (!$("jobs").children.length) addJob();
   if (!$("education").children.length) addEducation();
   generateCV();
-  status.textContent = "Currículum cargado desde tu cuenta ✓";
+  status.textContent = t("loaded_cloud");
 }
-initCloud();
-
-addJob();
-addEducation();
+setUiLang((()=>{ try{ return localStorage.getItem('jobflow-lang') || (navigator.language||'es').slice(0,2); }catch{ return 'es'; } })());
 </script>
 </body>
 </html>

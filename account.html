@@ -7,51 +7,166 @@
   <meta name="description" content="Accede a JobFlow AI y sincroniza tu perfil y solicitudes con Supabase.">
   <title>Cuenta y sincronización — JobFlow AI</title>
   <style>
-    :root{color-scheme:dark;--bg:#0a1428;--panel:#12233f;--line:#223559;--text:#eaf0ff;--muted:#9aaad0;--blue:#2f6bff;--green:#2ee59d;--danger:#ff8b8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:980px;margin:auto;padding:24px 18px 56px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}h1,h2,h3{line-height:1.2}h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:.3rem 0}h2{font-size:1.25rem;margin:0 0 16px}p{color:var(--muted)}a{color:#9cb7ff}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:.92rem;font-weight:650}.field input,.field textarea,.field select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px;width:100%;min-height:44px}.field textarea{min-height:90px;resize:vertical}button{font:inherit;font-weight:650;color:#061326;background:var(--green);border:0;border-radius:9px;padding:10px 14px;min-height:42px;cursor:pointer;margin:4px 6px 4px 0}button.secondary{color:var(--text);background:#263b60;border:1px solid #39527e}button.danger{color:#fff;background:#9c3441}.button{display:inline-flex;align-items:center;font-weight:650;color:#061326;background:var(--green);border-radius:9px;padding:10px 14px;min-height:42px;text-decoration:none;margin:4px 6px 4px 0}.button.secondary{color:var(--text);background:#263b60;border:1px solid #39527e}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted{color:var(--muted)}.notice{border-left:3px solid var(--blue);padding:10px 13px;background:#0d1b34;border-radius:6px;color:var(--muted)}.status{min-height:1.5em;color:var(--green)}.error{color:var(--danger)}[hidden]{display:none!important}.item{border-top:1px solid var(--line);padding:13px 0}.item:first-child{border-top:0}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted);font-size:.82rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}code{color:#b4c6ff} :focus-visible{outline:3px solid var(--green);outline-offset:2px}@media(max-width:520px){.wrap{padding:18px 12px 40px}.panel{padding:15px}header{align-items:flex-start;flex-direction:column}}
+    :root{color-scheme:dark;--bg:#0a1428;--panel:#12233f;--line:#223559;--text:#eaf0ff;--muted:#9aaad0;--blue:#2f6bff;--green:#2ee59d;--danger:#ff8b8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:980px;margin:auto;padding:24px 18px 56px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}h1,h2,h3{line-height:1.2}h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:.3rem 0}h2{font-size:1.25rem;margin:0 0 16px}p{color:var(--muted)}a{color:#9cb7ff}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:.92rem;font-weight:650}.field input,.field textarea,.field select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px;width:100%;min-height:44px}.field textarea{min-height:90px;resize:vertical}button{font:inherit;font-weight:650;color:#061326;background:var(--green);border:0;border-radius:9px;padding:10px 14px;min-height:42px;cursor:pointer;margin:4px 6px 4px 0}button.secondary{color:var(--text);background:#263b60;border:1px solid #39527e}button.danger{color:#fff;background:#9c3441}.button{display:inline-flex;align-items:center;font-weight:650;color:#061326;background:var(--green);border-radius:9px;padding:10px 14px;min-height:42px;text-decoration:none;margin:4px 6px 4px 0}.button.secondary{color:var(--text);background:#263b60;border:1px solid #39527e}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted{color:var(--muted)}.notice{border-left:3px solid var(--blue);padding:10px 13px;background:#0d1b34;border-radius:6px;color:var(--muted)}.status{min-height:1.5em;color:var(--green)}.error{color:var(--danger)}[hidden]{display:none!important}.lang{display:inline-flex;gap:4px;float:right}.lang button{min-height:36px;padding:6px 12px;background:#263b60;color:var(--text);border:1px solid #39527e}.lang button[aria-pressed="true"]{background:var(--green);color:#061326}.item{border-top:1px solid var(--line);padding:13px 0}.item:first-child{border-top:0}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted);font-size:.82rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}code{color:#b4c6ff} :focus-visible{outline:3px solid var(--green);outline-offset:2px}@media(max-width:520px){.wrap{padding:18px 12px 40px}.panel{padding:15px}header{align-items:flex-start;flex-direction:column}}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
   <script src="./supabase-config.js"></script>
 <body>
 <main class="wrap">
-  <header><div><a href="./">← JobFlow AI</a><h1>Tu cuenta y tus datos</h1><p>Inicia sesión para sincronizar tu perfil, solicitudes y currículum.</p></div><span class="tag" id="connection-badge">Sin conectar</span></header>
+  <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  <header><div><a href="./">← JobFlow AI</a><h1 data-i18n="title">Tu cuenta y tus datos</h1><p data-i18n="intro">Inicia sesión para sincronizar tu perfil, solicitudes y currículum.</p></div><span class="tag" id="connection-badge">Sin conectar</span></header>
   <section class="panel" id="setup-panel">
-    <h2>Conectar Supabase</h2>
-    <p class="notice">Usa únicamente la URL del proyecto y la clave pública <code>anon</code>/<code>publishable</code>. Nunca ingreses ni publiques una clave <code>service_role</code>. Estos datos de conexión se guardan en este navegador.</p>
-    <div class="grid"><div class="field"><label for="project-url">URL del proyecto</label><input id="project-url" type="url" placeholder="https://tu-proyecto.supabase.co" autocomplete="url"></div><div class="field"><label for="public-key">Clave pública anon/publishable</label><input id="public-key" type="password" autocomplete="off" placeholder="sb_publishable_… o eyJ…"></div></div>
-    <div class="row"><button id="connect-btn" type="button">Conectar</button><button class="secondary" id="forget-config" type="button">Borrar configuración local</button></div><p id="setup-status" class="status" role="status" aria-live="polite"></p>
+    <h2 data-i18n="setup_title">Conectar Supabase</h2>
+    <p class="notice" data-i18n-html="setup_notice">Usa únicamente la URL del proyecto y la clave pública <code>anon</code>/<code>publishable</code>. Nunca ingreses ni publiques una clave <code>service_role</code>. Estos datos de conexión se guardan en este navegador.</p>
+    <div class="grid"><div class="field"><label for="project-url" data-i18n="project_url">URL del proyecto</label><input id="project-url" type="url" placeholder="https://tu-proyecto.supabase.co" autocomplete="url"></div><div class="field"><label for="public-key" data-i18n="public_key">Clave pública anon/publishable</label><input id="public-key" type="password" autocomplete="off" placeholder="sb_publishable_… o eyJ…"></div></div>
+    <div class="row"><button id="connect-btn" type="button" data-i18n="connect">Conectar</button><button class="secondary" id="forget-config" type="button" data-i18n="forget_config">Borrar configuración local</button></div><p id="setup-status" class="status" role="status" aria-live="polite"></p>
   </section>
   <section class="panel" id="auth-panel" hidden>
-    <h2>Acceso</h2><p id="auth-intro" class="muted">Crea una cuenta o inicia sesión para guardar tus datos en la nube.</p>
-    <div class="grid"><div class="field"><label for="auth-email">Correo</label><input id="auth-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-password">Contraseña (mínimo 8 caracteres)</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required></div></div>
-    <div class="row"><button id="signin-btn" type="button">Iniciar sesión</button><button class="secondary" id="signup-btn" type="button">Crear cuenta</button><button class="secondary" id="google-btn" type="button">Continuar con Google</button><button class="secondary" id="github-btn" type="button">Continuar con GitHub</button></div>
+    <h2 data-i18n="auth_title">Acceso</h2><p id="auth-intro" class="muted" data-i18n="auth_intro">Crea una cuenta o inicia sesión para guardar tus datos en la nube.</p>
+    <div class="grid"><div class="field"><label for="auth-email" data-i18n="email">Correo</label><input id="auth-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-password" data-i18n="password">Contraseña (mínimo 8 caracteres)</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required></div></div>
+    <div class="row"><button id="signin-btn" type="button" data-i18n="signin">Iniciar sesión</button><button class="secondary" id="signup-btn" type="button" data-i18n="signup">Crear cuenta</button><button class="secondary" id="google-btn" type="button" data-i18n="google">Continuar con Google</button><button class="secondary" id="github-btn" type="button" data-i18n="github">Continuar con GitHub</button></div>
     <p id="auth-status" class="status" role="status" aria-live="polite"></p>
   </section>
   <section class="panel" id="account-panel" hidden>
-    <div class="row" style="justify-content:space-between"><div><h2>Sesión activa</h2><p id="signed-in-as" class="muted"></p></div><button class="secondary" id="signout-btn" type="button">Cerrar sesión</button></div>
-    <div class="notice">Tu cuenta sincroniza datos con Supabase. Abajo puedes buscar vacantes reales, con o sin sesión.</div>
+    <div class="row" style="justify-content:space-between"><div><h2 data-i18n="session_title">Sesión activa</h2><p id="signed-in-as" class="muted"></p></div><button class="secondary" id="signout-btn" type="button" data-i18n="signout">Cerrar sesión</button></div>
+    <div class="notice" data-i18n="session_note">Tu cuenta sincroniza datos con Supabase. Abajo puedes buscar vacantes reales, con o sin sesión.</div>
   </section>
   <div id="workspace" hidden>
-    <section class="panel"><h2>Perfil profesional</h2><form id="profile-form"><div class="grid">
-      <div class="field"><label for="profile-name">Nombre completo</label><input id="profile-name" maxlength="120"></div><div class="field"><label for="profile-headline">Puesto profesional</label><input id="profile-headline" maxlength="160"></div>
-      <div class="field"><label for="profile-location">Ubicación</label><input id="profile-location" maxlength="160"></div><div class="field"><label for="profile-phone">Teléfono</label><input id="profile-phone" maxlength="50"></div>
-      <div class="field"><label for="profile-skills">Habilidades (separadas por comas)</label><input id="profile-skills" maxlength="1000"></div><div class="field"><label for="profile-availability">Disponibilidad</label><select id="profile-availability"><option value="">Seleccionar…</option><option>Disponible</option><option>Buscando activamente</option><option>Abierto a oportunidades</option></select></div>
-    </div><div class="field"><label for="profile-summary">Resumen</label><textarea id="profile-summary" maxlength="3000"></textarea></div><button type="submit">Guardar perfil</button><span id="profile-status" class="status" role="status"></span></form></section>
-    <section class="panel"><h2>Seguimiento de solicitudes</h2><form id="application-form"><div class="grid">
-      <div class="field"><label for="app-position">Puesto</label><input id="app-position" maxlength="160" required></div><div class="field"><label for="app-company">Empresa</label><input id="app-company" maxlength="160" required></div>
-      <div class="field"><label for="app-url">Enlace</label><input id="app-url" type="url" maxlength="1000" placeholder="https://…"></div><div class="field"><label for="app-status">Estado</label><select id="app-status"><option value="saved">Guardada</option><option value="applied">Aplicada</option><option value="interview">Entrevista</option><option value="offer">Oferta</option><option value="rejected">Rechazada</option></select></div>
-    </div><div class="field"><label for="app-notes">Notas</label><textarea id="app-notes" maxlength="4000"></textarea></div><button type="submit">Guardar solicitud</button><span id="application-status" class="status" role="status"></span></form><div id="applications-list" aria-live="polite"></div></section>
+    <section class="panel"><h2 data-i18n="profile_title">Perfil profesional</h2><form id="profile-form"><div class="grid">
+      <div class="field"><label for="profile-name" data-i18n="f_name">Nombre completo</label><input id="profile-name" maxlength="120"></div><div class="field"><label for="profile-headline" data-i18n="f_headline">Puesto profesional</label><input id="profile-headline" maxlength="160"></div>
+      <div class="field"><label for="profile-location" data-i18n="f_location">Ubicación</label><input id="profile-location" maxlength="160"></div><div class="field"><label for="profile-phone" data-i18n="f_phone">Teléfono</label><input id="profile-phone" maxlength="50"></div>
+      <div class="field"><label for="profile-skills" data-i18n="f_skills">Habilidades (separadas por comas)</label><input id="profile-skills" maxlength="1000"></div><div class="field"><label for="profile-availability" data-i18n="f_availability">Disponibilidad</label><select id="profile-availability"><option value="" data-i18n="avail_select">Seleccionar…</option><option value="Disponible" data-i18n="avail_1">Disponible</option><option value="Buscando activamente" data-i18n="avail_2">Buscando activamente</option><option value="Abierto a oportunidades" data-i18n="avail_3">Abierto a oportunidades</option></select></div>
+    </div><div class="field"><label for="profile-summary" data-i18n="f_summary">Resumen</label><textarea id="profile-summary" maxlength="3000"></textarea></div><button type="submit" data-i18n="save_profile">Guardar perfil</button><span id="profile-status" class="status" role="status"></span></form></section>
+    <section class="panel"><h2 data-i18n="apps_title">Seguimiento de solicitudes</h2><form id="application-form"><div class="grid">
+      <div class="field"><label for="app-position" data-i18n="f_position">Puesto</label><input id="app-position" maxlength="160" required></div><div class="field"><label for="app-company" data-i18n="f_company">Empresa</label><input id="app-company" maxlength="160" required></div>
+      <div class="field"><label for="app-url" data-i18n="f_link">Enlace</label><input id="app-url" type="url" maxlength="1000" placeholder="https://…"></div><div class="field"><label for="app-status" data-i18n="f_status">Estado</label><select id="app-status"><option value="saved" data-i18n="st_saved">Guardada</option><option value="applied" data-i18n="st_applied">Aplicada</option><option value="interview" data-i18n="st_interview">Entrevista</option><option value="offer" data-i18n="st_offer">Oferta</option><option value="rejected" data-i18n="st_rejected">Rechazada</option></select></div>
+    </div><div class="field"><label for="app-notes" data-i18n="f_notes">Notas</label><textarea id="app-notes" maxlength="4000"></textarea></div><button type="submit" data-i18n="save_app">Guardar solicitud</button><span id="application-status" class="status" role="status"></span></form><div id="applications-list" aria-live="polite"></div></section>
   </div>
-  <section class="panel" id="vacantes"><h2>Buscar vacantes</h2><p class="muted">Ofertas remotas reales dentro de JobFlow y enlaces directos para buscar cerca de ti. No necesitas cuenta para buscar; con cuenta puedes guardar búsquedas y solicitudes en la nube.</p><form id="job-search-form"><div class="grid"><div class="field"><label for="job-query">Puesto o palabras clave</label><input id="job-query" maxlength="160"></div><div class="field"><label for="job-location">Ubicación</label><input id="job-location" maxlength="160"></div><div class="field"><label for="job-modality">Modalidad</label><select id="job-modality"><option value="">Todas</option><option value="remote">Remoto</option><option value="hybrid">Híbrido</option><option value="onsite">Presencial</option></select></div></div><div class="row"><button type="submit">Buscar vacantes</button><button class="secondary" id="save-search-btn" type="button">Guardar búsqueda</button></div></form><div class="row" id="external-links" aria-label="Buscar en otros sitios"></div><p id="job-search-status" class="status" role="status"></p><div id="job-results"></div><h3>Búsquedas guardadas</h3><div id="saved-searches-list"><p class="muted">Inicia sesión para guardar búsquedas en tu cuenta.</p></div></section>
+  <section class="panel" id="vacantes"><h2 data-i18n="jobs_title">Buscar vacantes</h2><p class="muted" data-i18n="jobs_intro">Ofertas remotas reales dentro de JobFlow y enlaces directos para buscar cerca de ti. No necesitas cuenta para buscar; con cuenta puedes guardar búsquedas y solicitudes en la nube.</p><form id="job-search-form"><div class="grid"><div class="field"><label for="job-query" data-i18n="f_query">Puesto o palabras clave</label><input id="job-query" maxlength="160"></div><div class="field"><label for="job-location" data-i18n="f_location">Ubicación</label><input id="job-location" maxlength="160"></div><div class="field"><label for="job-modality" data-i18n="f_modality">Modalidad</label><select id="job-modality"><option value="" data-i18n="mod_all">Todas</option><option value="remote" data-i18n="mod_remote">Remoto</option><option value="hybrid" data-i18n="mod_hybrid">Híbrido</option><option value="onsite" data-i18n="mod_onsite">Presencial</option></select></div></div><div class="row"><button type="submit" data-i18n="search_btn">Buscar vacantes</button><button class="secondary" id="save-search-btn" type="button" data-i18n="save_search">Guardar búsqueda</button></div></form><div class="row" id="external-links" aria-label="Buscar en otros sitios"></div><p id="job-search-status" class="status" role="status"></p><div id="job-results"></div><h3 data-i18n="saved_searches">Búsquedas guardadas</h3><div id="saved-searches-list"><p class="muted" data-i18n="saved_hint">Inicia sesión para guardar búsquedas en tu cuenta.</p></div></section>
   <div id="workspace-cv" hidden>
-    <section class="panel"><h2>Respaldo de currículum en la nube</h2><p class="muted">Pega o edita JSON. Se guarda como dato privado de tu cuenta (tabla <code>cv_backups</code>).</p><div class="field"><label for="cv-json">Contenido del currículum (JSON)</label><textarea id="cv-json" placeholder='{"name":"Tu nombre","skills":["..."],"experience":[]}'></textarea></div><div class="row"><button id="save-cv-btn" type="button">Guardar en la nube</button><button class="secondary" id="load-cv-btn" type="button">Cargar respaldo</button></div><p id="cv-status" class="status" role="status"></p></section>
+    <section class="panel"><h2 data-i18n="cv_title">Respaldo de currículum en la nube</h2><p class="muted" data-i18n-html="cv_note">Pega o edita JSON. Se guarda como dato privado de tu cuenta (tabla <code>cv_backups</code>).</p><div class="field"><label for="cv-json" data-i18n="cv_json_label">Contenido del currículum (JSON)</label><textarea id="cv-json" placeholder='{"name":"Tu nombre","skills":["..."],"experience":[]}'></textarea></div><div class="row"><button id="save-cv-btn" type="button" data-i18n="save_cloud">Guardar en la nube</button><button class="secondary" id="load-cv-btn" type="button" data-i18n="load_backup">Cargar respaldo</button></div><p id="cv-status" class="status" role="status"></p></section>
   </div>
-  <p class="muted">Las notificaciones por correo y los proveedores sociales requieren configurarse en Supabase Authentication. La app no incluye una clave de servidor ni un servicio de IA remoto.</p>
+  <p class="muted" data-i18n="footer_note">Las notificaciones por correo y los proveedores sociales requieren configurarse en Supabase Authentication. La app no incluye una clave de servidor ni un servicio de IA remoto.</p>
 </main>
 <script>
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
+  const I18N = {
+    es: { title:'Tu cuenta y tus datos', intro:'Inicia sesión para sincronizar tu perfil, solicitudes y currículum.',
+      setup_title:'Conectar Supabase',
+      setup_notice:'Usa únicamente la URL del proyecto y la clave pública <code>anon</code>/<code>publishable</code>. Nunca ingreses ni publiques una clave <code>service_role</code>. Estos datos de conexión se guardan en este navegador.',
+      project_url:'URL del proyecto', public_key:'Clave pública anon/publishable', connect:'Conectar', forget_config:'Borrar configuración local',
+      auth_title:'Acceso', auth_intro:'Crea una cuenta o inicia sesión para guardar tus datos en la nube.',
+      email:'Correo', password:'Contraseña (mínimo 8 caracteres)', signin:'Iniciar sesión', signup:'Crear cuenta',
+      google:'Continuar con Google', github:'Continuar con GitHub',
+      session_title:'Sesión activa', signout:'Cerrar sesión',
+      session_note:'Tu cuenta sincroniza datos con Supabase. Abajo puedes buscar vacantes reales, con o sin sesión.',
+      profile_title:'Perfil profesional', f_name:'Nombre completo', f_headline:'Puesto profesional', f_location:'Ubicación',
+      f_phone:'Teléfono', f_skills:'Habilidades (separadas por comas)', f_availability:'Disponibilidad', f_summary:'Resumen',
+      avail_select:'Seleccionar…', avail_1:'Disponible', avail_2:'Buscando activamente', avail_3:'Abierto a oportunidades',
+      save_profile:'Guardar perfil', apps_title:'Seguimiento de solicitudes', f_position:'Puesto', f_company:'Empresa',
+      f_link:'Enlace', f_status:'Estado', f_notes:'Notas', save_app:'Guardar solicitud',
+      st_saved:'Guardada', st_applied:'Aplicada', st_interview:'Entrevista', st_offer:'Oferta', st_rejected:'Rechazada',
+      jobs_title:'Buscar vacantes',
+      jobs_intro:'Ofertas remotas reales dentro de JobFlow y enlaces directos para buscar cerca de ti. No necesitas cuenta para buscar; con cuenta puedes guardar búsquedas y solicitudes en la nube.',
+      f_query:'Puesto o palabras clave', f_modality:'Modalidad', mod_all:'Todas', mod_remote:'Remoto', mod_hybrid:'Híbrido', mod_onsite:'Presencial',
+      search_btn:'Buscar vacantes', save_search:'Guardar búsqueda', saved_searches:'Búsquedas guardadas',
+      saved_hint:'Inicia sesión para guardar búsquedas en tu cuenta.',
+      cv_title:'Respaldo de currículum en la nube',
+      cv_note:'Pega o edita JSON. Se guarda como dato privado de tu cuenta (tabla <code>cv_backups</code>).',
+      cv_json_label:'Contenido del currículum (JSON)', save_cloud:'Guardar en la nube', load_backup:'Cargar respaldo',
+      footer_note:'Las notificaciones por correo y los proveedores sociales requieren configurarse en Supabase Authentication. La app no incluye una clave de servidor ni un servicio de IA remoto.',
+      badge_ready:'Supabase listo', badge_off:'Sin conectar', client_ready:'Cliente listo. Ahora inicia sesión o crea una cuenta.',
+      connecting:'Conectando…', connected:'Conexión establecida.', config_deleted:'Configuración local eliminada.',
+      signing_in:'Iniciando sesión…', signed_in:'Sesión iniciada.', creating_account:'Creando cuenta…',
+      account_created:'Cuenta creada. Revisa tu correo si la confirmación está activada.',
+      saving:'Guardando…', profile_saved:'Perfil sincronizado.', app_saved:'Solicitud sincronizada.',
+      no_apps:'Aún no hay solicitudes sincronizadas.', open_offer:'Abrir oferta', delete:'Eliminar',
+      confirm_delete_app:'¿Eliminar esta solicitud?', status_updated:'Estado actualizado.', app_deleted:'Solicitud eliminada.',
+      generic_error:'Ocurrió un error. Revisa la configuración y las políticas RLS.',
+      load_js_error:'No se pudo cargar Supabase JS. Comprueba tu conexión e inténtalo otra vez.',
+      url_error:'La URL debe ser HTTPS y pertenecer a tu proyecto Supabase.',
+      key_error:'Introduce solo la clave pública anon/publishable, nunca service_role.',
+      search_also:'Buscar también en:', searching:'Buscando vacantes reales…',
+      jobflow_read_error:'No se pudieron leer las vacantes de JobFlow.',
+      onsite_note:'Las ofertas dentro de JobFlow son remotas; para empleo presencial usa los enlaces de arriba con tu ubicación.',
+      no_remote:'Sin ofertas remotas para esa búsqueda; prueba con menos palabras o usa los enlaces de arriba.',
+      remote_error:'No se pudieron cargar las ofertas remotas ({error}). Los enlaces de arriba siguen funcionando.',
+      no_results:'No se encontraron vacantes. Prueba con otras palabras.',
+      found:'{n} vacante(s) encontradas.', view_offer:'Ver oferta ↗', save_to_apps:'Guardar en mis solicitudes',
+      credit:'Ofertas remotas de <a href="https://remotive.com" target="_blank" rel="noopener noreferrer">Remotive</a>. Verifica siempre la oferta en el sitio original antes de aplicar.',
+      saved_cloud:'Vacante guardada en tus solicitudes.',
+      saved_local:'Vacante guardada en Mis solicitudes de este teléfono. Inicia sesión para sincronizarla en tu cuenta.',
+      save_search_login:'Inicia sesión para guardar búsquedas en tu cuenta. La búsqueda ya funciona sin cuenta.',
+      search_saved:'Búsqueda guardada.', all_jobs:'Todas las vacantes',
+      cv_unique_error:'La tabla necesita una restricción única para (user_id,title). Ejecuta la migración indicada en la documentación.',
+      cv_saved:'Respaldo guardado en la nube.', cv_loaded:'Respaldo cargado.', cv_none:'No se encontró un respaldo.' },
+    en: { title:'Your account and your data', intro:'Sign in to sync your profile, applications and resume.',
+      setup_title:'Connect Supabase',
+      setup_notice:'Use only the project URL and the public <code>anon</code>/<code>publishable</code> key. Never enter or publish a <code>service_role</code> key. These connection details are stored in this browser.',
+      project_url:'Project URL', public_key:'Public anon/publishable key', connect:'Connect', forget_config:'Delete local configuration',
+      auth_title:'Sign in', auth_intro:'Create an account or sign in to save your data in the cloud.',
+      email:'Email', password:'Password (minimum 8 characters)', signin:'Sign in', signup:'Create account',
+      google:'Continue with Google', github:'Continue with GitHub',
+      session_title:'Active session', signout:'Sign out',
+      session_note:'Your account syncs data with Supabase. Below you can search real openings, with or without a session.',
+      profile_title:'Professional profile', f_name:'Full name', f_headline:'Professional title', f_location:'Location',
+      f_phone:'Phone', f_skills:'Skills (comma separated)', f_availability:'Availability', f_summary:'Summary',
+      avail_select:'Select…', avail_1:'Available', avail_2:'Actively looking', avail_3:'Open to opportunities',
+      save_profile:'Save profile', apps_title:'Application tracking', f_position:'Role', f_company:'Company',
+      f_link:'Link', f_status:'Status', f_notes:'Notes', save_app:'Save application',
+      st_saved:'Saved', st_applied:'Applied', st_interview:'Interview', st_offer:'Offer', st_rejected:'Rejected',
+      jobs_title:'Search openings',
+      jobs_intro:'Real remote openings inside JobFlow plus direct links to search near you. No account needed to search; with an account you can save searches and applications in the cloud.',
+      f_query:'Role or keywords', f_modality:'Work mode', mod_all:'All', mod_remote:'Remote', mod_hybrid:'Hybrid', mod_onsite:'On-site',
+      search_btn:'Search openings', save_search:'Save search', saved_searches:'Saved searches',
+      saved_hint:'Sign in to save searches to your account.',
+      cv_title:'Resume backup in the cloud',
+      cv_note:'Paste or edit JSON. It is stored as private data in your account (<code>cv_backups</code> table).',
+      cv_json_label:'Resume content (JSON)', save_cloud:'Save to the cloud', load_backup:'Load backup',
+      footer_note:'Email notifications and social providers must be configured in Supabase Authentication. The app includes no server key and no remote AI service.',
+      badge_ready:'Supabase ready', badge_off:'Not connected', client_ready:'Client ready. Now sign in or create an account.',
+      connecting:'Connecting…', connected:'Connection established.', config_deleted:'Local configuration deleted.',
+      signing_in:'Signing in…', signed_in:'Signed in.', creating_account:'Creating account…',
+      account_created:'Account created. Check your email if confirmation is enabled.',
+      saving:'Saving…', profile_saved:'Profile synced.', app_saved:'Application synced.',
+      no_apps:'No synced applications yet.', open_offer:'Open listing', delete:'Delete',
+      confirm_delete_app:'Delete this application?', status_updated:'Status updated.', app_deleted:'Application deleted.',
+      generic_error:'Something went wrong. Check the configuration and RLS policies.',
+      load_js_error:'Could not load Supabase JS. Check your connection and try again.',
+      url_error:'The URL must be HTTPS and belong to your Supabase project.',
+      key_error:'Enter only the public anon/publishable key, never service_role.',
+      search_also:'Search also on:', searching:'Searching real openings…',
+      jobflow_read_error:'Could not read JobFlow openings.',
+      onsite_note:'Openings inside JobFlow are remote; for on-site work use the links above with your location.',
+      no_remote:'No remote openings for that search; try fewer words or use the links above.',
+      remote_error:'Could not load remote openings ({error}). The links above still work.',
+      no_results:'No openings found. Try different words.',
+      found:'{n} opening(s) found.', view_offer:'View listing ↗', save_to_apps:'Save to my applications',
+      credit:'Remote openings from <a href="https://remotive.com" target="_blank" rel="noopener noreferrer">Remotive</a>. Always verify the listing on the original site before applying.',
+      saved_cloud:'Opening saved to your applications.',
+      saved_local:'Opening saved to My applications on this phone. Sign in to sync it to your account.',
+      save_search_login:'Sign in to save searches to your account. Searching already works without an account.',
+      search_saved:'Search saved.', all_jobs:'All openings',
+      cv_unique_error:'The table needs a unique constraint for (user_id,title). Run the migration in the documentation.',
+      cv_saved:'Backup saved to the cloud.', cv_loaded:'Backup loaded.', cv_none:'No backup found.' }
+  };
+  let uiLang = 'es';
+  const t = (k, vars) => { let s = (I18N[uiLang] && I18N[uiLang][k]) || I18N.es[k] || k; if (vars) for (const [name, v] of Object.entries(vars)) s = s.replace('{'+name+'}', v); return s; };
+  function setUiLang(lang){
+    uiLang = I18N[lang] ? lang : 'es';
+    document.documentElement.lang = uiLang;
+    document.title = t('title') + ' — JobFlow AI';
+    document.querySelectorAll('[data-i18n]').forEach(el=>{ const v=I18N[uiLang][el.getAttribute('data-i18n')]; if(v!==undefined) el.textContent=v; });
+    document.querySelectorAll('[data-i18n-html]').forEach(el=>{ const v=I18N[uiLang][el.getAttribute('data-i18n-html')]; if(v!==undefined) el.innerHTML=v; });
+    document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed', b.getAttribute('data-lang')===uiLang?'true':'false'));
+    try{ localStorage.setItem('jobflow-lang', uiLang); }catch{}
+    if (typeof showConnection === 'function') showConnection(Boolean(client));
+  }
+  document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setUiLang(b.getAttribute('data-lang'))));
+
   const configKey = 'jobflow_supabase_config_v1';
   let client = null;
   let currentUser = null;
@@ -59,12 +174,12 @@
   const status = (id, message, error = false) => { const el = $(id); el.textContent = message; el.classList.toggle('error', error); };
   const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const getConfig = () => { try { return JSON.parse(localStorage.getItem(configKey) || 'null'); } catch { return null; } };
-  function showConnection(connected) { $('connection-badge').textContent = connected ? 'Supabase listo' : 'Sin conectar'; $('auth-panel').hidden = !connected; $('setup-status').textContent = connected ? 'Cliente listo. Ahora inicia sesión o crea una cuenta.' : ''; }
+  function showConnection(connected) { $('connection-badge').textContent = connected ? t('badge_ready') : t('badge_off'); $('auth-panel').hidden = !connected; $('setup-status').textContent = connected ? t('client_ready') : ''; }
   async function connect(url, key, persist = true) {
-    if (!window.supabase?.createClient) throw new Error('No se pudo cargar Supabase JS. Comprueba tu conexión e inténtalo otra vez.');
+    if (!window.supabase?.createClient) throw new Error(t('load_js_error'));
     const parsed = new URL(url);
-    if (parsed.protocol !== 'https:' || !parsed.hostname.endsWith('supabase.co')) throw new Error('La URL debe ser HTTPS y pertenecer a tu proyecto Supabase.');
-    if (!key.trim() || key.includes('service_role')) throw new Error('Introduce solo la clave pública anon/publishable, nunca service_role.');
+    if (parsed.protocol !== 'https:' || !parsed.hostname.endsWith('supabase.co')) throw new Error(t('url_error'));
+    if (!key.trim() || key.includes('service_role')) throw new Error(t('key_error'));
     client = window.supabase.createClient(url.replace(/\/$/, ''), key.trim(), { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     if (persist) localStorage.setItem(configKey, JSON.stringify({ url: url.replace(/\/$/, ''), key: key.trim() }));
     showConnection(true);
@@ -79,18 +194,18 @@
     $('workspace').hidden = !currentUser;
     $('workspace-cv').hidden = !currentUser;
     $('auth-panel').hidden = !client || Boolean(currentUser);
-    if (!currentUser) { $('saved-searches-list').innerHTML='<p class="muted">Inicia sesión para guardar búsquedas en tu cuenta.</p>'; return; }
+    if (!currentUser) { $('saved-searches-list').innerHTML='<p class="muted">'+t('saved_hint')+'</p>'; return; }
     $('signed-in-as').textContent = currentUser.email || currentUser.id;
     await Promise.allSettled([loadProfile(), loadApplications(), loadSavedSearches(), loadCV()]);
   }
-  function showError(id, error) { status(id, error?.message || 'Ocurrió un error. Revisa la configuración y las políticas RLS.', true); }
+  function showError(id, error) { status(id, error?.message || t('generic_error'), true); }
   $('connect-btn').addEventListener('click', async () => {
-    try { status('setup-status','Conectando…'); await connect($('project-url').value.trim(), $('public-key').value.trim()); status('setup-status','Conexión establecida.'); }
+    try { status('setup-status',t('connecting')); await connect($('project-url').value.trim(), $('public-key').value.trim()); status('setup-status',t('connected')); }
     catch (e) { showConnection(false); showError('setup-status', e); }
   });
-  $('forget-config').addEventListener('click', () => { localStorage.removeItem(configKey); client = null; currentUser = null; showConnection(false); $('account-panel').hidden = true; $('workspace').hidden = true; $('workspace-cv').hidden = true; status('setup-status','Configuración local eliminada.'); });
-  $('signin-btn').addEventListener('click', async () => { try { status('auth-status','Iniciando sesión…'); const {error} = await client.auth.signInWithPassword({email:$('auth-email').value.trim(),password:$('auth-password').value}); if(error) throw error; status('auth-status','Sesión iniciada.'); } catch(e) { showError('auth-status',e); } });
-  $('signup-btn').addEventListener('click', async () => { try { status('auth-status','Creando cuenta…'); const {error} = await client.auth.signUp({email:$('auth-email').value.trim(),password:$('auth-password').value,options:{emailRedirectTo:location.href.split('#')[0]}}); if(error) throw error; status('auth-status','Cuenta creada. Revisa tu correo si la confirmación está activada.'); } catch(e) { showError('auth-status',e); } });
+  $('forget-config').addEventListener('click', () => { localStorage.removeItem(configKey); client = null; currentUser = null; showConnection(false); $('account-panel').hidden = true; $('workspace').hidden = true; $('workspace-cv').hidden = true; status('setup-status',t('config_deleted')); });
+  $('signin-btn').addEventListener('click', async () => { try { status('auth-status',t('signing_in')); const {error} = await client.auth.signInWithPassword({email:$('auth-email').value.trim(),password:$('auth-password').value}); if(error) throw error; status('auth-status',t('signed_in')); } catch(e) { showError('auth-status',e); } });
+  $('signup-btn').addEventListener('click', async () => { try { status('auth-status',t('creating_account')); const {error} = await client.auth.signUp({email:$('auth-email').value.trim(),password:$('auth-password').value,options:{emailRedirectTo:location.href.split('#')[0]}}); if(error) throw error; status('auth-status',t('account_created')); } catch(e) { showError('auth-status',e); } });
   for (const provider of ['google','github']) $(provider+'-btn').addEventListener('click', async () => { try { const {error}=await client.auth.signInWithOAuth({provider,options:{redirectTo:location.href.split('#')[0]}}); if(error) throw error; } catch(e) { showError('auth-status',e); } });
   $('signout-btn').addEventListener('click', async () => { try { const {error}=await client.auth.signOut(); if(error) throw error; } catch(e) { showError('auth-status',e); } });
   async function loadProfile() {
@@ -98,9 +213,9 @@
     if(!data) return;
     $('profile-name').value=data.full_name||''; $('profile-headline').value=data.headline||''; $('profile-location').value=data.location||''; $('profile-phone').value=data.phone||''; $('profile-skills').value=(data.skills||[]).join(', '); $('profile-summary').value=data.summary||''; $('profile-availability').value=data.availability||'';
   }
-  $('profile-form').addEventListener('submit',async e=>{e.preventDefault();try{status('profile-status','Guardando…');const patch={id:currentUser.id,full_name:$('profile-name').value.trim(),headline:$('profile-headline').value.trim(),location:$('profile-location').value.trim(),phone:$('profile-phone').value.trim(),skills:$('profile-skills').value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean),summary:$('profile-summary').value.trim(),availability:$('profile-availability').value,updated_at:new Date().toISOString()};const {error}=await client.from('profiles').upsert(patch,{onConflict:'id'});if(error)throw error;status('profile-status','Perfil sincronizado.');}catch(e){showError('profile-status',e);}});
-  async function loadApplications(){const {data,error}=await client.from('applications').select('id,position,company,job_url,status,notes,created_at').order('created_at',{ascending:false}).limit(100);if(error)throw error;const list=$('applications-list');list.replaceChildren();if(!data.length){list.innerHTML='<p class="muted">Aún no hay solicitudes sincronizadas.</p>';return;}for(const item of data){const div=document.createElement('article');div.className='item';div.innerHTML=`<div class="row" style="justify-content:space-between"><div><strong>${safe(item.position)}</strong> — ${safe(item.company)} <span class="tag">${safe(item.status)}</span><p class="muted">${safe(item.notes||'')}</p>${item.job_url?`<a href="${safe(item.job_url)}" target="_blank" rel="noopener noreferrer">Abrir oferta</a>`:''}</div><div class="row"><select aria-label="Estado de ${safe(item.position)}" data-status-id="${safe(item.id)}"><option value="saved">Guardada</option><option value="applied">Aplicada</option><option value="interview">Entrevista</option><option value="offer">Oferta</option><option value="rejected">Rechazada</option></select><button class="danger" data-delete-app="${safe(item.id)}" type="button">Eliminar</button></div></div>`;div.querySelector('[data-status-id]').value=item.status;list.appendChild(div);}list.querySelectorAll('[data-status-id]').forEach(select=>select.addEventListener('change',async()=>{const {error}=await client.from('applications').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',select.dataset.statusId).eq('user_id',currentUser.id);if(error)showError('application-status',error);else status('application-status','Estado actualizado.');}));list.querySelectorAll('[data-delete-app]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('¿Eliminar esta solicitud?'))return;const {error}=await client.from('applications').delete().eq('id',btn.dataset.deleteApp).eq('user_id',currentUser.id);if(error)showError('application-status',error);else{status('application-status','Solicitud eliminada.');await loadApplications();}}));}
-  $('application-form').addEventListener('submit',async e=>{e.preventDefault();try{status('application-status','Guardando…');const row={user_id:currentUser.id,position:$('app-position').value.trim(),company:$('app-company').value.trim(),job_url:$('app-url').value.trim()||null,status:$('app-status').value,notes:$('app-notes').value.trim()};const {error}=await client.from('applications').insert(row);if(error)throw error;e.target.reset();status('application-status','Solicitud sincronizada.');await loadApplications();}catch(e){showError('application-status',e);}});
+  $('profile-form').addEventListener('submit',async e=>{e.preventDefault();try{status('profile-status',t('saving'));const patch={id:currentUser.id,full_name:$('profile-name').value.trim(),headline:$('profile-headline').value.trim(),location:$('profile-location').value.trim(),phone:$('profile-phone').value.trim(),skills:$('profile-skills').value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean),summary:$('profile-summary').value.trim(),availability:$('profile-availability').value,updated_at:new Date().toISOString()};const {error}=await client.from('profiles').upsert(patch,{onConflict:'id'});if(error)throw error;status('profile-status',t('profile_saved'));}catch(e){showError('profile-status',e);}});
+  async function loadApplications(){const {data,error}=await client.from('applications').select('id,position,company,job_url,status,notes,created_at').order('created_at',{ascending:false}).limit(100);if(error)throw error;const list=$('applications-list');list.replaceChildren();if(!data.length){list.innerHTML='<p class="muted">'+t('no_apps')+'</p>';return;}for(const item of data){const div=document.createElement('article');div.className='item';div.innerHTML=`<div class="row" style="justify-content:space-between"><div><strong>${safe(item.position)}</strong> — ${safe(item.company)} <span class="tag">${safe(item.status)}</span><p class="muted">${safe(item.notes||'')}</p>${item.job_url?`<a href="${safe(item.job_url)}" target="_blank" rel="noopener noreferrer">${t('open_offer')}</a>`:''}</div><div class="row"><select aria-label="Estado de ${safe(item.position)}" data-status-id="${safe(item.id)}"><option value="saved">${t('st_saved')}</option><option value="applied">${t('st_applied')}</option><option value="interview">${t('st_interview')}</option><option value="offer">${t('st_offer')}</option><option value="rejected">${t('st_rejected')}</option></select><button class="danger" data-delete-app="${safe(item.id)}" type="button">${t('delete')}</button></div></div>`;div.querySelector('[data-status-id]').value=item.status;list.appendChild(div);}list.querySelectorAll('[data-status-id]').forEach(select=>select.addEventListener('change',async()=>{const {error}=await client.from('applications').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',select.dataset.statusId).eq('user_id',currentUser.id);if(error)showError('application-status',error);else status('application-status',t('status_updated'));}));list.querySelectorAll('[data-delete-app]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm(t('confirm_delete_app')))return;const {error}=await client.from('applications').delete().eq('id',btn.dataset.deleteApp).eq('user_id',currentUser.id);if(error)showError('application-status',error);else{status('application-status',t('app_deleted'));await loadApplications();}}));}
+  $('application-form').addEventListener('submit',async e=>{e.preventDefault();try{status('application-status',t('saving'));const row={user_id:currentUser.id,position:$('app-position').value.trim(),company:$('app-company').value.trim(),job_url:$('app-url').value.trim()||null,status:$('app-status').value,notes:$('app-notes').value.trim()};const {error}=await client.from('applications').insert(row);if(error)throw error;e.target.reset();status('application-status',t('app_saved'));await loadApplications();}catch(e){showError('application-status',e);}});
   function escapeLike(s){return s.replace(/[,%()]/g,' ').trim();}
   $('job-search-form').addEventListener('submit',async e=>{e.preventDefault();lastSearch={query:$('job-query').value.trim(),location:$('job-location').value.trim(),modality:$('job-modality').value};await searchJobs();});
   const normalizeText = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -113,7 +228,7 @@
       ['ZipRecruiter',`https://www.ziprecruiter.com/jobs-search?search=${q}&location=${l}`],
       ['Google Empleos',`https://www.google.com/search?q=${encodeURIComponent(((lastSearch?.query||'')+' empleos '+(lastSearch?.location||'')).trim())}&ibp=htl;jobs`]
     ];
-    $('external-links').innerHTML='<span class="muted">Buscar también en:</span>'+links.map(([name,url])=>`<a class="button secondary" href="${url}" target="_blank" rel="noopener noreferrer">${name} ↗</a>`).join('');
+    $('external-links').innerHTML='<span class="muted">'+t('search_also')+'</span>'+links.map(([name,url])=>`<a class="button secondary" href="${url}" target="_blank" rel="noopener noreferrer">${name} ↗</a>`).join('');
   }
   const REMOTIVE_CACHE='jobflow_remotive_cache_v1';
   async function fetchRemotive(){
@@ -135,20 +250,20 @@
     if(currentUser&&client){
       const {error}=await client.from('applications').insert({user_id:currentUser.id,job_id:job.supabaseId||null,position:job.title.slice(0,160),company:job.company.slice(0,160),job_url:job.url||null,status:'saved'});
       if(error)throw error;
-      status('job-search-status','Vacante guardada en tus solicitudes.');
+      status('job-search-status',t('saved_cloud'));
       await loadApplications();
     }else{
       let apps=[];try{apps=JSON.parse(localStorage.getItem('jobflow-apps-v1')||'[]');if(!Array.isArray(apps))apps=[];}catch{apps=[];}
       apps.unshift({id:'app-'+Date.now().toString(36),position:job.title.slice(0,80),company:job.company.slice(0,80),url:job.url||'',status:'saved',notes:'Guardada desde Buscar vacantes ('+job.source+').',created:new Date().toISOString()});
       localStorage.setItem('jobflow-apps-v1',JSON.stringify(apps.slice(0,500)));
-      status('job-search-status','Vacante guardada en Mis solicitudes de este teléfono. Inicia sesión para sincronizarla en tu cuenta.');
+      status('job-search-status',t('saved_local'));
     }
   }
   async function searchJobs(){
     if(!lastSearch)lastSearch={query:$('job-query').value.trim(),location:$('job-location').value.trim(),modality:$('job-modality').value};
     renderExternalLinks();
     const root=$('job-results');root.replaceChildren();
-    status('job-search-status','Buscando vacantes reales…');
+    status('job-search-status',t('searching'));
     const found=[];const notes=[];
     if(client){
       try{
@@ -158,41 +273,42 @@
         if(lastSearch.modality)q=q.eq('modality',lastSearch.modality);
         const {data,error}=await q;
         if(error)throw error;
-        const modalityEs={remote:'Remoto',hybrid:'Híbrido',onsite:'Presencial'};
+        const modalityEs={remote:t('mod_remote'),hybrid:t('mod_hybrid'),onsite:t('mod_onsite')};
         for(const j of data||[])found.push({source:'JobFlow',supabaseId:j.id,title:j.title,company:j.company,location:j.location||'',type:[modalityEs[j.modality]||j.modality,j.employment_type].filter(Boolean).join(' · '),salary:'',url:j.url||'',date:'',tags:'',category:''});
-      }catch(e){notes.push('No se pudieron leer las vacantes de JobFlow.');}
+      }catch(e){notes.push(t('jobflow_read_error'));}
     }
     if(lastSearch.modality==='onsite'||lastSearch.modality==='hybrid'){
-      notes.push('Las ofertas dentro de JobFlow son remotas; para empleo presencial usa los enlaces de arriba con tu ubicación.');
+      notes.push(t('onsite_note'));
     }else{
       try{
         const remote=await fetchRemotive();
         const filtered=remote.filter(j=>matchesQuery(j,lastSearch.query));
         found.push(...filtered.slice(0,50));
-        if(!filtered.length)notes.push('Sin ofertas remotas para esa búsqueda; prueba con menos palabras o usa los enlaces de arriba.');
-      }catch(e){notes.push('No se pudieron cargar las ofertas remotas ('+(e.message||'error')+'). Los enlaces de arriba siguen funcionando.');}
+        if(!filtered.length)notes.push(t('no_remote'));
+      }catch(e){notes.push(t('remote_error',{error:e.message||'error'}));}
     }
-    if(!found.length){status('job-search-status',notes.join(' ')||'No se encontraron vacantes. Prueba con otras palabras.',true);return;}
-    status('job-search-status',found.length+' vacante(s) encontradas. '+notes.join(' '));
+    if(!found.length){status('job-search-status',notes.join(' ')||t('no_results'),true);return;}
+    status('job-search-status',t('found',{n:found.length})+' '+notes.join(' '));
     for(const job of found){
       const article=document.createElement('article');article.className='item';
-      article.innerHTML=`<h3>${safe(job.title)}</h3><strong>${safe(job.company)}</strong> <span class="tag">${safe(job.source)}</span><p class="muted">${safe(job.location||'Remoto')}${job.type?' · '+safe(job.type):''}${job.salary?' · '+safe(job.salary):''}${job.date?' · '+safe(job.date):''}</p><div class="row">${job.url?`<a class="button" href="${safe(job.url)}" target="_blank" rel="noopener noreferrer">Ver oferta ↗</a>`:''}<button class="secondary" type="button">Guardar en mis solicitudes</button></div>`;
+      article.innerHTML=`<h3>${safe(job.title)}</h3><strong>${safe(job.company)}</strong> <span class="tag">${safe(job.source)}</span><p class="muted">${safe(job.location||'Remoto')}${job.type?' · '+safe(job.type):''}${job.salary?' · '+safe(job.salary):''}${job.date?' · '+safe(job.date):''}</p><div class="row">${job.url?`<a class="button" href="${safe(job.url)}" target="_blank" rel="noopener noreferrer">${t('view_offer')}</a>`:''}<button class="secondary" type="button">${t('save_to_apps')}</button></div>`;
       article.querySelector('button').addEventListener('click',async()=>{try{await saveJobToApplications(job);}catch(e){showError('job-search-status',e);}});
       root.appendChild(article);
     }
     const credit=document.createElement('p');credit.className='muted';
-    credit.innerHTML='Ofertas remotas de <a href="https://remotive.com" target="_blank" rel="noopener noreferrer">Remotive</a>. Verifica siempre la oferta en el sitio original antes de aplicar.';
+    credit.innerHTML=t('credit');
     root.appendChild(credit);
   }
   $('save-search-btn').addEventListener('click',async()=>{
     if(!lastSearch)lastSearch={query:$('job-query').value.trim(),location:$('job-location').value.trim(),modality:$('job-modality').value};
-    if(!currentUser||!client){status('job-search-status','Inicia sesión para guardar búsquedas en tu cuenta. La búsqueda ya funciona sin cuenta.',true);return;}
-    try{const name=[lastSearch.query,lastSearch.location,lastSearch.modality].filter(Boolean).join(' · ')||'Todas las vacantes';const {error}=await client.from('saved_searches').insert({user_id:currentUser.id,name,query:lastSearch.query||null,location:lastSearch.location||null,modality:lastSearch.modality||null});if(error)throw error;status('job-search-status','Búsqueda guardada.');await loadSavedSearches();}catch(e){showError('job-search-status',e);}
+    if(!currentUser||!client){status('job-search-status',t('save_search_login'),true);return;}
+    try{const name=[lastSearch.query,lastSearch.location,lastSearch.modality].filter(Boolean).join(' · ')||t('all_jobs');const {error}=await client.from('saved_searches').insert({user_id:currentUser.id,name,query:lastSearch.query||null,location:lastSearch.location||null,modality:lastSearch.modality||null});if(error)throw error;status('job-search-status',t('search_saved'));await loadSavedSearches();}catch(e){showError('job-search-status',e);}
   });
-  async function loadSavedSearches(){const {data,error}=await client.from('saved_searches').select('id,name,query,location,modality').order('created_at',{ascending:false}).limit(50);if(error)throw error;const root=$('saved-searches-list');root.replaceChildren();for(const search of data){const div=document.createElement('div');div.className='item row';div.innerHTML=`<button class="secondary" type="button" data-run-search="${safe(search.id)}">${safe(search.name)}</button><button class="danger" type="button" data-delete-search="${safe(search.id)}">Eliminar</button>`;root.appendChild(div);}root.querySelectorAll('[data-run-search]').forEach(btn=>btn.addEventListener('click',()=>{const s=data.find(x=>x.id===btn.dataset.runSearch);lastSearch={query:s.query||'',location:s.location||'',modality:s.modality||''};$('job-query').value=lastSearch.query;$('job-location').value=lastSearch.location;$('job-modality').value=lastSearch.modality;searchJobs();}));root.querySelectorAll('[data-delete-search]').forEach(btn=>btn.addEventListener('click',async()=>{const {error}=await client.from('saved_searches').delete().eq('id',btn.dataset.deleteSearch).eq('user_id',currentUser.id);if(error)showError('job-search-status',error);else loadSavedSearches();}));}
-  $('save-cv-btn').addEventListener('click',async()=>{try{const content=JSON.parse($('cv-json').value);status('cv-status','Guardando…');const {error}=await client.from('cv_backups').upsert({user_id:currentUser.id,title:'Currículum principal',content,updated_at:new Date().toISOString()},{onConflict:'user_id,title'});if(error){if(error.code==='42P10')throw new Error('La tabla necesita una restricción única para (user_id,title). Ejecuta la migración indicada en la documentación.');throw error;}status('cv-status','Respaldo guardado en la nube.');}catch(e){showError('cv-status',e);}});
+  async function loadSavedSearches(){const {data,error}=await client.from('saved_searches').select('id,name,query,location,modality').order('created_at',{ascending:false}).limit(50);if(error)throw error;const root=$('saved-searches-list');root.replaceChildren();for(const search of data){const div=document.createElement('div');div.className='item row';div.innerHTML=`<button class="secondary" type="button" data-run-search="${safe(search.id)}">${safe(search.name)}</button><button class="danger" type="button" data-delete-search="${safe(search.id)}">${t('delete')}</button>`;root.appendChild(div);}root.querySelectorAll('[data-run-search]').forEach(btn=>btn.addEventListener('click',()=>{const s=data.find(x=>x.id===btn.dataset.runSearch);lastSearch={query:s.query||'',location:s.location||'',modality:s.modality||''};$('job-query').value=lastSearch.query;$('job-location').value=lastSearch.location;$('job-modality').value=lastSearch.modality;searchJobs();}));root.querySelectorAll('[data-delete-search]').forEach(btn=>btn.addEventListener('click',async()=>{const {error}=await client.from('saved_searches').delete().eq('id',btn.dataset.deleteSearch).eq('user_id',currentUser.id);if(error)showError('job-search-status',error);else loadSavedSearches();}));}
+  $('save-cv-btn').addEventListener('click',async()=>{try{const content=JSON.parse($('cv-json').value);status('cv-status',t('saving'));const {error}=await client.from('cv_backups').upsert({user_id:currentUser.id,title:'Currículum principal',content,updated_at:new Date().toISOString()},{onConflict:'user_id,title'});if(error){if(error.code==='42P10')throw new Error(t('cv_unique_error'));throw error;}status('cv-status',t('cv_saved'));}catch(e){showError('cv-status',e);}});
   async function loadCV(){const {data,error}=await client.from('cv_backups').select('content').eq('user_id',currentUser.id).order('updated_at',{ascending:false}).limit(1).maybeSingle();if(error)throw error;if(data)$('cv-json').value=JSON.stringify(data.content,null,2);}
-  $('load-cv-btn').addEventListener('click',async()=>{try{await loadCV();status('cv-status',$('cv-json').value?'Respaldo cargado.':'No se encontró un respaldo.');}catch(e){showError('cv-status',e);}});
+  $('load-cv-btn').addEventListener('click',async()=>{try{await loadCV();status('cv-status',$('cv-json').value?t('cv_loaded'):t('cv_none'));}catch(e){showError('cv-status',e);}});
+  setUiLang((()=>{ try{ return localStorage.getItem('jobflow-lang') || (navigator.language||'es').slice(0,2); }catch{ return 'es'; } })());
   const params=new URLSearchParams(location.search);
   if(params.get('q')||params.get('l')){
     $('job-query').value=params.get('q')||'';
