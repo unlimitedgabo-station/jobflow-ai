@@ -366,6 +366,9 @@
   .job-feed { display: grid; gap: 16px; }
   @media (min-width: 700px) { .job-feed { grid-template-columns: 1fr 1fr; } }
   .job-card .company { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+  .hero-upload { margin-top: 22px; text-align: left; }
+  .hero-upload h2 { font-size: 1.15rem; margin-bottom: 8px; }
+  .hero-upload .btn { margin: 10px 0 6px; cursor: pointer; }
   .apply-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
   .apply-box { max-width: 520px; width: 100%; }
   .apply-box textarea { width: 100%; margin: 10px 0; }
@@ -598,6 +601,23 @@
         <div class="cta-row">
           <a class="btn btn-primary" href="#tools" data-i18n="hero_cta1">Ver herramientas</a>
           <a class="btn btn-outline" href="./account.html" data-i18n="hero_cta2">Crear cuenta gratis</a>
+        </div>
+        <div class="card hero-upload" id="hero-upload">
+          <h2 data-i18n="hero_up_title">📄 Sube tu currículum y te ayudamos automáticamente</h2>
+          <p data-i18n="hero_up_text">Al subirlo, JobFlow conoce tus habilidades y experiencia, te recomienda vacantes que encajan contigo y deja tu perfil listo para aplicar en 1 toque.</p>
+          <label class="btn btn-primary" for="hero-file" data-i18n="hero_up_btn">Subir mi currículum</label>
+          <input id="hero-file" type="file" hidden accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,image/jpeg,image/png,image/webp">
+          <p class="muted" data-i18n="hero_up_note">PDF, Word, texto o foto. Se lee en tu teléfono, gratis y sin cuenta.</p>
+          <p id="hero-up-status" role="status" aria-live="polite"></p>
+          <div id="hero-profile" hidden>
+            <p id="hero-profile-text"></p>
+            <div class="chips" id="hero-skills"></div>
+            <div class="job-actions">
+              <a class="btn btn-primary btn-small" href="#jobs" data-i18n="hero_up_jobs">Ver vacantes para ti</a>
+              <a class="btn btn-outline btn-small" href="./account.html" data-i18n="hero_up_account">Guardar en mi cuenta gratis</a>
+              <a class="btn btn-outline btn-small" href="#cv" data-i18n="hero_up_review">Revisar mi currículum</a>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -903,6 +923,18 @@
       menu_label: "Abrir menú",
       hero_title: "Tu búsqueda de empleo, en un solo lugar.",
       hero_text: "Encuentra ofertas, crea tu currículum y practica entrevistas. Gratis y desde tu teléfono.",
+      hero_up_title: "📄 Sube tu currículum y te ayudamos automáticamente",
+      hero_up_text: "Al subirlo, JobFlow conoce tus habilidades y experiencia, te recomienda vacantes que encajan contigo y deja tu perfil listo para aplicar en 1 toque.",
+      hero_up_btn: "Subir mi currículum",
+      hero_up_note: "PDF, Word, texto o foto. Se lee en tu teléfono, gratis y sin cuenta.",
+      hero_up_reading: "Leyendo tu currículum…",
+      hero_up_ocr: "Leyendo la foto… ",
+      hero_up_error: "No pudimos leer ese archivo. Prueba con PDF, Word o una foto clara.",
+      hero_up_jobs: "Ver vacantes para ti",
+      hero_up_account: "Guardar en mi cuenta gratis",
+      hero_up_review: "Revisar mi currículum",
+      hero_hello: "¡Hola, {name}! Ya conocemos tu perfil:",
+      hero_hello_noname: "¡Listo! Ya conocemos tu perfil:",
       hero_cta1: "Ver herramientas",
       hero_cta2: "Crear cuenta gratis",
       board_title: "Así organizarás tus solicitudes",
@@ -1068,6 +1100,18 @@
       menu_label: "Open menu",
       hero_title: "Your job search, all in one place.",
       hero_text: "Find openings, build your resume and practice interviews. Free and right from your phone.",
+      hero_up_title: "📄 Upload your resume and we help you automatically",
+      hero_up_text: "Once uploaded, JobFlow knows your skills and experience, recommends openings that fit you, and gets your profile ready for 1-tap apply.",
+      hero_up_btn: "Upload my resume",
+      hero_up_note: "PDF, Word, text or photo. Read on your phone, free and no account needed.",
+      hero_up_reading: "Reading your resume…",
+      hero_up_ocr: "Reading the photo… ",
+      hero_up_error: "We could not read that file. Try a PDF, Word doc or a clear photo.",
+      hero_up_jobs: "See openings for you",
+      hero_up_account: "Save to my free account",
+      hero_up_review: "Review my resume",
+      hero_hello: "Hi, {name}! We know your profile now:",
+      hero_hello_noname: "Done! We know your profile now:",
       hero_cta1: "See the tools",
       hero_cta2: "Create a free account",
       board_title: "How you will track your applications",
@@ -1934,6 +1978,167 @@
     overlay.addEventListener("click", function (ev) { if (ev.target === overlay) { overlay.remove(); } });
     document.body.appendChild(overlay);
   }
+
+  // ---------- Subida de currículum al entrar (auto-ayuda) ----------
+  function heroStatus(msg) { var s = document.getElementById("hero-up-status"); if (s) { s.textContent = msg || ""; } }
+  function loadScriptOnce(src) {
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = src; script.async = true;
+      script.onload = resolve; script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+  async function heroOcr(source) {
+    var d = I18N[currentLang];
+    if (!window.Tesseract) { await loadScriptOnce("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"); }
+    var out = await window.Tesseract.recognize(source, "spa+eng", { logger: function (m) {
+      if (m.status === "recognizing text") { heroStatus(d.hero_up_ocr + Math.round(m.progress * 100) + "%"); }
+    }});
+    return out.data.text || "";
+  }
+  async function heroExtract(file) {
+    var ext = file.name.toLowerCase().split(".").pop();
+    if (ext === "txt") { return file.text(); }
+    if (["jpg", "jpeg", "png", "webp"].indexOf(ext) >= 0 || (file.type || "").indexOf("image/") === 0) { return heroOcr(file); }
+    if (ext === "pdf") {
+      await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      var pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+      var out = "";
+      for (var n = 1; n <= pdf.numPages; n++) {
+        var page = await pdf.getPage(n);
+        var content = await page.getTextContent();
+        var lastY = null;
+        content.items.forEach(function (item) {
+          var y = item.transform ? Math.round(item.transform[5]) : null;
+          if (lastY !== null && y !== null && Math.abs(y - lastY) > 2) { out += "\n"; }
+          out += item.str + " ";
+          if (y !== null) { lastY = y; }
+        });
+        out += "\n";
+      }
+      if (out.trim().length >= 40) { return out; }
+      var ocr = "";
+      var pages = Math.min(pdf.numPages, 3);
+      for (var k = 1; k <= pages; k++) {
+        var p2 = await pdf.getPage(k);
+        var viewport = p2.getViewport({ scale: 2 });
+        var canvas = document.createElement("canvas");
+        canvas.width = viewport.width; canvas.height = viewport.height;
+        await p2.render({ canvasContext: canvas.getContext("2d"), viewport: viewport }).promise;
+        ocr += await heroOcr(canvas) + "\n";
+      }
+      return ocr;
+    }
+    if (ext === "docx") {
+      await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js");
+      var result = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+      return result.value;
+    }
+    throw new Error("bad format");
+  }
+  var HERO_ALIASES = { summary: ["summary","professional summary","profile","resumen","perfil profesional","perfil","objetivo"],
+    experience: ["experience","work experience","employment","experiencia","experiencia laboral","empleo","trayectoria"],
+    education: ["education","academic background","educacion","formacion","estudios"],
+    skills: ["skills","core competencies","technical skills","habilidades","competencias","aptitudes"],
+    languages: ["languages","idiomas"] };
+  function heroHeading(line) {
+    var n = normalizeText(line).replace(/[:|]/g, "").trim();
+    for (var key in HERO_ALIASES) { if (HERO_ALIASES[key].indexOf(n) >= 0) { return key; } }
+    return null;
+  }
+  function heroSection(lines, key) {
+    var start = lines.findIndex(function (l) { return heroHeading(l) === key; });
+    if (start < 0) { return ""; }
+    var end = lines.length;
+    for (var i = start + 1; i < lines.length; i++) { if (heroHeading(lines[i])) { end = i; break; } }
+    return lines.slice(start + 1, end).join("\n").trim();
+  }
+  function heroParse(text) {
+    var lines = text.replace(/\r/g, "").split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+    var all = lines.join("\n");
+    var email = (all.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [])[0] || "";
+    var phone = (all.match(/(?:\+?\d[\d\s().-]{7,}\d)/) || [])[0] || "";
+    var name = lines.find(function (l) { return l.length < 70 && !/@/.test(l) && !/^https?:/i.test(l) && !/^\+?[\d\s().-]{8,}$/.test(l) && !heroHeading(l); }) || "";
+    var expText = heroSection(lines, "experience");
+    var jobs = [];
+    if (expText) {
+      expText.split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 15).forEach(function (group) {
+        var part = group.split("\n").filter(Boolean);
+        if (!part.length) { return; }
+        var datePattern = /(?:19|20)\d{2}\s*(?:-|–|—|a|to|hasta)\s*(?:(?:19|20)\d{2}|present|current|actualidad|presente)/i;
+        var dateLine = part.find(function (x) { return datePattern.test(x); }) || "";
+        var headline = part.find(function (x) { return x !== dateLine; }) || part[0];
+        var role = headline, company = "";
+        var split = headline.split(/\s(?:\||•| at | en )\s?/i);
+        if (split.length > 1) { role = split[0].trim(); company = split.slice(1).join(" ").trim(); }
+        jobs.push({ role: role, company: company, dates: (dateLine.match(datePattern) || [])[0] || "",
+          desc: part.filter(function (x) { return x !== dateLine && x !== headline; }).join("\n") });
+      });
+    }
+    var eduText = heroSection(lines, "education");
+    var edu = [];
+    if (eduText) {
+      eduText.split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 10).forEach(function (group) {
+        var part = group.split("\n").filter(Boolean);
+        edu.push({ degree: part[0] || "", school: part[1] || "", dates: (group.match(/\b(?:19|20)\d{2}\b/) || [])[0] || "" });
+      });
+    }
+    var firstSection = lines.findIndex(function (l) { return heroHeading(l); });
+    var head = lines.slice(0, firstSection < 0 ? lines.length : firstSection);
+    var city = head.find(function (l) { return /,/.test(l) && l.length < 100 && !/@/.test(l) && !/^\+?[\d\s().-]{8,}$/.test(l); }) || "";
+    var title = head.find(function (l) { return l !== name && l !== city && l.length < 100 && !/https?:\/\//i.test(l) && l.indexOf(email) < 0; }) || "";
+    return { name: name, email: email, phone: phone, city: city, title: title,
+      summary: heroSection(lines, "summary"),
+      skills: heroSection(lines, "skills").replace(/\n/g, ", "),
+      language: heroSection(lines, "languages").replace(/\n/g, ", "),
+      jobs: jobs, edu: edu };
+  }
+  function showHeroProfile() {
+    var d = I18N[currentLang];
+    var p = getProfile();
+    var box = document.getElementById("hero-profile");
+    if (!box || !p.name) { return; }
+    document.getElementById("hero-profile-text").textContent =
+      (d.hero_hello || "").replace("{name}", String(p.name).split(" ")[0]);
+    var chips = document.getElementById("hero-skills");
+    chips.textContent = "";
+    String(p.skills || "").split(/[,;\n]+/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8)
+      .forEach(function (s) { chips.appendChild(el("span", "chip", s)); });
+    box.hidden = false;
+  }
+  (function initHeroUpload() {
+    var input = document.getElementById("hero-file");
+    if (!input) { return; }
+    showHeroProfile();
+    input.addEventListener("change", async function () {
+      var file = input.files && input.files[0];
+      if (!file) { return; }
+      var d = I18N[currentLang];
+      heroStatus(d.hero_up_reading);
+      try {
+        var text = await heroExtract(file);
+        if (!text.trim()) { throw new Error("empty"); }
+        var parsed = heroParse(text);
+        try { localStorage.setItem("jobflow_cv", JSON.stringify(Object.assign({ style: "modern" }, parsed, {
+          jobs: parsed.jobs.map(function (j) { return { company: j.company, position: j.role, dates: j.dates, details: j.desc }; }),
+          education: parsed.edu.map(function (e2) { return { school: e2.school, degree: e2.degree, year: e2.dates }; })
+        }))); } catch (e) {}
+        cv = cleanCv(Object.assign({ lang: currentLang }, parsed));
+        saveCv(); syncFields(); renderCvForm(); renderCv();
+        if (typeof pushCvToCloud === "function") { pushCvToCloud(); }
+        heroStatus("");
+        showHeroProfile();
+        if (typeof renderJobFeed === "function") { renderJobFeed(); }
+        var jobsSection = document.getElementById("jobs");
+        if (jobsSection) { jobsSection.scrollIntoView({ behavior: "smooth" }); }
+      } catch (e) {
+        heroStatus(d.hero_up_error);
+      }
+      input.value = "";
+    });
+  })();
 
   function checkJobAlerts() {
     try {
