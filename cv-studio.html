@@ -46,6 +46,8 @@
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 <main>
@@ -294,14 +296,20 @@ function generateCV() {
     <h3>${escapeHTML(j.position)}</h3><strong>${escapeHTML(j.company)}</strong> — ${escapeHTML(j.dates)}
     <p>${escapeHTML(j.details).replace(/\n/g, "<br>")}</p>`).join("");
   const education = d.education.map(e => `<p><strong>${escapeHTML(e.school)}</strong><br>${escapeHTML(e.degree)} — ${escapeHTML(e.year)}</p>`).join("");
+  const en = String(d.language || "").toLowerCase().startsWith("en");
+  const H = en
+    ? { name:"Your name", profile:"Professional profile", exp:"Work experience", edu:"Education", skills:"Skills", langs:"Languages" }
+    : { name:"Tu nombre", profile:"Perfil profesional", exp:"Experiencia laboral", edu:"Educación", skills:"Habilidades", langs:"Idiomas" };
+  const hasJobs = d.jobs.some(j => j.position || j.company);
+  const hasEdu = d.education.some(e => e.school || e.degree);
   result.innerHTML = `
-    <h1>${escapeHTML(d.name || "Tu nombre")}</h1><h3>${escapeHTML(d.title)}</h3>
-    <p>${escapeHTML(d.city)} · ${escapeHTML(d.phone)} · ${escapeHTML(d.email)}</p>
-    <h2>Perfil profesional</h2><p>${escapeHTML(d.summary).replace(/\n/g, "<br>")}</p>
-    <h2>Experiencia laboral</h2>${jobs || "<p>Agrega tu experiencia laboral.</p>"}
-    <h2>Educación</h2>${education || "<p>Agrega tu educación.</p>"}
-    <h2>Habilidades</h2><p>${escapeHTML(d.skills).replace(/\n/g, "<br>")}</p>
-    <h2>Idiomas</h2><p>${escapeHTML(d.language)}</p>`;
+    <h1>${escapeHTML(d.name || H.name)}</h1><h3>${escapeHTML(d.title)}</h3>
+    <p>${[d.city, d.phone, d.email].filter(Boolean).map(escapeHTML).join(" · ")}</p>
+    ${d.summary ? `<h2>${H.profile}</h2><p>${escapeHTML(d.summary).replace(/\n/g, "<br>")}</p>` : ""}
+    ${hasJobs ? `<h2>${H.exp}</h2>${jobs}` : ""}
+    ${hasEdu ? `<h2>${H.edu}</h2>${education}` : ""}
+    ${d.skills ? `<h2>${H.skills}</h2><p>${escapeHTML(d.skills).replace(/\n/g, "<br>")}</p>` : ""}
+    ${d.language ? `<h2>${H.langs}</h2><p>${escapeHTML(d.language)}</p>` : ""}`;
   result.classList.remove("hidden");
 }
 
@@ -676,6 +684,13 @@ async function loadCVFromCloud() {
   status.textContent = t("loaded_cloud");
 }
 setUiLang((()=>{ try{ return localStorage.getItem('jobflow-lang') || (navigator.language||'es').slice(0,2); }catch{ return 'es'; } })());
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
 </script>
 </body>
 </html>

@@ -9,6 +9,8 @@
   <style>
     :root{color-scheme:dark;--bg:#0a1428;--panel:#12233f;--line:#223559;--text:#eaf0ff;--muted:#9aaad0;--blue:#2f6bff;--green:#2ee59d;--danger:#ff8b8b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:760px;margin:auto;padding:24px 18px 56px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}h1,h2,h3{line-height:1.2}h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:.3rem 0}h2{font-size:1.25rem;margin:0 0 16px}p{color:var(--muted)}a{color:#9cb7ff}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}button{font:inherit;font-weight:650;color:#061326;background:var(--green);border:0;border-radius:9px;padding:10px 14px;min-height:42px;cursor:pointer;margin:4px 6px 4px 0}button.secondary{color:var(--text);background:#263b60;border:1px solid #39527e}.button{display:inline-flex;align-items:center;font-weight:650;color:#061326;background:var(--green);border-radius:9px;padding:10px 14px;min-height:42px;text-decoration:none;margin:4px 6px 4px 0}.button.secondary{color:var(--text);background:#263b60;border:1px solid #39527e}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted{color:var(--muted)}.notice{border-left:3px solid var(--blue);padding:10px 13px;background:#0d1b34;border-radius:6px;color:var(--muted)}.status{min-height:1.5em;color:var(--green)}[hidden]{display:none!important}.lang{display:inline-flex;gap:4px;float:right}.lang button{min-height:36px;padding:6px 12px;background:#263b60;color:var(--text);border:1px solid #39527e}.lang button[aria-pressed="true"]{background:var(--green);color:#061326}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--text);background:#0d1b34;font-size:.92rem}.item{border-top:1px solid var(--line);padding:13px 0}.item:first-child{border-top:0}#qr{background:#fff;padding:14px;border-radius:12px;display:inline-block;margin:14px 0}#qr img,#qr canvas{display:block}.center{text-align:center}:focus-visible{outline:3px solid var(--green);outline-offset:2px}@media(max-width:520px){.wrap{padding:18px 12px 40px}.panel{padding:15px}}
   </style>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 <main class="wrap">
@@ -42,6 +44,10 @@
       <button type="button" class="secondary" id="download-qr" data-i18n="download_qr">Descargar QR</button>
     </div>
     <p id="share-status" class="status" role="status" aria-live="polite"></p>
+    <div id="share-options">
+      <label><input type="checkbox" id="share-phone" checked> <span data-i18n="share_phone">Incluir mi teléfono / WhatsApp</span></label>
+      <label><input type="checkbox" id="share-email" checked> <span data-i18n="share_email">Incluir mi correo</span></label>
+    </div>
     <p class="notice" data-i18n="privacy_note">Tu enlace lleva solo los datos de tu perfil (nombre, habilidades, experiencia y contacto que pusiste en tu currículum). Compártelo solo con quien quieras que te contacte.</p>
   </section>
 
@@ -66,6 +72,7 @@
       cta_title:'¿Buscas trabajo?', cta_text:'Crea tu perfil gratis en JobFlow AI, sube tu currículum y aplica en 1 toque. En español e inglés.', cta_btn:'Crear mi perfil gratis',
       experience:'Experiencia', whatsapp:'Escribir por WhatsApp', call:'Llamar', email:'Enviar correo',
       share_msg:'Hola, este es mi perfil laboral en JobFlow AI: ',
+      share_phone:'Incluir mi teléfono / WhatsApp', share_email:'Incluir mi correo',
       autofilled:'✅ Tu perfil se llenó automáticamente desde tu currículum. Si algo falta, actualiza tu currículum en la página principal.' },
     en: { title:'My work profile', intro:'Share your profile with employers on WhatsApp or show your QR code in person, like a digital business card.',
       empty_title:'First upload your resume', empty_text:'Your profile is created automatically from your resume. Upload it on the home page and come back here.', empty_btn:'Upload my resume',
@@ -75,6 +82,7 @@
       cta_title:'Looking for work?', cta_text:'Create your free profile on JobFlow AI, upload your resume and apply in 1 tap. In Spanish and English.', cta_btn:'Create my free profile',
       experience:'Experience', whatsapp:'Message on WhatsApp', call:'Call', email:'Send email',
       share_msg:'Hello, this is my work profile on JobFlow AI: ',
+      share_phone:'Include my phone / WhatsApp', share_email:'Include my email',
       autofilled:'✅ Your profile was filled in automatically from your resume. If anything is missing, update your resume on the home page.' }
   };
   let uiLang = 'es';
@@ -91,7 +99,9 @@
   document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setUiLang(b.getAttribute('data-lang'))));
 
   function encodeProfile(p){
-    const slim = { n:p.name||'', t:p.title||'', c:p.city||'', e:p.email||'', ph:p.phone||'',
+    const incPhone = !document.getElementById('share-phone') || document.getElementById('share-phone').checked;
+    const incEmail = !document.getElementById('share-email') || document.getElementById('share-email').checked;
+    const slim = { n:p.name||'', t:p.title||'', c:p.city||'', e:incEmail?(p.email||''):'', ph:incPhone?(p.phone||''):'',
       s:String(p.summary||'').slice(0,400), sk:String(p.skills||'').slice(0,300),
       j:(p.jobs||[]).slice(0,5).map(j=>({r:j.role||j.position||'', co:j.company||'', d:j.dates||''})) };
     return btoa(unescape(encodeURIComponent(JSON.stringify(slim))))
@@ -211,6 +221,10 @@
       s.onload=draw; document.head.appendChild(s);
     }
   }
+  ['share-phone','share-email'].forEach(id => {
+    const box = document.getElementById(id);
+    if (box) box.addEventListener('change', () => { if (!isShared) setupShare(); });
+  });
   $('copy-link').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(shareUrl); } catch {}
     $('share-status').textContent = t('copied');
@@ -232,6 +246,13 @@
     });
   }
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
