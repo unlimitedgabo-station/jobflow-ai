@@ -188,7 +188,7 @@
       }
       const draft=collect();
       if(draft.name||draft.email||draft.summary||draft.jobs.some(j=>j.company||j.position)){
-        const {error}=await sb.from('cv_backups').insert({user_id:sbUser.id,title:'Currículum importado',content:draft});
+        const {error}=await sb.from('cv_backups').upsert({user_id:sbUser.id,title:'Currículum importado',content:draft,updated_at:new Date().toISOString()},{onConflict:'user_id,title'});
         if(error)throw error;
         done.push('borrador guardado en tu cuenta');
       }

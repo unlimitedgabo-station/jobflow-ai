@@ -528,6 +528,8 @@
   }
   .toast[hidden] { display: none; }
 </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
 </head>
 
 <body>
@@ -657,6 +659,7 @@
         <h2 data-i18n="tracker_title">Mis solicitudes</h2>
         <p data-i18n="tracker_intro">Guarda cada empleo al que aplicas y sigue su estado. Tus datos se quedan en este teléfono.</p>
         <p><a href="./account.html" data-i18n="tracker_cloud_link">¿Quieres guardarlas en tu cuenta y verlas en cualquier teléfono? →</a></p>
+        <p id="sync-status" class="muted" role="status"></p>
       </div>
 
       <form class="card tracker-form" id="app-form" autocomplete="off">
@@ -839,6 +842,7 @@
       tracker_title: "Mis solicitudes",
       tracker_intro: "Guarda cada empleo al que aplicas y sigue su estado. Tus datos se quedan en este teléfono.",
       tracker_cloud_link: "¿Quieres guardarlas en tu cuenta y verlas en cualquier teléfono? →",
+      sync_on: "✓ Sincronizado con tu cuenta",
       tracker_filter: "Filtrar por estado",
       f_position: "Puesto",
       f_company: "Empresa",
@@ -957,6 +961,7 @@
       tracker_title: "My applications",
       tracker_intro: "Save every job you apply to and track its status. Your data stays on this phone.",
       tracker_cloud_link: "Want to keep them in your account and see them on any phone? →",
+      sync_on: "✓ Synced with your account",
       tracker_filter: "Filter by status",
       f_position: "Job title",
       f_company: "Company",
@@ -1142,6 +1147,7 @@
         url: cleanUrl(a.url),
         status: STATUSES.indexOf(a.status) >= 0 ? a.status : "saved",
         notes: str(a.notes, 1000),
+        cloudId: str(a.cloudId, 40),
         created: str(a.created, 40) || new Date().toISOString()
       };
     }).filter(function (a) { return a.position && a.company; });
@@ -1246,6 +1252,7 @@
         a.status = sel.value;
         saveApps();
         renderApps();
+        cloudUpdate(a);
       });
 
       var actions = el("div", "app-actions");
@@ -1266,6 +1273,7 @@
       del.type = "button";
       del.addEventListener("click", function () {
         if (!window.confirm(d.confirm_delete)) { return; }
+        cloudDelete(a);
         apps = apps.filter(function (x) { return x.id !== a.id; });
         if (editingId === a.id) { resetForm(); }
         saveApps();
@@ -1298,6 +1306,7 @@
         current.url = url;
         current.status = fStatus.value;
         current.notes = fNotes.value;
+        cloudUpdate(current);
       }
       showToast(d.toast_saved);
     } else {
@@ -1310,6 +1319,7 @@
         notes: fNotes.value,
         created: new Date().toISOString()
       });
+      cloudInsert(apps[0]);
       showToast(d.toast_added);
     }
     saveApps();
@@ -1350,6 +1360,7 @@
     saveApps();
     resetForm();
     renderApps();
+    if (sbUser) { syncAppsFromCloud(); }
     backupBox.value = "";
     showToast(d.backup_ok);
   });
@@ -1398,7 +1409,7 @@
     try { localStorage.setItem(CV_KEY, JSON.stringify(cv)); } catch (e) { /* sin almacenamiento */ }
   }
 
-  function changed() { saveCv(); renderCv(); }
+  function changed() { saveCv(); renderCv(); pushCvToCloud(); }
 
   function syncFields() {
     CV_FIELDS.forEach(function (p) { document.getElementById(p[0]).value = cv[p[1]]; });
@@ -1524,10 +1535,152 @@
     showToast(d.cv_cleared);
   });
 
+  // ---------- Sincronización con la cuenta (opcional, si hay sesión) ----------
+  var sbClient = null, sbUser = null, cvCloudTimer = null;
+
+  function syncStatus(msg) {
+    var n = document.getElementById("sync-status");
+    if (n) { n.textContent = msg; }
+  }
+  function appKey(a) {
+    return (a.position + "|" + a.company + "|" + (a.url || "")).toLowerCase();
+  }
+  function cloudInsert(a) {
+    if (!sbClient || !sbUser || a.cloudId) { return; }
+    sbClient.from("applications").insert({
+      user_id: sbUser.id, position: a.position, company: a.company,
+      job_url: a.url || null, status: a.status, notes: a.notes || ""
+    }).select("id").single().then(function (res) {
+      if (!res.error && res.data) { a.cloudId = res.data.id; saveApps(); }
+    });
+  }
+  function cloudUpdate(a) {
+    if (!sbClient || !sbUser) { return; }
+    if (!a.cloudId) { cloudInsert(a); return; }
+    sbClient.from("applications").update({
+      position: a.position, company: a.company, job_url: a.url || null,
+      status: a.status, notes: a.notes || "", updated_at: new Date().toISOString()
+    }).eq("id", a.cloudId).eq("user_id", sbUser.id).then(function () {});
+  }
+  function cloudDelete(a) {
+    if (!sbClient || !sbUser || !a.cloudId) { return; }
+    sbClient.from("applications").delete()
+      .eq("id", a.cloudId).eq("user_id", sbUser.id).then(function () {});
+  }
+  async function syncAppsFromCloud() {
+    var res = await sbClient.from("applications")
+      .select("id,position,company,job_url,status,notes,created_at")
+      .order("created_at", { ascending: false }).limit(500);
+    if (res.error) { throw res.error; }
+    var cloud = res.data || [];
+    var cloudKeys = {};
+    cloud.forEach(function (c) {
+      cloudKeys[appKey({ position: c.position, company: c.company, url: c.job_url || "" })] = c;
+    });
+    // Sube primero las locales que aún no están en la cuenta
+    for (var i = 0; i < apps.length; i++) {
+      var a = apps[i];
+      if (!a.cloudId && !cloudKeys[appKey(a)]) {
+        var ins = await sbClient.from("applications").insert({
+          user_id: sbUser.id, position: a.position, company: a.company,
+          job_url: a.url || null, status: a.status, notes: a.notes || ""
+        }).select("id").single();
+        if (!ins.error && ins.data) {
+          a.cloudId = ins.data.id;
+          cloud.push({ id: ins.data.id, position: a.position, company: a.company,
+            job_url: a.url || null, status: a.status, notes: a.notes || "", created_at: a.created });
+          cloudKeys[appKey(a)] = ins.data;
+        }
+      }
+    }
+    var merged = cloud.map(function (c) {
+      return { id: c.id, cloudId: c.id, position: c.position, company: c.company,
+        url: c.job_url || "", status: c.status, notes: c.notes || "", created: c.created_at };
+    });
+    apps.forEach(function (a) {
+      if (!a.cloudId && !cloudKeys[appKey(a)]) { merged.push(a); }
+    });
+    apps = cleanApps(merged);
+    saveApps();
+    renderApps();
+    syncStatus(I18N[currentLang].sync_on);
+  }
+  function cvToCloud(c) {
+    return {
+      name: c.name, email: c.email, phone: c.phone, city: c.city, title: c.title,
+      summary: c.summary, skills: c.skills,
+      language: c.lang === "en" ? "English" : "Español", style: "modern",
+      jobs: c.jobs.map(function (j) {
+        return { company: j.company, position: j.role, dates: j.dates, details: j.desc };
+      }),
+      education: c.edu.map(function (x) {
+        return { school: x.school, degree: x.degree, year: x.dates };
+      })
+    };
+  }
+  function cvFromCloud(o) {
+    o = o && typeof o === "object" ? o : {};
+    return cleanCv({
+      lang: /english|ingl/i.test(o.language || "") ? "en" : "es",
+      name: o.name, title: o.title, email: o.email, phone: o.phone, city: o.city,
+      summary: o.summary,
+      skills: Array.isArray(o.skills) ? o.skills.join(", ") : o.skills,
+      jobs: (Array.isArray(o.jobs) ? o.jobs : []).map(function (j) {
+        j = j || {};
+        return { role: j.position || j.role || "", company: j.company || "",
+          dates: j.dates || "", desc: j.details || j.desc || "" };
+      }),
+      edu: (Array.isArray(o.education) ? o.education : (o.edu || [])).map(function (x) {
+        x = x || {};
+        return { degree: x.degree || "", school: x.school || "", dates: x.year || x.dates || "" };
+      })
+    });
+  }
+  async function syncCvFromCloud() {
+    var res = await sbClient.from("cv_backups").select("content,updated_at")
+      .eq("user_id", sbUser.id).order("updated_at", { ascending: false })
+      .limit(1).maybeSingle();
+    if (res.error || !res.data || !res.data.content) { return; }
+    var cloudCv = cvFromCloud(res.data.content);
+    var localEmpty = !cv.name && !cv.summary && !cv.jobs.length;
+    if (localEmpty && (cloudCv.name || cloudCv.summary || cloudCv.jobs.length)) {
+      cv = cloudCv;
+      saveCv();
+      syncFields();
+      renderCvForm();
+      renderCv();
+    }
+  }
+  function pushCvToCloud() {
+    if (!sbClient || !sbUser) { return; }
+    clearTimeout(cvCloudTimer);
+    cvCloudTimer = setTimeout(function () {
+      sbClient.from("cv_backups").upsert({
+        user_id: sbUser.id, title: "Currículum principal",
+        content: cvToCloud(cv), updated_at: new Date().toISOString()
+      }, { onConflict: "user_id,title" }).then(function () {});
+    }, 2000);
+  }
+  async function initSync() {
+    try {
+      var config = JSON.parse(localStorage.getItem("jobflow_supabase_config_v1") || "null");
+      if (!config || !config.url || !config.key || !window.supabase || !window.supabase.createClient) { return; }
+      sbClient = window.supabase.createClient(config.url, config.key, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      var res = await sbClient.auth.getSession();
+      sbUser = res.data.session ? res.data.session.user : null;
+      if (!sbUser) { return; }
+      await syncAppsFromCloud();
+      await syncCvFromCloud();
+    } catch (err) { /* sin sincronización: todo sigue funcionando local */ }
+  }
+
   apps = loadApps();
 
   // ---------- Inicio ----------
   setLang(detectLang());
+  initSync();
 
   // ---------- PWA: service worker (permite instalar y usar sin conexión) ----------
   if ("serviceWorker" in navigator) {

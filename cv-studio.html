@@ -43,6 +43,8 @@
       button { display: none; }
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
 </head>
 <body>
 <main>
@@ -112,6 +114,9 @@
     <button type="button" onclick="generateCV()">Generar currículum</button>
     <button type="button" class="secondary" onclick="saveCV()">Guardar en este dispositivo</button>
     <button type="button" class="secondary" onclick="loadCV()">Cargar información guardada</button>
+    <button type="button" onclick="saveCVToCloud()">Guardar en mi cuenta</button>
+    <button type="button" class="secondary" onclick="loadCVFromCloud()">Cargar de mi cuenta</button>
+    <p id="cloud-status" class="sub" role="status" aria-live="polite"></p>
     <button type="button" onclick="downloadCV()">Descargar PDF / Imprimir</button>
     <button type="button" class="secondary" onclick="exportCVBackup()">Exportar respaldo JSON</button>
     <button type="button" class="secondary" onclick="openCVBackupPicker()">Importar respaldo JSON</button>
@@ -520,6 +525,53 @@ function importCVBackup(event) {
   reader.onerror = () => { status.textContent = "No se pudo leer el archivo. Tus datos actuales siguen intactos."; input.value = ""; };
   reader.readAsText(file);
 }
+
+let sbClient = null, sbUser = null;
+async function initCloud() {
+  const status = $("cloud-status");
+  try {
+    const config = JSON.parse(localStorage.getItem("jobflow_supabase_config_v1") || "null");
+    if (!config?.url || !config?.key || !window.supabase?.createClient) throw new Error("sin-config");
+    sbClient = window.supabase.createClient(config.url, config.key,
+      { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    const { data } = await sbClient.auth.getSession();
+    sbUser = data.session?.user || null;
+  } catch { sbClient = null; sbUser = null; }
+  status.textContent = sbUser
+    ? "Conectado como " + (sbUser.email || "tu cuenta") + ". Puedes guardar y cargar tu currículum desde la nube."
+    : "Sin sesión: inicia sesión en tu cuenta para guardar tu currículum en la nube. El guardado local sigue funcionando.";
+}
+async function saveCVToCloud() {
+  const status = $("cloud-status");
+  if (!sbClient || !sbUser) { status.textContent = "Inicia sesión primero en tu cuenta (enlace arriba)."; return; }
+  status.textContent = "Guardando en tu cuenta…";
+  const { error } = await sbClient.from("cv_backups").upsert(
+    { user_id: sbUser.id, title: "Currículum principal", content: collect(), updated_at: new Date().toISOString() },
+    { onConflict: "user_id,title" });
+  if (error) { status.textContent = "No se pudo guardar: " + error.message; return; }
+  try { localStorage.setItem("jobflow_cv", JSON.stringify(collect())); } catch {}
+  status.textContent = "Currículum guardado en tu cuenta ✓";
+}
+async function loadCVFromCloud() {
+  const status = $("cloud-status");
+  if (!sbClient || !sbUser) { status.textContent = "Inicia sesión primero en tu cuenta (enlace arriba)."; return; }
+  status.textContent = "Cargando desde tu cuenta…";
+  const { data, error } = await sbClient.from("cv_backups").select("content")
+    .eq("user_id", sbUser.id).order("updated_at", { ascending: false }).limit(1).maybeSingle();
+  if (error) { status.textContent = "No se pudo cargar: " + error.message; return; }
+  if (!data?.content) { status.textContent = "No hay un currículum guardado en tu cuenta todavía."; return; }
+  const d = data.content;
+  ["name", "email", "phone", "city", "title", "summary", "skills", "language", "style"]
+    .forEach(k => { if ($(k)) $(k).value = Array.isArray(d[k]) ? d[k].join(", ") : (d[k] || ""); });
+  $("jobs").innerHTML = ""; $("education").innerHTML = "";
+  (d.jobs || []).forEach(j => addJob({ company: j.company || "", position: j.position || j.role || "", dates: j.dates || "", details: j.details || j.desc || "" }));
+  (d.education || d.edu || []).forEach(x => addEducation({ school: x.school || "", degree: x.degree || "", year: x.year || x.dates || "" }));
+  if (!$("jobs").children.length) addJob();
+  if (!$("education").children.length) addEducation();
+  generateCV();
+  status.textContent = "Currículum cargado desde tu cuenta ✓";
+}
+initCloud();
 
 addJob();
 addEducation();
