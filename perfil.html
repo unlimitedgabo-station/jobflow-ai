@@ -22,6 +22,7 @@
   </section>
 
   <section class="panel" id="profile-panel" hidden>
+    <p class="notice" id="autofill-note" hidden></p>
     <h2 id="p-name"></h2>
     <p id="p-title" class="muted"></p>
     <p id="p-city" class="muted"></p>
@@ -50,6 +51,8 @@
     <a class="button" href="./" data-i18n="cta_btn">Crear mi perfil gratis</a>
   </section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
 <script>
 (() => {
   'use strict';
@@ -62,7 +65,8 @@
       privacy_note:'Tu enlace lleva solo los datos de tu perfil (nombre, habilidades, experiencia y contacto que pusiste en tu currículum). Compártelo solo con quien quieras que te contacte.',
       cta_title:'¿Buscas trabajo?', cta_text:'Crea tu perfil gratis en JobFlow AI, sube tu currículum y aplica en 1 toque. En español e inglés.', cta_btn:'Crear mi perfil gratis',
       experience:'Experiencia', whatsapp:'Escribir por WhatsApp', call:'Llamar', email:'Enviar correo',
-      share_msg:'Hola, este es mi perfil laboral en JobFlow AI: ' },
+      share_msg:'Hola, este es mi perfil laboral en JobFlow AI: ',
+      autofilled:'✅ Tu perfil se llenó automáticamente desde tu currículum. Si algo falta, actualiza tu currículum en la página principal.' },
     en: { title:'My work profile', intro:'Share your profile with employers on WhatsApp or show your QR code in person, like a digital business card.',
       empty_title:'First upload your resume', empty_text:'Your profile is created automatically from your resume. Upload it on the home page and come back here.', empty_btn:'Upload my resume',
       share_title:'Your QR code and link', share_text:'Show it at the business or share it on WhatsApp. Whoever opens it sees your profile and can contact you.',
@@ -70,7 +74,8 @@
       privacy_note:'Your link carries only your profile data (name, skills, experience and the contact info from your resume). Share it only with people you want to contact you.',
       cta_title:'Looking for work?', cta_text:'Create your free profile on JobFlow AI, upload your resume and apply in 1 tap. In Spanish and English.', cta_btn:'Create my free profile',
       experience:'Experience', whatsapp:'Message on WhatsApp', call:'Call', email:'Send email',
-      share_msg:'Hello, this is my work profile on JobFlow AI: ' }
+      share_msg:'Hello, this is my work profile on JobFlow AI: ',
+      autofilled:'✅ Your profile was filled in automatically from your resume. If anything is missing, update your resume on the home page.' }
   };
   let uiLang = 'es';
   try { uiLang = localStorage.getItem('jobflow-lang') === 'en' ? 'en' : 'es'; } catch {}
@@ -99,11 +104,48 @@
       summary:slim.s, skills:slim.sk,
       jobs:(slim.j||[]).map(j=>({role:j.r, company:j.co, dates:j.d})) };
   }
-  function ownProfile(){
-    let p = {};
-    try { p = JSON.parse(localStorage.getItem('jobflow_cv') || '{}') || {}; } catch {}
-    if(!p.name){ try { p = JSON.parse(localStorage.getItem('jobflow-cv-v1') || '{}') || {}; } catch {} }
+  function readLocal(key){ try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch { return {}; } }
+  function mergeProfile(base, extra){
+    const out = Object.assign({}, base || {});
+    ['name','title','city','email','phone','summary','skills'].forEach(k=>{
+      if(!out[k] && extra && extra[k]) out[k] = extra[k];
+    });
+    if((!out.jobs || !out.jobs.length) && extra && extra.jobs && extra.jobs.length) out.jobs = extra.jobs;
+    if((!out.education || !out.education.length) && extra && extra.education && extra.education.length) out.education = extra.education;
+    return out;
+  }
+  function completeProfile(p){
+    p = p || {};
+    const jobs = Array.isArray(p.jobs) ? p.jobs : [];
+    if(!p.title && jobs.length) p.title = jobs[0].role || jobs[0].position || '';
+    if(!p.summary && jobs.length){
+      const first = jobs[0];
+      const role = first.role || first.position || '';
+      if(role) p.summary = uiLang === 'en'
+        ? 'Experience as ' + role + (first.company ? ' at ' + first.company : '') + '. Looking for new opportunities.'
+        : 'Experiencia como ' + role + (first.company ? ' en ' + first.company : '') + '. Buscando nuevas oportunidades.';
+    }
     return p;
+  }
+  function ownProfile(){
+    // Autollenado desde el currículum ya guardado: borrador importado + currículum del inicio
+    let p = mergeProfile(readLocal('jobflow_cv'), readLocal('jobflow-cv-v1'));
+    p = mergeProfile(p, readLocal('jobflow-cv-v1'));
+    return completeProfile(p);
+  }
+  async function cloudProfile(){
+    // Si hay sesión, también trae el currículum guardado en la cuenta
+    try {
+      const cfg = window.JOBFLOW_SUPABASE || {};
+      if(!cfg.url || !cfg.anonKey || !window.supabase) return null;
+      const client = window.supabase.createClient(cfg.url, cfg.anonKey);
+      const { data: sessionData } = await client.auth.getSession();
+      if(!sessionData || !sessionData.session) return null;
+      const { data } = await client.from('cv_backups')
+        .select('data').order('updated_at', { ascending: false }).limit(1);
+      if(data && data[0] && data[0].data) return data[0].data;
+    } catch {}
+    return null;
   }
   const sharedCode = (location.hash.match(/[#&]d=([^&]+)/) || [])[1];
   let profile = null, isShared = false;
@@ -117,6 +159,8 @@
     $('share-panel').hidden = !has || isShared;
     $('cta-panel').hidden = !isShared;
     if(!has) return;
+    const note = $('autofill-note');
+    if(note){ note.hidden = isShared; note.textContent = t('autofilled'); }
     $('p-name').textContent = profile.name;
     $('p-title').textContent = profile.title || '';
     $('p-city').textContent = profile.city || '';
@@ -179,6 +223,14 @@
     const a=document.createElement('a'); a.href=url; a.download='jobflow-perfil-qr.png'; a.click();
   });
   setUiLang(uiLang);
+  if(!isShared){
+    cloudProfile().then(cloud => {
+      if(cloud){
+        const merged = completeProfile(mergeProfile(profile, cloud));
+        if(JSON.stringify(merged) !== JSON.stringify(profile)){ profile = merged; render(); }
+      }
+    });
+  }
 })();
 </script>
 </body>
