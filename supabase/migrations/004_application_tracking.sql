@@ -59,8 +59,8 @@ alter table public.applications
 create or replace function public.guard_employer_application_update()
 returns trigger language plpgsql as $$
 declare
-  o jsonb := to_jsonb(old) - 'employer_status' - 'employer_updated_at' - 'updated_at';
-  n jsonb := to_jsonb(new) - 'employer_status' - 'employer_updated_at' - 'updated_at';
+  o jsonb := to_jsonb(old) - 'employer_status' - 'employer_updated_at';
+  n jsonb := to_jsonb(new) - 'employer_status' - 'employer_updated_at';
 begin
   if auth.uid() is not null and auth.uid() <> old.user_id and o is distinct from n then
     raise exception 'La empresa solo puede actualizar el estado empresarial';
@@ -74,7 +74,16 @@ create trigger guard_employer_application_update
 
 -- Ampliar estados del candidato (diagnóstico 2026-12-09: el CHECK actual
 -- solo permite los valores antiguos y rechazaría los nuevos al sincronizar).
-alter table public.applications drop constraint if exists applications_status_check;
+do $$
+declare c record;
+begin
+  for c in select conname from pg_constraint
+    where conrelid = 'public.applications'::regclass and contype = 'c'
+      and pg_get_constraintdef(oid) ilike '%status%'
+  loop
+    execute format('alter table public.applications drop constraint %I', c.conname);
+  end loop;
+end $$;
 alter table public.applications add constraint applications_status_check
   check (status in ('saved','applied','received','seen','review',
                     'interview','offer','rejected','withdrawn'));
