@@ -139,17 +139,18 @@
       const viewBtn=document.createElement('button'); viewBtn.type='button'; viewBtn.className='btn btn-outline btn-small';
       viewBtn.textContent=t('cand_view_cv');
       viewBtn.addEventListener('click', async()=>{
-        // "Visto" solo si existe archivo accesible y se abre de verdad.
-        if(!app.cv_path){ viewBtn.textContent=t('cand_no_cv'); return; }
+        // Safari iPhone: abrir ventana vacía sincrónicamente al tocar.
+        const win = window.open('', '_blank');
+        if(!app.cv_path){ if(win) win.close(); viewBtn.textContent=t('cand_no_cv'); return; }
         const { data, error } = await client.storage.from('documents')
           .createSignedUrl(app.cv_path, 300);
-        if(error || !data || !data.signedUrl){ viewBtn.textContent=t('cand_no_cv'); return; }
+        if(error || !data || !data.signedUrl){ if(win) win.close(); viewBtn.textContent=t('cand_no_cv'); return; }
         try{
           const check = await fetch(data.signedUrl, { method:'HEAD' });
-          if(!check.ok){ viewBtn.textContent=t('cand_no_cv'); return; }
-        }catch(e){ viewBtn.textContent=t('cand_no_cv'); return; }
-        const win = window.open(data.signedUrl, '_blank', 'noopener');
+          if(!check.ok){ if(win) win.close(); viewBtn.textContent=t('cand_no_cv'); return; }
+        }catch(e){ if(win) win.close(); viewBtn.textContent=t('cand_no_cv'); return; }
         if(!win){ viewBtn.textContent=t('cand_no_cv'); return; }
+        win.location.href = data.signedUrl;
         await client.from('applications')
           .update({employer_status:'seen', employer_updated_at:new Date().toISOString()})
           .eq('id',app.id);
@@ -165,6 +166,15 @@
           .insert({application_id:app.id, sender_id:user.id, body});
         if(!error) msg.value='';
       });
+      const history=document.createElement('div'); history.className='messages';
+      client.from('application_messages').select('sender_id,body,created_at')
+        .eq('application_id',app.id).order('created_at')
+        .then(({data:msgs})=>{ (msgs||[]).forEach(m=>{
+          const line=document.createElement('p'); line.className='muted';
+          line.textContent=(m.sender_id===user.id?'Tú: ':'Candidato: ')+m.body;
+          history.appendChild(line);
+        }); });
+      card.appendChild(history);
       card.appendChild(msg); card.appendChild(send);
       box.appendChild(card);
     });
