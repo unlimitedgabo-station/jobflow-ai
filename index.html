@@ -2141,7 +2141,14 @@
       var card = el("article", "card job-card");
       var top = el("div", "card-top");
       top.appendChild(el("span", "tag", job.category === "local" ? d.jobs_local_badge : (job.category || "Remoto")));
-      if (item.score > 0) { top.appendChild(el("span", "tag tag-foryou", d.jobs_foryou_badge)); }
+      if (terms.length) {
+        var pct = Math.round(item.score / terms.length * 100);
+        var label = pct >= 60 ? "🎯 " + pct + "% " + (currentLang==="en"?"match":"compatible") :
+                    pct >= 30 ? "👍 " + pct + "% " + (currentLang==="en"?"match":"compatible") :
+                    pct > 0 ? pct + "% " + (currentLang==="en"?"match":"compatible") :
+                    (currentLang==="en"?"Upload your resume to see your match":"Sube tu currículum para ver tu compatibilidad");
+        top.appendChild(el("span", "tag tag-foryou", label));
+      }
       card.appendChild(top);
       card.appendChild(el("h3", "", job.title));
       card.appendChild(el("p", "company", job.company));
