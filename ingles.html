@@ -9,6 +9,8 @@
   <style>
     :root{color-scheme:dark;--bg:#0a1428;--panel:#12233f;--line:#223559;--text:#eaf0ff;--muted:#9aaad0;--blue:#2f6bff;--green:#2ee59d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:760px;margin:auto;padding:24px 18px 56px}h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:.3rem 0;line-height:1.2}h2{font-size:1.25rem;margin:0 0 14px}p{color:var(--muted)}a{color:#9cb7ff}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}.phrase{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:13px 0}.phrase:first-of-type{border-top:0}.phrase .en{font-weight:700;font-size:1.05rem}.phrase .es{color:var(--muted)}.phrase .pron{color:#7f93bd;font-size:.9rem;font-style:italic}button{font:inherit;font-weight:650;color:#061326;background:var(--green);border:0;border-radius:999px;padding:9px 14px;min-height:42px;cursor:pointer;white-space:nowrap}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chip{background:#0d1b34;color:var(--text);border:1px solid var(--line)}.chip[aria-pressed="true"]{background:var(--green);color:#061326}.notice{border-left:3px solid var(--blue);padding:10px 13px;background:#0d1b34;border-radius:6px;color:var(--muted)}:focus-visible{outline:3px solid var(--green);outline-offset:2px}@media(max-width:520px){.wrap{padding:18px 12px 40px}.panel{padding:15px}}
   </style>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 <main class="wrap">
@@ -71,9 +73,15 @@
   const title = document.getElementById('cat-title');
   const box = document.getElementById('phrases');
   function speak(text){
+    if (!('speechSynthesis' in window)) {
+      alert('Tu navegador no puede leer en voz alta. Lee la frase con la pronunciación escrita.');
+      return;
+    }
     try {
       const u = new SpeechSynthesisUtterance(text.replace('…',''));
       u.lang = 'en-US'; u.rate = 0.85;
+      const voice = speechSynthesis.getVoices().find(v => /^en[-_]/i.test(v.lang));
+      if (voice) u.voice = voice;
       speechSynthesis.cancel();
       speechSynthesis.speak(u);
     } catch {}
@@ -106,6 +114,13 @@
   }
   render();
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
 </script>
 </body>
 </html>

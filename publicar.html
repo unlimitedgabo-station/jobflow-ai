@@ -11,6 +11,8 @@
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 <main class="wrap">
@@ -65,7 +67,9 @@
       need_login:'Primero crea tu cuenta o inicia sesión para publicar.', publish_error:'No se pudo publicar. Revisa tu sesión e inténtalo otra vez.',
       mine_title:'Mis vacantes publicadas', mine_none:'Todavía no has publicado vacantes.', active:'Activa', paused:'Pausada',
       pause:'Pausar', activate:'Activar', remove:'Borrar', confirm_delete:'¿Borrar esta vacante para siempre?',
-      shift_label:'Turno', apply_label:'Cómo aplicar', salary_label:'Salario' },
+      shift_label:'Turno', apply_label:'Cómo aplicar', salary_label:'Salario',
+      contact_invalid:'Escribe un WhatsApp/teléfono válido (10 dígitos), un correo o un enlace https://.',
+      edit:'Editar', editing:'Editando tu vacante: guarda los cambios.', updated:'¡Vacante actualizada! 🎉', cancel_edit:'Cancelar edición' },
     en: { title:'Post a job for free', intro:'Run a local business? Post your opening in 1 minute, at no cost. It appears instantly on JobFlow for workers in your community, in Spanish and English.',
       login_title:'First create your free account', login_text:'To post you need an account (email or phone number). That way only you can edit or pause your openings.', login_btn:'Create account or sign in',
       form_title:'Opening details', f_company:'Business name *', f_title:'Job title *', f_city:'City *', f_modality:'Workplace',
@@ -77,7 +81,9 @@
       need_login:'First create your account or sign in to post.', publish_error:'Could not post. Check your session and try again.',
       mine_title:'My posted openings', mine_none:'You have not posted any openings yet.', active:'Active', paused:'Paused',
       pause:'Pause', activate:'Activate', remove:'Delete', confirm_delete:'Delete this opening forever?',
-      shift_label:'Shift', apply_label:'How to apply', salary_label:'Pay' }
+      shift_label:'Shift', apply_label:'How to apply', salary_label:'Pay',
+      contact_invalid:'Enter a valid WhatsApp/phone (10 digits), an email, or an https:// link.',
+      edit:'Edit', editing:'Editing your opening: save your changes.', updated:'Opening updated! 🎉', cancel_edit:'Cancel editing' }
   };
   let uiLang = 'es';
   try { uiLang = localStorage.getItem('jobflow-lang') === 'en' ? 'en' : 'es'; } catch {}
@@ -94,7 +100,7 @@
   document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setUiLang(b.getAttribute('data-lang'))));
 
   const safe = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  let client = null, user = null, mine = [];
+  let client = null, user = null, mine = [], editingId = null;
   function status(msg, error){ const el=$('form-status'); el.textContent=msg||''; el.classList.toggle('error', Boolean(error)); }
 
   async function init(){
@@ -111,7 +117,7 @@
   }
   async function loadMine(){
     if(!client || !user) return;
-    const { data, error } = await client.from('jobs').select('id,title,company,location,modality,is_active,created_at')
+    const { data, error } = await client.from('jobs').select('id,title,company,location,modality,employment_type,salary_min,description,skills,url,is_active,created_at')
       .eq('owner_id', user.id).order('created_at', { ascending:false });
     mine = error ? [] : (data || []);
     renderMine();
@@ -129,15 +135,31 @@
       toggle.addEventListener('click', async()=>{ await client.from('jobs').update({is_active:!job.is_active}).eq('id',job.id).eq('owner_id',user.id); await loadMine(); });
       const del=document.createElement('button'); del.type='button'; del.className='danger'; del.textContent=t('remove');
       del.addEventListener('click', async()=>{ if(!window.confirm(t('confirm_delete')))return; await client.from('jobs').delete().eq('id',job.id).eq('owner_id',user.id); await loadMine(); });
-      row.append(toggle, del); div.appendChild(row); root.appendChild(div);
+      const edit=document.createElement('button'); edit.type='button'; edit.className='secondary'; edit.textContent=t('edit');
+      edit.addEventListener('click', ()=>startEdit(job));
+      row.append(edit, toggle, del); div.appendChild(row); root.appendChild(div);
     }
+  }
+  function startEdit(job){
+    editingId = job.id;
+    $('f-company').value = job.company || ''; $('f-title').value = job.title || '';
+    $('f-city').value = job.location || ''; $('f-modality').value = job.modality || 'onsite';
+    $('f-type').value = job.employment_type || 'full-time';
+    $('f-salary').value = job.salary_min ? '$' + job.salary_min + '/hora' : '';
+    $('f-schedule').value = '';
+    $('f-contact').value = job.url || '';
+    $('f-desc').value = String(job.description || '').split('\n\n')[0];
+    $('f-skills').value = (job.skills || []).join(', ');
+    status(t('editing'));
+    document.getElementById('job-form').scrollIntoView({behavior:'smooth'});
   }
   $('job-form').addEventListener('submit', async e => {
     e.preventDefault();
     if(!user || !client){ status(t('need_login'), true); $('login-panel').hidden=false; $('login-panel').scrollIntoView({behavior:'smooth'}); return; }
     const contact = $('f-contact').value.trim();
     const salaryText = $('f-salary').value.trim();
-    const salaryNum = parseInt((salaryText.match(/\d+/)||[])[0], 10);
+    const salaryMatch = salaryText.replace(/,/g,'').match(/\d+(?:\.\d+)?/);
+    const salaryNum = salaryMatch ? Math.round(parseFloat(salaryMatch[0])) : NaN;
     let url = null;
     if(/^https?:\/\//i.test(contact)) url = contact;
     else {
@@ -145,6 +167,7 @@
       if(digits.length >= 10) url = 'https://wa.me/' + (digits.length===10 ? '1'+digits : digits);
       else if(contact.includes('@')) url = 'mailto:' + contact;
     }
+    if(!url){ status(t('contact_invalid'), true); $('f-contact').focus(); return; }
     const extra = [];
     if(salaryText) extra.push(t('salary_label')+': '+salaryText);
     if($('f-schedule').value.trim()) extra.push(t('shift_label')+': '+$('f-schedule').value.trim());
@@ -158,15 +181,18 @@
       employment_type: $('f-type').value,
       salary_min: Number.isFinite(salaryNum) ? salaryNum : null,
       currency: 'USD',
-      description: ($('f-desc').value.trim() + '\n\n' + extra.join('\n')).slice(0,4000),
+      description: ($('f-desc').value.trim().slice(0,3400) + '\n\n' + extra.join('\n')).slice(0,4000),
       skills: $('f-skills').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,20),
       url, is_active: true
     };
     const btn = $('publish-btn'); btn.disabled = true; status(t('publishing'));
     try{
-      const { error } = await client.from('jobs').insert(payload);
+      const { error } = editingId
+        ? await client.from('jobs').update(payload).eq('id', editingId).eq('owner_id', user.id)
+        : await client.from('jobs').insert(payload);
       if(error) throw error;
-      status(t('published'));
+      status(editingId ? t('updated') : t('published'));
+      editingId = null;
       e.target.reset();
       await loadMine();
       $('mine-panel').scrollIntoView({behavior:'smooth'});
@@ -176,6 +202,13 @@
   setUiLang(uiLang);
   init();
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
 </script>
 </body>
 </html>

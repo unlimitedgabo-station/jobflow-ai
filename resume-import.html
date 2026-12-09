@@ -11,6 +11,8 @@
   <style>
     :root{color-scheme:dark;--bg:#0a1428;--panel:#12233f;--line:#223559;--text:#eaf0ff;--muted:#9aaad0;--blue:#2f6bff;--green:#2ee59d;--red:#ff9999}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:980px;margin:auto;padding:24px 18px 56px}h1,h2,h3{line-height:1.2}h1{font-size:clamp(1.7rem,5vw,2.4rem)}h2{font-size:1.2rem}p{color:var(--muted)}a{color:#a7bcff}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}.notice{padding:12px;border-left:3px solid var(--blue);background:#0d1b34;border-radius:6px;color:var(--muted)}.field{display:grid;gap:6px;margin:12px 0}.field label{font-weight:650}.field input,.field textarea,.field select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px;width:100%;min-height:44px}.field textarea{min-height:110px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}button,.button{font:inherit;font-weight:650;color:#061326;background:var(--green);border:0;border-radius:9px;padding:10px 14px;min-height:44px;cursor:pointer;margin:4px 6px 4px 0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button.secondary,.button.secondary{color:var(--text);background:#263b60;border:1px solid #39527e}.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border-top:0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.status{min-height:1.5em;color:var(--green)}.error{color:var(--red)}.small{font-size:.9rem}.muted{color:var(--muted)}[hidden]{display:none!important}.lang{display:inline-flex;gap:4px;float:right}.lang button{min-height:36px;padding:6px 12px;background:#263b60;color:var(--text);border:1px solid #39527e}.lang button[aria-pressed="true"]{background:var(--green);color:#061326}:focus-visible{outline:3px solid var(--green);outline-offset:2px}.file-input{padding:18px;border:1px dashed #51698f;border-radius:12px;background:#0d1b34}.file-input input{max-width:100%} @media(max-width:520px){.wrap{padding:18px 12px}.panel{padding:15px}}
   </style>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 <main class="wrap">
@@ -311,6 +313,13 @@
   initAccount();
   try{const saved=JSON.parse(localStorage.getItem('jobflow_cv')||'null');if(saved)fill(saved);else{addJob();addEducation();}}catch{addJob();addEducation();}
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
 </script>
 </body>
 </html>

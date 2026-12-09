@@ -1,7 +1,7 @@
 // JobFlow AI - Service Worker
 // Cuando cambies archivos de la app, sube el número de versión (v1 -> v2)
 // para que los teléfonos descarguen la versión nueva.
-var CACHE = "jobflow-v42";
+var CACHE = "jobflow-v43";
 
 var SHELL = [
   "./",
@@ -15,6 +15,7 @@ var SHELL = [
   "./derechos.html",
   "./ingles.html",
   "./donar.html",
+  "./supabase-config.js",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
@@ -63,8 +64,10 @@ self.addEventListener("fetch", function (event) {
         return res;
       })
       .catch(function () {
-        return caches.match(req).then(function (cached) {
-          return cached || caches.match("./index.html");
+        return caches.match(req, { ignoreSearch: true }).then(function (cached) {
+          if (cached) { return cached; }
+          if (req.mode === "navigate") { return caches.match("./index.html"); }
+          return new Response("", { status: 504, statusText: "Offline" });
         });
       })
   );
