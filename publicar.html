@@ -144,6 +144,10 @@
         const { data, error } = await client.storage.from('documents')
           .createSignedUrl(app.cv_path, 300);
         if(error || !data || !data.signedUrl){ viewBtn.textContent=t('cand_no_cv'); return; }
+        try{
+          const check = await fetch(data.signedUrl, { method:'HEAD' });
+          if(!check.ok){ viewBtn.textContent=t('cand_no_cv'); return; }
+        }catch(e){ viewBtn.textContent=t('cand_no_cv'); return; }
         const win = window.open(data.signedUrl, '_blank', 'noopener');
         if(!win){ viewBtn.textContent=t('cand_no_cv'); return; }
         await client.from('applications')

@@ -69,8 +69,10 @@ begin
   if auth.uid() = old.user_id then
     -- Candidato: nunca toca el estado empresarial.
     if new.employer_status is distinct from old.employer_status
-       or new.employer_updated_at is distinct from old.employer_updated_at then
-      raise exception 'El candidato no puede modificar el estado empresarial';
+       or new.employer_updated_at is distinct from old.employer_updated_at
+       or new.user_id is distinct from old.user_id
+       or new.job_id is distinct from old.job_id then
+      raise exception 'El candidato no puede modificar el estado empresarial ni la identidad de la solicitud';
     end if;
     return new;
   end if;
