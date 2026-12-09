@@ -142,8 +142,8 @@
       const { data: sessionData } = await client.auth.getSession();
       if(!sessionData || !sessionData.session) return null;
       const { data } = await client.from('cv_backups')
-        .select('data').order('updated_at', { ascending: false }).limit(1);
-      if(data && data[0] && data[0].data) return data[0].data;
+        .select('content').order('updated_at', { ascending: false }).limit(1);
+      if(data && data[0] && data[0].content) return data[0].content;
     } catch {}
     return null;
   }
