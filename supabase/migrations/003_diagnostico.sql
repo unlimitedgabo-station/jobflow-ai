@@ -16,11 +16,27 @@ where schemaname = 'public' and tablename = 'donations'
 order by cmd, policyname;
 
 -- C) Filas existentes (la migración NO las borra).
-select count(*) as total_donaciones, coalesce(sum(amount), 0) as suma
-from public.donations;
+--    Seguro si donations aún no existe: detecta y continúa sin errores.
+do $$
+declare
+  total bigint;
+  suma numeric;
+begin
+  if to_regclass('public.donations') is null then
+    raise notice 'La tabla public.donations todavía no existe. La migración 003 la creará; no hay filas que revisar.';
+  else
+    execute 'select count(*), coalesce(sum(amount), 0) from public.donations'
+      into total, suma;
+    raise notice 'Donaciones existentes: % filas, suma %. La migración NO las borra.', total, suma;
+  end if;
+end $$;
 
+-- Últimas 20 donaciones (vacío si la tabla no existe todavía).
 select id, name, amount, created_at
-from public.donations
+from (
+  select * from public.donations
+  where to_regclass('public.donations') is not null
+) d
 order by created_at desc
 limit 20;
 
