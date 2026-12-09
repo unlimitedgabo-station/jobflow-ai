@@ -61,11 +61,29 @@ returns trigger language plpgsql as $$
 declare
   o jsonb := to_jsonb(old) - 'employer_status' - 'employer_updated_at';
   n jsonb := to_jsonb(new) - 'employer_status' - 'employer_updated_at';
+  is_employer boolean;
 begin
-  if auth.uid() is not null and auth.uid() <> old.user_id and o is distinct from n then
-    raise exception 'La empresa solo puede actualizar el estado empresarial';
+  if auth.uid() is null then
+    return new; -- SQL Editor / service_role
   end if;
-  return new;
+  if auth.uid() = old.user_id then
+    -- Candidato: nunca toca el estado empresarial.
+    if new.employer_status is distinct from old.employer_status
+       or new.employer_updated_at is distinct from old.employer_updated_at then
+      raise exception 'El candidato no puede modificar el estado empresarial';
+    end if;
+    return new;
+  end if;
+  select exists (select 1 from public.jobs j
+    where j.id = old.job_id and j.owner_id = auth.uid()) into is_employer;
+  if is_employer then
+    -- Empresa: solo estado empresarial.
+    if o is distinct from n then
+      raise exception 'La empresa solo puede actualizar el estado empresarial';
+    end if;
+    return new;
+  end if;
+  raise exception 'Sin permiso para modificar esta solicitud';
 end $$;
 drop trigger if exists guard_employer_application_update on public.applications;
 create trigger guard_employer_application_update
