@@ -733,8 +733,8 @@
   <section class="section" id="eventos">
     <div class="wrap">
       <div class="section-head">
-        <h2>🎪 Ferias y eventos de empleo</h2>
-        <p>Conoce empleadores cara a cara cerca de ti. Guarda la fecha y te recordamos al abrir JobFlow.</p>
+        <h2 data-i18n="ev_title">🎪 Ferias y eventos de empleo</h2>
+        <p data-i18n="ev_intro">Conoce empleadores cara a cara cerca de ti. Guarda la fecha y te recordamos al abrir JobFlow.</p>
       </div>
       <div class="chips">
         <a class="chip" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=feria+de+empleo+job+fair+Salinas+Soledad+CA">🔎 Ferias cerca de Salinas y Soledad ↗</a>
@@ -755,8 +755,8 @@
   <section class="section" id="recursos">
     <div class="wrap">
       <div class="section-head">
-        <h2>🤝 Programas de apoyo para ti y tu familia</h2>
-        <p>Si estás buscando trabajo, también puedes calificar para ayuda con comida, salud, luz, teléfono y cuidado de niños. Todo gratis y sin compromiso.</p>
+        <h2 data-i18n="res_title">🤝 Programas de apoyo para ti y tu familia</h2>
+        <p data-i18n="res_intro">Si estás buscando trabajo, también puedes calificar para ayuda con comida, salud, luz, teléfono y cuidado de niños. Todo gratis y sin compromiso.</p>
       </div>
       <div class="job-feed">
         <article class="card"><h3>🍎 CalFresh — ayuda para comida</h3><p class="meta">Dinero mensual para comprar alimentos si tus ingresos son bajos.</p><a class="btn btn-outline btn-small" target="_blank" rel="noopener noreferrer" href="https://benefitscal.com/">Aplicar en BenefitsCal ↗</a></article>
@@ -772,23 +772,23 @@
   <section class="section" id="bolsa">
     <div class="wrap">
       <div class="section-head">
-        <h2>📬 Bolsa de talento JobFlow</h2>
-        <p>Déjanos tu WhatsApp o correo y tu oficio. Cuando un negocio local publique una vacante para ti, te avisamos. Gratis, sin crear cuenta.</p>
+        <h2 data-i18n="pool_title">📬 Bolsa de talento JobFlow</h2>
+        <p data-i18n="pool_intro">Déjanos tu WhatsApp o correo y tu oficio. Cuando un negocio local publique una vacante para ti, te avisamos. Gratis, sin crear cuenta.</p>
       </div>
-      <div class="field"><label for="pool-name">Tu nombre</label><input id="pool-name" maxlength="120" placeholder="Ej. María González"></div>
-      <div class="field"><label for="pool-contact">WhatsApp o correo</label><input id="pool-contact" maxlength="160" placeholder="831-555-0123 o tu@correo.com"></div>
-      <div class="field"><label for="pool-trade">¿Qué trabajo buscas?</label>
+      <div class="field"><label for="pool-name" data-i18n="pool_name">Tu nombre</label><input id="pool-name" maxlength="120" placeholder="Ej. María González"></div>
+      <div class="field"><label for="pool-contact" data-i18n="pool_contact">WhatsApp o correo</label><input id="pool-contact" maxlength="160" placeholder="831-555-0123 o tu@correo.com"></div>
+      <div class="field"><label for="pool-trade" data-i18n="pool_trade">¿Qué trabajo buscas?</label>
         <select id="pool-trade">
           <option>Campo / agricultura</option><option>Almacén / empacador</option><option>Cocina y restaurante</option>
           <option>Limpieza</option><option>Construcción</option><option>Ventas y tienda</option>
           <option>Servicio al cliente</option><option>Oficina y tecnología</option><option>Lo que haya</option>
         </select></div>
-      <div class="field"><label for="pool-city">Ciudad</label>
+      <div class="field"><label for="pool-city" data-i18n="pool_city">Ciudad</label>
         <select id="pool-city">
           <option>Soledad</option><option>Salinas</option><option>Gonzales</option><option>Greenfield</option>
           <option>King City</option><option>Monterey</option><option>Watsonville</option><option>Otra</option>
         </select></div>
-      <div class="chips"><button type="button" class="chip" id="pool-join">📬 Quiero que me avisen</button></div>
+      <div class="chips"><button type="button" class="chip" id="pool-join" data-i18n="pool_join">📬 Quiero que me avisen</button></div>
       <p class="muted" id="pool-status" role="status"></p>
     </div>
   </section>
@@ -1063,6 +1063,7 @@
       jobs_title_foryou: "Vacantes para ti",
       jobs_intro: "Ofertas remotas reales, listas para aplicar. Si llenas tus habilidades en tu currículum, te mostramos primero las que coinciden contigo. Para empleo cerca de ti, usa el buscador.",
       jobs_loading: "Cargando vacantes…",
+      ev_title: "🎪 Ferias y eventos de empleo", ev_intro: "Conoce empleadores cara a cara cerca de ti. Guarda la fecha y te recordamos al abrir JobFlow.", res_title: "🤝 Programas de apoyo para ti y tu familia", res_intro: "Si estás buscando trabajo, también puedes calificar para ayuda con comida, salud, luz, teléfono y cuidado de niños. Todo gratis y sin compromiso.", pool_title: "📬 Bolsa de talento JobFlow", pool_intro: "Déjanos tu WhatsApp o correo y tu oficio. Cuando un negocio local publique una vacante para ti, te avisamos. Gratis, sin crear cuenta.", pool_name: "Tu nombre", pool_contact: "WhatsApp o correo", pool_trade: "¿Qué trabajo buscas?", pool_city: "Ciudad", pool_join: "📬 Quiero que me avisen",
       jobs_error: "No se pudieron cargar las vacantes ahora. Toca «Ver más vacantes» para buscar en Indeed, LinkedIn y más.",
       jobs_none: "No hay vacantes en esta categoría ahora. Prueba con otra.",
       jobs_more: "Ver más vacantes y buscar cerca de ti",
@@ -1283,6 +1284,7 @@
       jobs_title_foryou: "Openings for you",
       jobs_intro: "Real remote openings, ready to apply. Fill in your skills in your resume and we will show the ones that match you first. For jobs near you, use the search.",
       jobs_loading: "Loading openings…",
+      ev_title: "🎪 Job fairs and events", ev_intro: "Meet employers face to face near you. Save the date and we will remind you when you open JobFlow.", res_title: "🤝 Support programs for you and your family", res_intro: "If you are looking for work, you may also qualify for help with food, health, utilities, phone and childcare. All free, no commitment.", pool_title: "📬 JobFlow Talent Pool", pool_intro: "Leave your WhatsApp or email and your trade. When a local business posts a job for you, we will let you know. Free, no account needed.", pool_name: "Your name", pool_contact: "WhatsApp or email", pool_trade: "What work are you looking for?", pool_city: "City", pool_join: "📬 Notify me",
       jobs_error: "Openings could not load right now. Tap “See more openings” to search on Indeed, LinkedIn and more.",
       jobs_none: "No openings in this category right now. Try another one.",
       jobs_more: "See more openings and search near you",
