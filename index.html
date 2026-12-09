@@ -576,6 +576,7 @@
       <a href="#cv" data-i18n="nav_cv">Currículum</a>
       <a href="./interview.html" data-i18n="nav_interview">Entrevistas</a>
       <a href="./account.html" data-i18n="nav_account">Cuenta</a>
+      <a href="./publicar.html" data-i18n="nav_publish">Publicar empleo</a>
     </nav>
 
     <div class="lang" role="group" data-i18n-aria="lang_label" aria-label="Idioma">
@@ -997,6 +998,9 @@
       apply_close: "Cerrar",
       jobs_foryou_badge: "Para ti ★",
       cat_all: "Todas",
+      cat_local: "🏠 Locales",
+      jobs_local_badge: "Local • JobFlow",
+      nav_publish: "Publicar empleo",
       cat_support: "Servicio al cliente",
       cat_sales: "Ventas",
       cat_marketing: "Marketing",
@@ -1174,6 +1178,9 @@
       apply_close: "Close",
       jobs_foryou_badge: "For you ★",
       cat_all: "All",
+      cat_local: "🏠 Local",
+      jobs_local_badge: "Local • JobFlow",
+      nav_publish: "Post a job",
       cat_support: "Customer support",
       cat_sales: "Sales",
       cat_marketing: "Marketing",
@@ -1775,7 +1782,7 @@
   // ---------- Vacantes recientes / recomendadas ----------
   var jobFeed = [], jobCategory = "all";
   var JOB_CATEGORIES = [
-    ["all", "cat_all"], ["customer support", "cat_support"], ["sales", "cat_sales"],
+    ["all", "cat_all"], ["local", "cat_local"], ["customer support", "cat_support"], ["sales", "cat_sales"],
     ["marketing", "cat_marketing"], ["design", "cat_design"], ["data", "cat_data"],
     ["software", "cat_dev"]
   ];
@@ -1819,6 +1826,25 @@
         });
         try { localStorage.setItem("jobflow_remotive_cache_v1", JSON.stringify({ at: Date.now(), jobs: jobFeed })); } catch (e) {}
       }
+      try {
+        var cfg = JSON.parse(localStorage.getItem("jobflow_supabase_config_v1") || "null");
+        if (cfg && cfg.url && cfg.key && window.supabase && window.supabase.createClient) {
+          var localClient = sbClient || window.supabase.createClient(cfg.url, cfg.key);
+          var lr = await localClient.from("jobs")
+            .select("id,title,company,location,modality,employment_type,salary_min,url,description,skills,created_at")
+            .eq("is_active", true).order("created_at", { ascending: false }).limit(50);
+          if (!lr.error && Array.isArray(lr.data)) {
+            var localJobs = lr.data.map(function (j) {
+              return { source: "JobFlow", title: j.title || "", company: j.company || "",
+                location: j.location || "", type: j.employment_type || "",
+                salary: j.salary_min ? "$" + j.salary_min + "/hora" : "",
+                url: j.url || "", date: (j.created_at || "").slice(0, 10),
+                tags: (j.skills || []).join(" "), category: "local" };
+            });
+            jobFeed = localJobs.concat(jobFeed);
+          }
+        }
+      } catch (e2) { /* sin vacantes locales por ahora */ }
       renderJobFeed();
       if (typeof checkJobAlerts === "function") { checkJobAlerts(); }
     } catch (e) {
@@ -1851,7 +1877,7 @@
       var job = item.job;
       var card = el("article", "card job-card");
       var top = el("div", "card-top");
-      top.appendChild(el("span", "tag", job.category || "Remoto"));
+      top.appendChild(el("span", "tag", job.category === "local" ? d.jobs_local_badge : (job.category || "Remoto")));
       if (item.score > 0) { top.appendChild(el("span", "tag tag-foryou", d.jobs_foryou_badge)); }
       card.appendChild(top);
       card.appendChild(el("h3", "", job.title));
