@@ -209,7 +209,7 @@
 
   .dashboard { padding: 28px 0 8px; }
   .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
-  .dash-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 10px; text-align: center; text-decoration: none; }
+  .dash-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 104px; padding: 22px 10px; font-size: 1.05rem; text-align: center; text-decoration: none; }
   .dash-icon { font-size: 1.8rem; }
   .progress { height: 10px; border-radius: 999px; background: rgba(127,127,127,.25); overflow: hidden; margin: 10px 0 4px; }
   #dash-progress-bar { height: 100%; border-radius: 999px; background: #22c55e; transition: width .4s ease; }
@@ -577,13 +577,6 @@
 
     <nav class="nav" id="nav" data-i18n-aria="nav_label" aria-label="Navegación principal">
       <a href="#top" data-i18n="nav_home">Inicio</a>
-      <a href="#tools" data-i18n="nav_tools">Herramientas</a>
-      <a href="#jobs" data-i18n="nav_jobs">Vacantes</a>
-      <a href="#tracker" data-i18n="nav_tracker">Solicitudes</a>
-      <a href="#cv" data-i18n="nav_cv">Currículum</a>
-      <a href="./interview.html" data-i18n="nav_interview">Entrevistas</a>
-      <a href="./account.html" data-i18n="nav_account">Cuenta</a>
-      <a href="./publicar.html" data-i18n="nav_publish">Publicar empleo</a>
       <a href="./derechos.html" data-i18n="nav_rights">💵 Mis derechos</a>
       <a href="./ingles.html" data-i18n="nav_english">🗣️ Inglés útil</a>
       <a href="./donar.html" data-i18n="nav_donate">❤️ Apoyar</a>
@@ -629,10 +622,6 @@
       <div class="hero-copy">
         <h1 data-i18n="hero_title">Tu búsqueda de empleo, en un solo lugar.</h1>
         <p class="hero-text" data-i18n="hero_text">Encuentra ofertas, crea tu currículum y practica entrevistas. Gratis y desde tu teléfono.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="#tools" data-i18n="hero_cta1">Ver herramientas</a>
-          <a class="btn btn-outline" href="./account.html" data-i18n="hero_cta2">Crear cuenta gratis</a>
-        </div>
         <div class="card hero-upload" id="hero-upload">
           <h2 data-i18n="hero_up_title">📄 Sube tu currículum y te ayudamos automáticamente</h2>
           <p data-i18n="hero_up_text">Al subirlo, JobFlow conoce tus habilidades y experiencia, te recomienda vacantes que encajan contigo y deja tu perfil listo para aplicar en 1 toque.</p>
@@ -643,12 +632,6 @@
           <div id="hero-profile" hidden>
             <p id="hero-profile-text"></p>
             <div class="chips" id="hero-skills"></div>
-            <div class="job-actions">
-              <a class="btn btn-primary btn-small" href="#jobs" data-i18n="hero_up_jobs">Ver vacantes para ti</a>
-              <a class="btn btn-outline btn-small" href="./account.html" data-i18n="hero_up_account">Guardar en mi cuenta gratis</a>
-              <a class="btn btn-outline btn-small" href="#cv" data-i18n="hero_up_review">Revisar mi currículum</a>
-              <a class="btn btn-outline btn-small" href="./perfil.html" data-i18n="hero_up_profile">Mi perfil con QR</a>
-            </div>
           </div>
         </div>
       </div>
@@ -782,9 +765,13 @@
             <select id="f-status">
               <option value="saved" data-i18n="st_saved">Guardada</option>
               <option value="applied" data-i18n="st_applied">Aplicada</option>
+              <option value="received" data-i18n="st_received">Aplicación recibida</option>
+              <option value="seen" data-i18n="st_seen">Currículum visto</option>
+              <option value="review" data-i18n="st_review">En revisión</option>
               <option value="interview" data-i18n="st_interview">Entrevista</option>
               <option value="offer" data-i18n="st_offer">Oferta</option>
               <option value="rejected" data-i18n="st_rejected">Rechazada</option>
+              <option value="withdrawn" data-i18n="st_withdrawn">Retirada</option>
             </select></label>
           <label class="field field-wide"><span data-i18n="f_notes">Notas (opcional)</span>
             <textarea id="f-notes" maxlength="1000"></textarea></label>
@@ -1119,7 +1106,7 @@
       f_status: "Estado",
       f_notes: "Notas (opcional)",
       f_all: "Todas",
-      st_saved: "Guardada",
+      st_saved: "Guardada", st_received: "Aplicación recibida", st_seen: "Currículum visto", st_review: "En revisión", st_withdrawn: "Retirada",
       st_applied: "Aplicada",
       st_interview: "Entrevista",
       st_offer: "Oferta",
@@ -1339,7 +1326,7 @@
       f_status: "Status",
       f_notes: "Notes (optional)",
       f_all: "All",
-      st_saved: "Saved",
+      st_saved: "Saved", st_received: "Application received", st_seen: "Resume viewed", st_review: "Under review", st_withdrawn: "Withdrawn",
       st_applied: "Applied",
       st_interview: "Interview",
       st_offer: "Offer",
@@ -1488,7 +1475,7 @@
 
   // ---------- Organizador de solicitudes ----------
   var APPS_KEY = "jobflow-apps-v1";
-  var STATUSES = ["saved", "applied", "interview", "offer", "rejected"];
+  var STATUSES = ["saved", "applied", "received", "seen", "review", "interview", "offer", "rejected", "withdrawn"];
   var apps = [];
   var filter = "all";
   var editingId = null;
@@ -2791,7 +2778,7 @@
   }
 </script>
 <script>
-  (function(){try{var cv=JSON.parse(localStorage.getItem('jobflow-cv-v1')||'{}');var alt=JSON.parse(localStorage.getItem('jobflow_cv')||'{}');var name=(cv.name||alt.name||'').trim();var lang=localStorage.getItem('jobflow-lang')||'es';if(name){document.getElementById('dash-greeting').textContent=(lang==='en'?'Hi, ':'¡Hola, ')+name.split(' ')[0]+'! 👋';}var fields=['name','title','city','phone','email','summary','skills'];var done=fields.filter(function(k){return (cv[k]||alt[k]||'').toString().trim();}).length;var pct=Math.round(done/fields.length*100);document.getElementById('dash-progress-bar').style.width=pct+'%';if(pct>0){document.getElementById('dash-progress-text').textContent=(lang==='en'?'Profile ':'Perfil ')+pct+'%';}}catch(e){}})();
+  function updateDash(){try{var cv=JSON.parse(localStorage.getItem('jobflow-cv-v1')||'{}');var alt=JSON.parse(localStorage.getItem('jobflow_cv')||'{}');var name=(cv.name||alt.name||'').trim();var lang=localStorage.getItem('jobflow-lang')||'es';if(name){document.getElementById('dash-greeting').textContent=(lang==='en'?'Hi, ':'¡Hola, ')+name.split(' ')[0]+'! 👋';}var fields=['name','title','city','phone','email','summary','skills'];var done=fields.filter(function(k){return (cv[k]||alt[k]||'').toString().trim();}).length;var pct=Math.round(done/fields.length*100);document.getElementById('dash-progress-bar').style.width=pct+'%';if(pct>0){document.getElementById('dash-progress-text').textContent=(lang==='en'?'Profile ':'Perfil ')+pct+'%';}}catch(e){}} updateDash(); window.addEventListener('storage',updateDash); setInterval(updateDash,2000);
 </script>
 </body>
 </html>

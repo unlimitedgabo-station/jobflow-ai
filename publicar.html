@@ -50,6 +50,12 @@
     <h2 data-i18n="mine_title">Mis vacantes publicadas</h2>
     <div id="mine-list"></div>
   </section>
+
+  <section class="panel" id="candidates-panel" hidden>
+    <h2 data-i18n="cand_title">Candidatos de tus vacantes</h2>
+    <p class="muted" data-i18n="cand_note">Solo ves candidatos de tus propias vacantes. Actualiza su estado y envíales mensajes privados.</p>
+    <div id="candidates-list"></div>
+  </section>
 </main>
 <script>
 (() => {
@@ -69,6 +75,7 @@
       pause:'Pausar', activate:'Activar', remove:'Borrar', confirm_delete:'¿Borrar esta vacante para siempre?',
       shift_label:'Turno', apply_label:'Cómo aplicar', salary_label:'Salario',
       contact_invalid:'Escribe un WhatsApp/teléfono válido (10 dígitos), un correo o un enlace https://.',
+      cand_title:'Candidatos de tus vacantes', cand_note:'Solo ves candidatos de tus propias vacantes. Actualiza su estado y envíales mensajes privados.', cand_none:'Todavía no hay candidatos en tus vacantes.', cand_msg:'Mensaje privado', cand_send:'Enviar', cand_view_cv:'Ver currículum', cand_no_cv:'Sin currículum accesible', st_received:'Aplicación recibida', st_seen:'Currículum visto', st_review:'En revisión', st_interview:'Entrevista', st_offer:'Oferta', st_rejected:'No seleccionado',
       edit:'Editar', editing:'Editando tu vacante: guarda los cambios.', updated:'¡Vacante actualizada! 🎉', cancel_edit:'Cancelar edición' },
     en: { title:'Post a job for free', intro:'Run a local business? Post your opening in 1 minute, at no cost. It appears instantly on JobFlow for workers in your community, in Spanish and English.',
       login_title:'First create your free account', login_text:'To post you need an account (email or phone number). That way only you can edit or pause your openings.', login_btn:'Create account or sign in',
@@ -83,6 +90,7 @@
       pause:'Pause', activate:'Activate', remove:'Delete', confirm_delete:'Delete this opening forever?',
       shift_label:'Shift', apply_label:'How to apply', salary_label:'Pay',
       contact_invalid:'Enter a valid WhatsApp/phone (10 digits), an email, or an https:// link.',
+      cand_title:'Candidates for your openings', cand_note:'You only see candidates for your own openings. Update their status and send private messages.', cand_none:'No candidates yet for your openings.', cand_msg:'Private message', cand_send:'Send', cand_view_cv:'View resume', cand_no_cv:'No accessible resume', st_received:'Application received', st_seen:'Resume viewed', st_review:'Under review', st_interview:'Interview', st_offer:'Offer', st_rejected:'Not selected',
       edit:'Edit', editing:'Editing your opening: save your changes.', updated:'Opening updated! 🎉', cancel_edit:'Cancel editing' }
   };
   let uiLang = 'es';
@@ -103,6 +111,74 @@
   let client = null, user = null, mine = [], editingId = null;
   function status(msg, error){ const el=$('form-status'); el.textContent=msg||''; el.classList.toggle('error', Boolean(error)); }
 
+
+  const EMPLOYER_STATUSES = ['received','seen','review','interview','offer','rejected'];
+  async function loadCandidates(){
+    const panelEl = $('candidates-panel'); if(!panelEl) return;
+    if(!client || !user || !mine.length){ panelEl.hidden = true; return; }
+    const ids = mine.map(j=>j.id);
+    const { data, error } = await client.from('applications')
+      .select('id,job_id,position,company,status,employer_status,cv_path,created_at')
+      .in('job_id', ids).neq('status','saved').order('created_at',{ascending:false});
+    panelEl.hidden = false;
+    const box = $('candidates-list'); box.textContent='';
+    if(error || !data || !data.length){ box.textContent = t('cand_none'); return; }
+    data.forEach(app=>{
+      const card=document.createElement('article'); card.className='card';
+      const title=document.createElement('h3'); title.textContent=app.position||''; card.appendChild(title);
+      const meta=document.createElement('p'); meta.className='muted';
+      meta.textContent=(app.company||'')+' · '+new Date(app.created_at).toLocaleDateString(); card.appendChild(meta);
+      const sel=document.createElement('select'); sel.setAttribute('aria-label', t('cand_title'));
+      EMPLOYER_STATUSES.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=t('st_'+s);if(s===(app.employer_status||'received'))o.selected=true;sel.appendChild(o);});
+      sel.addEventListener('change', async()=>{
+        await client.from('applications')
+          .update({employer_status:sel.value, employer_updated_at:new Date().toISOString()})
+          .eq('id',app.id);
+      });
+      card.appendChild(sel);
+      const viewBtn=document.createElement('button'); viewBtn.type='button'; viewBtn.className='btn btn-outline btn-small';
+      viewBtn.textContent=t('cand_view_cv');
+      viewBtn.addEventListener('click', async()=>{
+        // Safari iPhone: abrir ventana vacía sincrónicamente al tocar.
+        const win = window.open('', '_blank');
+        if(!app.cv_path){ if(win) win.close(); viewBtn.textContent=t('cand_no_cv'); return; }
+        const { data, error } = await client.storage.from('documents')
+          .createSignedUrl(app.cv_path, 300);
+        if(error || !data || !data.signedUrl){ if(win) win.close(); viewBtn.textContent=t('cand_no_cv'); return; }
+        try{
+          const check = await fetch(data.signedUrl, { method:'HEAD' });
+          if(!check.ok){ if(win) win.close(); viewBtn.textContent=t('cand_no_cv'); return; }
+        }catch(e){ if(win) win.close(); viewBtn.textContent=t('cand_no_cv'); return; }
+        if(!win){ viewBtn.textContent=t('cand_no_cv'); return; }
+        win.location.href = data.signedUrl;
+        await client.from('applications')
+          .update({employer_status:'seen', employer_updated_at:new Date().toISOString()})
+          .eq('id',app.id);
+        sel.value='seen';
+      });
+      card.appendChild(viewBtn);
+      const msg=document.createElement('input'); msg.placeholder=t('cand_msg'); msg.maxLength=2000;
+      const send=document.createElement('button'); send.type='button'; send.className='btn btn-primary btn-small';
+      send.textContent=t('cand_send');
+      send.addEventListener('click', async()=>{
+        const body=msg.value.trim(); if(!body) return;
+        const { error } = await client.from('application_messages')
+          .insert({application_id:app.id, sender_id:user.id, body});
+        if(!error) msg.value='';
+      });
+      const history=document.createElement('div'); history.className='messages';
+      client.from('application_messages').select('sender_id,body,created_at')
+        .eq('application_id',app.id).order('created_at')
+        .then(({data:msgs})=>{ (msgs||[]).forEach(m=>{
+          const line=document.createElement('p'); line.className='muted';
+          line.textContent=(m.sender_id===user.id?'Tú: ':'Candidato: ')+m.body;
+          history.appendChild(line);
+        }); });
+      card.appendChild(history);
+      card.appendChild(msg); card.appendChild(send);
+      box.appendChild(card);
+    });
+  }
   async function init(){
     try{
       const config = JSON.parse(localStorage.getItem('jobflow_supabase_config_v1') || 'null');
@@ -113,7 +189,7 @@
     }catch{ user = null; }
     $('login-panel').hidden = Boolean(user);
     $('mine-panel').hidden = !user;
-    if(user) await loadMine();
+    if(user) await loadMine(); await loadCandidates();
   }
   async function loadMine(){
     if(!client || !user) return;
@@ -132,9 +208,9 @@
       const row=document.createElement('div'); row.className='row';
       const toggle=document.createElement('button'); toggle.type='button'; toggle.className='secondary';
       toggle.textContent = job.is_active ? t('pause') : t('activate');
-      toggle.addEventListener('click', async()=>{ await client.from('jobs').update({is_active:!job.is_active}).eq('id',job.id).eq('owner_id',user.id); await loadMine(); });
+      toggle.addEventListener('click', async()=>{ await client.from('jobs').update({is_active:!job.is_active}).eq('id',job.id).eq('owner_id',user.id); await loadMine(); await loadCandidates(); });
       const del=document.createElement('button'); del.type='button'; del.className='danger'; del.textContent=t('remove');
-      del.addEventListener('click', async()=>{ if(!window.confirm(t('confirm_delete')))return; await client.from('jobs').delete().eq('id',job.id).eq('owner_id',user.id); await loadMine(); });
+      del.addEventListener('click', async()=>{ if(!window.confirm(t('confirm_delete')))return; await client.from('jobs').delete().eq('id',job.id).eq('owner_id',user.id); await loadMine(); await loadCandidates(); });
       const edit=document.createElement('button'); edit.type='button'; edit.className='secondary'; edit.textContent=t('edit');
       edit.addEventListener('click', ()=>startEdit(job));
       row.append(edit, toggle, del); div.appendChild(row); root.appendChild(div);
@@ -197,9 +273,9 @@
       status(editingId ? t('updated') : t('published'));
       editingId = null;
       e.target.reset();
-      await loadMine();
+      await loadMine(); await loadCandidates();
       $('mine-panel').scrollIntoView({behavior:'smooth'});
-    }catch(err){ status(t('publish_error'), true); }
+    }catch(err){ status(t('publish_error')+' ('+((err&&err.message)||err)+')', true); }
     finally{ btn.disabled = false; }
   });
   setUiLang(uiLang);
