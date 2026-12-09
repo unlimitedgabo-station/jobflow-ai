@@ -71,3 +71,10 @@ drop trigger if exists guard_employer_application_update on public.applications;
 create trigger guard_employer_application_update
   before update on public.applications
   for each row execute function public.guard_employer_application_update();
+
+-- Ampliar estados del candidato (diagnóstico 2026-12-09: el CHECK actual
+-- solo permite los valores antiguos y rechazaría los nuevos al sincronizar).
+alter table public.applications drop constraint if exists applications_status_check;
+alter table public.applications add constraint applications_status_check
+  check (status in ('saved','applied','received','seen','review',
+                    'interview','offer','rejected','withdrawn'));
