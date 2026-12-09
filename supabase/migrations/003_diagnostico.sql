@@ -54,9 +54,9 @@ where table_schema = 'public' and table_name = 'jobs'
 -- F) Vacantes que violarían las nuevas constraints (revisar antes de correr).
 select id, title, salary_min, salary_max, url
 from public.jobs
-where char_length(title) > 160
-   or char_length(company) > 160
-   or char_length(description) > 4000
+where char_length(title) not between 1 and 160
+   or char_length(company) not between 1 and 160
+   or char_length(description) not between 1 and 4000
    or (salary_min is not null and salary_min not between 0 and 1000000)
    or (salary_max is not null and salary_max not between 0 and 1000000)
    or (salary_min is not null and salary_max is not null and salary_max < salary_min)

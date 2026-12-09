@@ -49,25 +49,25 @@ alter table public.jobs
 -- 3) Vacantes: límites anti-abuso y URL segura (idempotente vía DO).
 do $$
 begin
-  if not exists (select 1 from pg_constraint where conname = 'jobs_title_len') then
+  if not exists (select 1 from pg_constraint where conname = 'jobs_title_len' and conrelid = 'public.jobs'::regclass) then
     alter table public.jobs add constraint jobs_title_len
       check (char_length(title) between 1 and 160);
   end if;
-  if not exists (select 1 from pg_constraint where conname = 'jobs_company_len') then
+  if not exists (select 1 from pg_constraint where conname = 'jobs_company_len' and conrelid = 'public.jobs'::regclass) then
     alter table public.jobs add constraint jobs_company_len
       check (char_length(company) between 1 and 160);
   end if;
-  if not exists (select 1 from pg_constraint where conname = 'jobs_description_len') then
+  if not exists (select 1 from pg_constraint where conname = 'jobs_description_len' and conrelid = 'public.jobs'::regclass) then
     alter table public.jobs add constraint jobs_description_len
       check (char_length(description) between 1 and 4000);
   end if;
-  if not exists (select 1 from pg_constraint where conname = 'jobs_salary_sane') then
+  if not exists (select 1 from pg_constraint where conname = 'jobs_salary_sane' and conrelid = 'public.jobs'::regclass) then
     alter table public.jobs add constraint jobs_salary_sane check (
       (salary_min is null or salary_min between 0 and 1000000) and
       (salary_max is null or salary_max between 0 and 1000000) and
       (salary_min is null or salary_max is null or salary_max >= salary_min));
   end if;
-  if not exists (select 1 from pg_constraint where conname = 'jobs_url_scheme') then
+  if not exists (select 1 from pg_constraint where conname = 'jobs_url_scheme' and conrelid = 'public.jobs'::regclass) then
     alter table public.jobs add constraint jobs_url_scheme check (
       url is null or url ~* '^(https://|http://|mailto:|tel:)');
   end if;
