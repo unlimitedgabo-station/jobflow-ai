@@ -113,3 +113,15 @@ end $$;
 alter table public.applications add constraint applications_status_check
   check (status in ('saved','applied','received','seen','review',
                     'interview','offer','rejected','withdrawn'));
+
+-- Bucket documents sigue privado. La empresa dueña de la vacante puede
+-- leer SOLO el archivo cv_path de solicitudes de sus vacantes (para
+-- generar el enlace firmado); ningún otro usuario ajeno puede.
+drop policy if exists "Employers read candidate resume of own jobs" on storage.objects;
+create policy "Employers read candidate resume of own jobs" on storage.objects
+  for select using (
+    bucket_id = 'documents' and exists (
+      select 1 from public.applications a
+      join public.jobs j on j.id = a.job_id
+      where a.cv_path = storage.objects.name
+        and j.owner_id = auth.uid()));

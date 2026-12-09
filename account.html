@@ -353,7 +353,10 @@
   }
   async function saveJobToApplications(job,applyStatus){
     if(currentUser&&client){
-      const {error}=await client.from('applications').insert({user_id:currentUser.id,job_id:job.supabaseId||null,position:job.title.slice(0,160),company:job.company.slice(0,160),job_url:job.url||null,status:applyStatus||'saved'});
+      let cvPath=null;
+      try{const {data:files}=await client.storage.from('documents').list(currentUser.id+'/resume',{limit:1,sortBy:{column:'created_at',order:'desc'}});
+        if(files&&files.length)cvPath=currentUser.id+'/resume/'+files[0].name;}catch(e){}
+      const {error}=await client.from('applications').insert({user_id:currentUser.id,job_id:job.supabaseId||null,position:job.title.slice(0,160),company:job.company.slice(0,160),job_url:job.url||null,status:applyStatus||'saved',cv_path:cvPath});
       if(error)throw error;
       status('job-search-status',applyStatus==='applied'?t('applied_cloud'):t('saved_cloud'));
       await loadApplications();
