@@ -561,6 +561,7 @@
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 
 <body>
@@ -716,6 +717,8 @@
       <div class="chips" id="job-chips" role="group" aria-label="Oficios"></div>
       <div class="chips" id="job-filters" role="group" aria-label="Filtros prácticos"></div>
       <p id="jobs-status" class="muted" role="status" data-i18n="jobs_loading">Cargando vacantes…</p>
+      <div class="chips"><button type="button" class="chip" id="map-toggle">🗺️ Ver mapa de empleos</button></div>
+      <div id="jobs-map" style="height:380px;border-radius:16px;margin:12px 0" hidden></div>
       <div class="job-feed" id="job-feed"></div>
       <div class="jobs-more">
         <button type="button" class="btn btn-outline" id="jobs-show-more" data-i18n="jobs_show_more">Ver más oportunidades</button>
@@ -2485,6 +2488,51 @@
     var btn = document.getElementById("jobs-show-more");
     if (!btn) { return; }
     btn.addEventListener("click", function () { jobLimit += 24; renderJobFeed(); });
+  })();
+  (function initJobsMap() {
+    var btn = document.getElementById("map-toggle");
+    var box = document.getElementById("jobs-map");
+    if (!btn || !box) { return; }
+    var map = null;
+    btn.addEventListener("click", function () {
+      if (!box.hidden) { box.hidden = true; btn.textContent = "🗺️ Ver mapa de empleos"; return; }
+      box.hidden = false; btn.textContent = "🗺️ Ocultar mapa";
+      function draw() {
+        var center = userPos || [36.42, -121.33];
+        if (!map) {
+          map = L.map(box).setView(center, 10);
+          L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {attribution: "© OpenStreetMap"}).addTo(map);
+        } else { map.setView(center, 10); }
+        map.eachLayer(function (layer) { if (layer instanceof L.Marker) { map.removeLayer(layer); } });
+        if (userPos) { L.marker(userPos).addTo(map).bindPopup(currentLang==="en"?"You are here":"Estás aquí"); }
+        var counts = {};
+        jobFeed.forEach(function (job) {
+          var loc = normalizeText(job.location || "");
+          for (var c in CITY_COORDS) {
+            if (loc.indexOf(c) >= 0) {
+              counts[c] = counts[c] || [];
+              counts[c].push(job);
+              break;
+            }
+          }
+        });
+        Object.keys(counts).forEach(function (c) {
+          var jobs = counts[c];
+          var label = c.replace(/\b\w/g, function (m) { return m.toUpperCase(); });
+          var html = "<strong>" + label + "</strong><br>" + jobs.length + (currentLang==="en"?" jobs":" empleos") + "<br>" +
+            jobs.slice(0, 5).map(function (j) { return "• " + j.title + " — " + j.company + (j.salary ? " (" + j.salary + ")" : ""); }).join("<br>");
+          L.marker(CITY_COORDS[c]).addTo(map).bindPopup(html);
+        });
+        setTimeout(function () { map.invalidateSize(); }, 100);
+      }
+      if (window.L) { draw(); }
+      else {
+        var sc = document.createElement("script");
+        sc.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        sc.onload = draw;
+        document.head.appendChild(sc);
+      }
+    });
   })();
   (function initJobSearch() {
     var input = document.getElementById("job-search");
