@@ -206,6 +206,13 @@
   }
 
   /* ---------- Hero ---------- */
+
+  .dashboard { padding: 28px 0 8px; }
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .dash-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 10px; text-align: center; text-decoration: none; }
+  .dash-icon { font-size: 1.8rem; }
+  .progress { height: 10px; border-radius: 999px; background: rgba(127,127,127,.25); overflow: hidden; margin: 10px 0 4px; }
+  #dash-progress-bar { height: 100%; border-radius: 999px; background: #22c55e; transition: width .4s ease; }
   .hero {
     padding: 48px 0 40px;
   }
@@ -596,6 +603,26 @@
 </header>
 
 <main>
+  <!-- Panel principal -->
+  <section class="section dashboard" id="dashboard">
+    <div class="wrap">
+      <h1 id="dash-greeting" data-i18n="dash_hello">¡Hola! 👋</h1>
+      <p class="muted" id="dash-progress-text" data-i18n="dash_progress_hint">Sube tu currículum para completar tu perfil.</p>
+      <div class="progress" aria-hidden="true"><div id="dash-progress-bar" style="width:0%"></div></div>
+      <div class="dash-grid">
+        <a class="card dash-tile" href="#jobs"><span class="dash-icon">🔎</span><strong data-i18n="dash_search">Buscar trabajo</strong></a>
+        <a class="card dash-tile" href="#hero-upload"><span class="dash-icon">📄</span><strong data-i18n="dash_resume">Mi currículum</strong></a>
+        <a class="card dash-tile" href="./interview.html"><span class="dash-icon">🎤</span><strong data-i18n="dash_interview">Practicar entrevistas</strong></a>
+        <a class="card dash-tile" href="./publicar.html"><span class="dash-icon">🏢</span><strong data-i18n="dash_post">Publicar vacante</strong></a>
+      </div>
+      <div class="job-actions">
+        <a class="btn btn-outline btn-small" href="./account.html" data-i18n="dash_account">Mi cuenta</a>
+        <a class="btn btn-outline btn-small" href="./perfil.html" data-i18n="dash_profile">Mi perfil</a>
+        <a class="btn btn-outline btn-small" href="#tracker" data-i18n="dash_apps">Mis solicitudes</a>
+        <a class="btn btn-outline btn-small" href="#tools" data-i18n="dash_tools">Herramientas</a>
+      </div>
+    </div>
+  </section>
   <!-- Hero -->
   <section class="hero">
     <div class="wrap hero-grid">
@@ -942,6 +969,7 @@
       nav_account: "Cuenta",
       lang_label: "Idioma",
       menu_label: "Abrir menú",
+      dash_hello: "¡Hola! 👋", dash_progress_hint: "Sube tu currículum para completar tu perfil.", dash_search: "Buscar trabajo", dash_resume: "Mi currículum", dash_interview: "Practicar entrevistas", dash_post: "Publicar vacante", dash_account: "Mi cuenta", dash_profile: "Mi perfil", dash_apps: "Mis solicitudes", dash_tools: "Herramientas",
       hero_title: "Tu búsqueda de empleo, en un solo lugar.",
       hero_text: "Encuentra ofertas, crea tu currículum y practica entrevistas. Gratis y desde tu teléfono.",
       hero_up_title: "📄 Sube tu currículum y te ayudamos automáticamente",
@@ -1161,6 +1189,7 @@
       nav_account: "Account",
       lang_label: "Language",
       menu_label: "Open menu",
+      dash_hello: "Hi there! 👋", dash_progress_hint: "Upload your resume to complete your profile.", dash_search: "Find a job", dash_resume: "My resume", dash_interview: "Practice interviews", dash_post: "Post a job", dash_account: "My account", dash_profile: "My profile", dash_apps: "My applications", dash_tools: "Tools",
       hero_title: "Your job search, all in one place.",
       hero_text: "Find openings, build your resume and practice interviews. Free and right from your phone.",
       hero_up_title: "📄 Upload your resume and we help you automatically",
@@ -2760,6 +2789,9 @@
       });
     });
   }
+</script>
+<script>
+  (function(){try{var cv=JSON.parse(localStorage.getItem('jobflow-cv-v1')||'{}');var alt=JSON.parse(localStorage.getItem('jobflow_cv')||'{}');var name=(cv.name||alt.name||'').trim();var lang=localStorage.getItem('jobflow-lang')||'es';if(name){document.getElementById('dash-greeting').textContent=(lang==='en'?'Hi, ':'¡Hola, ')+name.split(' ')[0]+'! 👋';}var fields=['name','title','city','phone','email','summary','skills'];var done=fields.filter(function(k){return (cv[k]||alt[k]||'').toString().trim();}).length;var pct=Math.round(done/fields.length*100);document.getElementById('dash-progress-bar').style.width=pct+'%';if(pct>0){document.getElementById('dash-progress-text').textContent=(lang==='en'?'Profile ':'Perfil ')+pct+'%';}}catch(e){}})();
 </script>
 </body>
 </html>
