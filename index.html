@@ -765,9 +765,13 @@
             <select id="f-status">
               <option value="saved" data-i18n="st_saved">Guardada</option>
               <option value="applied" data-i18n="st_applied">Aplicada</option>
+              <option value="received" data-i18n="st_received">Aplicación recibida</option>
+              <option value="seen" data-i18n="st_seen">Currículum visto</option>
+              <option value="review" data-i18n="st_review">En revisión</option>
               <option value="interview" data-i18n="st_interview">Entrevista</option>
               <option value="offer" data-i18n="st_offer">Oferta</option>
               <option value="rejected" data-i18n="st_rejected">Rechazada</option>
+              <option value="withdrawn" data-i18n="st_withdrawn">Retirada</option>
             </select></label>
           <label class="field field-wide"><span data-i18n="f_notes">Notas (opcional)</span>
             <textarea id="f-notes" maxlength="1000"></textarea></label>
@@ -1102,7 +1106,7 @@
       f_status: "Estado",
       f_notes: "Notas (opcional)",
       f_all: "Todas",
-      st_saved: "Guardada",
+      st_saved: "Guardada", st_received: "Aplicación recibida", st_seen: "Currículum visto", st_review: "En revisión", st_withdrawn: "Retirada",
       st_applied: "Aplicada",
       st_interview: "Entrevista",
       st_offer: "Oferta",
@@ -1322,7 +1326,7 @@
       f_status: "Status",
       f_notes: "Notes (optional)",
       f_all: "All",
-      st_saved: "Saved",
+      st_saved: "Saved", st_received: "Application received", st_seen: "Resume viewed", st_review: "Under review", st_withdrawn: "Withdrawn",
       st_applied: "Applied",
       st_interview: "Interview",
       st_offer: "Offer",
@@ -1471,7 +1475,7 @@
 
   // ---------- Organizador de solicitudes ----------
   var APPS_KEY = "jobflow-apps-v1";
-  var STATUSES = ["saved", "applied", "interview", "offer", "rejected"];
+  var STATUSES = ["saved", "applied", "received", "seen", "review", "interview", "offer", "rejected", "withdrawn"];
   var apps = [];
   var filter = "all";
   var editingId = null;
