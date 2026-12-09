@@ -659,6 +659,7 @@
       </div>
       <div class="job-feed" id="process-steps"></div>
       <p class="muted" id="process-progress" role="status"></p>
+      <div class="job-card" id="profile-score" style="margin-top:16px"></div>
     </div>
   </section>
 
@@ -1019,6 +1020,15 @@
       step4_t: "4. Da seguimiento", step4_d: "Te recordamos a los 3 días con el mensaje ya escrito.",
       step5_t: "5. Comparte tu perfil con QR", step5_d: "Enséñalo en el negocio o mándalo por WhatsApp como tu tarjeta digital.",
       step6_t: "6. Crea tu cuenta gratis", step6_d: "Con tu número de teléfono. Tu currículum queda respaldado en la nube.",
+      score_title: "⭐ Qué tan recomendable eres",
+      score_text: "Tu nivel para los empleadores: {level} ({score}/100)",
+      score_start: "Empezando", score_good: "Bueno", score_rec: "Recomendable", score_top: "Muy recomendable",
+      score_tip_cv: "Sube tu currículum para subir tu nivel.",
+      score_tip_skills: "Agrega más habilidades a tu currículum.",
+      score_tip_account: "Crea tu cuenta gratis para respaldar tu perfil.",
+      score_tip_apply: "Aplica a tu primera vacante en 1 toque.",
+      score_tip_phone: "Agrega tu teléfono para que te contacten por WhatsApp.",
+      score_tip_done: "Tu perfil está completo. Comparte tu QR y aplica con confianza.",
       jobs_share_msg: "Mira esta vacante en JobFlow AI: {title} en {company}{extra}. Aplica gratis aquí: {url}",
       jobs_applied: "Aplicada ✓",
       apply_need_cv: "Primero sube o crea tu currículum para aplicar en 1 toque.",
@@ -1229,6 +1239,15 @@
       step4_t: "4. Follow up", step4_d: "We remind you after 3 days with the message already written.",
       step5_t: "5. Share your QR profile", step5_d: "Show it at the business or send it on WhatsApp as your digital card.",
       step6_t: "6. Create your free account", step6_d: "With your phone number. Your resume stays backed up in the cloud.",
+      score_title: "⭐ How recommendable you are",
+      score_text: "Your level for employers: {level} ({score}/100)",
+      score_start: "Getting started", score_good: "Good", score_rec: "Recommendable", score_top: "Highly recommendable",
+      score_tip_cv: "Upload your resume to raise your level.",
+      score_tip_skills: "Add more skills to your resume.",
+      score_tip_account: "Create your free account to back up your profile.",
+      score_tip_apply: "Apply to your first opening in 1 tap.",
+      score_tip_phone: "Add your phone so employers can reach you on WhatsApp.",
+      score_tip_done: "Your profile is complete. Share your QR and apply with confidence.",
       jobs_share_msg: "Check out this opening on JobFlow AI: {title} at {company}{extra}. Apply free here: {url}",
       jobs_applied: "Applied ✓",
       apply_need_cv: "First upload or create your resume to use 1-tap apply.",
@@ -2369,6 +2388,38 @@
       card.appendChild(actions);
       box.appendChild(card);
     });
+    // Nivel de recomendación según perfil completo
+    var scoreBox = document.getElementById("profile-score");
+    if (scoreBox) {
+      var skillsCount = String(profile.skills || "").split(/[,;\n]+/).filter(function (s) { return s.trim(); }).length;
+      var jobsCount = Array.isArray(profile.jobs) ? profile.jobs.length : 0;
+      var score = 0;
+      if (hasCv) { score += 30; }
+      if (skillsCount >= 3) { score += 15; } else if (skillsCount > 0) { score += 8; }
+      if (jobsCount > 0) { score += 15; }
+      if (profile.phone) { score += 10; }
+      if (profile.summary) { score += 10; }
+      if (hasAccount) { score += 10; }
+      if (apps.length > 0) { score += 10; }
+      var level = score >= 85 ? d.score_top : score >= 65 ? d.score_rec : score >= 40 ? d.score_good : d.score_start;
+      var tip = !hasCv ? d.score_tip_cv
+        : skillsCount < 3 ? d.score_tip_skills
+        : !profile.phone ? d.score_tip_phone
+        : !hasAccount ? d.score_tip_account
+        : apps.length === 0 ? d.score_tip_apply
+        : d.score_tip_done;
+      scoreBox.textContent = "";
+      scoreBox.appendChild(el("h3", "", d.score_title));
+      scoreBox.appendChild(el("p", "company",
+        (d.score_text || "").replace("{level}", level).replace("{score}", score)));
+      var barWrap = el("div", "bar");
+      barWrap.style.cssText = "height:14px;background:#0d1b34;border:1px solid #223559;border-radius:999px;overflow:hidden;margin:10px 0";
+      var bar = document.createElement("div");
+      bar.style.cssText = "height:100%;background:#2ee59d;width:" + score + "%";
+      barWrap.appendChild(bar);
+      scoreBox.appendChild(barWrap);
+      scoreBox.appendChild(el("p", "meta", tip));
+    }
     var doneCount = steps.filter(function (s) { return s.done; }).length;
     var progress = document.getElementById("process-progress");
     if (progress) {
