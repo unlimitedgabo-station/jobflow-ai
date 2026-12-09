@@ -38,6 +38,12 @@
       <button type="button" class="button" id="copy-zelle" data-i18n="copy_number">Copiar número</button>
       <p id="zelle-status" role="status" aria-live="polite"></p>
     </div>
+    <div class="notice" id="venmo-box">
+      <p data-i18n="venmo_text">O donar con Venmo: busca este número en la app de Venmo y escribe en la nota «Donación JobFlow AI ❤️».</p>
+      <p class="big">8312652260</p>
+      <button type="button" class="button secondary" id="copy-venmo" data-i18n="copy_number">Copiar número</button>
+      <p id="venmo-status" role="status" aria-live="polite"></p>
+    </div>
     <p class="notice" id="donate-soon" data-i18n="soon" hidden>Estamos activando las donaciones. Vuelve pronto — y gracias por querer apoyar. ❤️</p>
     <p data-i18n="thanks">Gracias por creer en empleo justo y en español para nuestra comunidad.</p>
   </section>
@@ -75,7 +81,9 @@
       goal_text:'{total} de {goal} de meta para mantener JobFlow gratis y creciendo. ¡Gracias a cada persona que apoya!',
       recent_title:'Apoyos recientes', anonymous:'Anónimo',
       zelle_text:'Donar con Zelle desde tu banco: envía a este número y escribe en la nota «Donación JobFlow AI».',
-      copy_number:'Copiar número', copied:'¡Número copiado! Ábrelo en tu banco, en Zelle.' },
+      copy_number:'Copiar número', copied:'¡Número copiado! Ábrelo en tu banco, en Zelle.',
+      venmo_text:'O donar con Venmo: busca este número en la app de Venmo y escribe en la nota «Donación JobFlow AI ❤️».',
+      venmo_copied:'¡Número copiado! Búscalo en la app de Venmo.' },
     en: { title:'❤️ Support JobFlow AI',
       intro:'JobFlow AI is free for workers and local businesses, and we want to keep it that way. If this page helped you find a job, hire someone, or learn your rights, you can support it with a donation of any amount. Every dollar helps it keep growing.',
       ways_title:'Ways to donate', soon:'We are setting up donations. Check back soon — and thank you for wanting to support. ❤️',
@@ -90,7 +98,9 @@
       goal_text:'{total} of {goal} goal to keep JobFlow free and growing. Thank you to everyone who supports!',
       recent_title:'Recent supporters', anonymous:'Anonymous',
       zelle_text:'Donate with Zelle from your bank: send to this number and write "JobFlow AI donation" in the note.',
-      copy_number:'Copy number', copied:'Number copied! Open your bank app, in Zelle.' }
+      copy_number:'Copy number', copied:'Number copied! Open your bank app, in Zelle.',
+      venmo_text:'Or donate with Venmo: search this number in the Venmo app and write "JobFlow AI donation ❤️" in the note.',
+      venmo_copied:'Number copied! Search it in the Venmo app.' }
   };
   let uiLang = 'es';
   try { uiLang = localStorage.getItem('jobflow-lang') === 'en' ? 'en' : 'es'; } catch {}
@@ -151,6 +161,10 @@
   document.getElementById('copy-zelle').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(ZELLE_NUMBER); } catch {}
     document.getElementById('zelle-status').textContent = t('copied');
+  });
+  document.getElementById('copy-venmo').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(ZELLE_NUMBER); } catch {}
+    document.getElementById('venmo-status').textContent = t('venmo_copied');
   });
   const _setUiLang = setUiLang;
   setUiLang = function(lang){ _setUiLang(lang); renderProgress(); };
