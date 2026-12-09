@@ -704,7 +704,9 @@
         <p data-i18n="jobs_intro">Ofertas remotas reales, listas para aplicar. Si llenas tus habilidades en tu currículum, te mostramos primero las que coinciden contigo. Para empleo cerca de ti, usa el buscador.</p>
       </div>
       <div id="jobs-alert"></div>
-      <div class="chips" id="job-chips" role="group" aria-label="Categorías"></div>
+      <div class="field"><label for="job-search" data-i18n="jobs_search_label">Buscar por puesto, negocio o ciudad</label><input id="job-search" type="search" data-i18n-placeholder="jobs_search_ph" placeholder="Ej. cocinero, almacén, Salinas…"></div>
+      <div class="chips" id="job-chips" role="group" aria-label="Oficios"></div>
+      <div class="chips" id="job-filters" role="group" aria-label="Filtros prácticos"></div>
       <p id="jobs-status" class="muted" role="status" data-i18n="jobs_loading">Cargando vacantes…</p>
       <div class="job-feed" id="job-feed"></div>
       <div class="jobs-more">
@@ -999,6 +1001,13 @@
       jobs_foryou_badge: "Para ti ★",
       cat_all: "Todas",
       cat_local: "🏠 Locales",
+      trade_field: "🌾 Campo", trade_warehouse: "📦 Almacén", trade_kitchen: "🍳 Cocina y restaurante",
+      trade_cleaning: "🧹 Limpieza", trade_construction: "🔨 Construcción", trade_sales: "🛒 Ventas y tienda",
+      trade_support: "📞 Servicio al cliente", trade_office: "💻 Oficina y tecnología",
+      filter_noexp: "Sin experiencia", filter_now: "Contratación inmediata", filter_full: "Tiempo completo",
+      filter_part: "Medio tiempo", filter_salary: "Salario visible",
+      jobs_search_label: "Buscar por puesto, negocio o ciudad", jobs_search_ph: "Ej. cocinero, almacén, Salinas…",
+      jobs_count: "{n} vacante(s)",
       jobs_local_badge: "Local • JobFlow",
       nav_publish: "Publicar empleo",
       cat_support: "Servicio al cliente",
@@ -1179,6 +1188,13 @@
       jobs_foryou_badge: "For you ★",
       cat_all: "All",
       cat_local: "🏠 Local",
+      trade_field: "🌾 Field / farm", trade_warehouse: "📦 Warehouse", trade_kitchen: "🍳 Kitchen & restaurant",
+      trade_cleaning: "🧹 Cleaning", trade_construction: "🔨 Construction", trade_sales: "🛒 Sales & retail",
+      trade_support: "📞 Customer service", trade_office: "💻 Office & tech",
+      filter_noexp: "No experience", filter_now: "Hiring immediately", filter_full: "Full-time",
+      filter_part: "Part-time", filter_salary: "Pay shown",
+      jobs_search_label: "Search by job, business or city", jobs_search_ph: "E.g. cook, warehouse, Salinas…",
+      jobs_count: "{n} opening(s)",
       jobs_local_badge: "Local • JobFlow",
       nav_publish: "Post a job",
       cat_support: "Customer support",
@@ -1780,12 +1796,48 @@
   });
 
   // ---------- Vacantes recientes / recomendadas ----------
-  var jobFeed = [], jobCategory = "all";
-  var JOB_CATEGORIES = [
-    ["all", "cat_all"], ["local", "cat_local"], ["customer support", "cat_support"], ["sales", "cat_sales"],
-    ["marketing", "cat_marketing"], ["design", "cat_design"], ["data", "cat_data"],
-    ["software", "cat_dev"]
+  var jobFeed = [];
+  var JOB_TRADES = [
+    ["all", "cat_all", null],
+    ["local", "cat_local", null],
+    ["field", "trade_field", ["campo","agricola","agriculture","farm","field worker","cosecha","harvest","rancho","ranch","tractor","riego","irrigation","produce","lechuga","fresa","berry","vineyard","vina"]],
+    ["warehouse", "trade_warehouse", ["almacen","warehouse","bodega","forklift","montacargas","empacador","packer","packing","shipping","receiving","inventario","inventory","logistics","logistica","distribucion","distribution","picker","selector"]],
+    ["kitchen", "trade_kitchen", ["cocina","cocinero","cook","chef","restaurante","restaurant","mesero","server","waiter","waitress","barista","panadero","baker","dishwasher","lavaplatos","kitchen","food service","taquero","cajero de comida"]],
+    ["cleaning", "trade_cleaning", ["limpieza","cleaning","janitor","housekeeping","custodian","conserje","cleaner","mucama","hotel"]],
+    ["construction", "trade_construction", ["construccion","construction","carpintero","carpenter","electricista","electrician","plomero","plumber","soldador","welder","pintor","painter","obrero","laborer","roofing","techado","drywall","concrete","concreto"]],
+    ["sales", "trade_sales", ["ventas","sales","tienda","retail","cajero","cashier","store","vendedor","merchandiser","customer","cliente"]],
+    ["support", "trade_support", ["servicio al cliente","customer support","customer service","soporte","support","call center","recepcionista","receptionist","atencion al cliente"]],
+    ["office", "trade_office", ["oficina","office","administrativo","administrative","software","developer","desarrollador","programador","data","datos","marketing","design","diseno","contabilidad","accounting","secretaria","assistant","asistente"]]
   ];
+  var JOB_FILTERS = [
+    ["noexp", "filter_noexp", ["sin experiencia","no experience","entry level","entry-level","principiante","training provided","capacitacion"]],
+    ["now", "filter_now", ["contratacion inmediata","hiring immediately","hiring now","urgent","urgente","immediate start","empieza ya","start immediately"]],
+    ["full", "filter_full", ["full-time","full time","tiempo completo"]],
+    ["part", "filter_part", ["part-time","part time","medio tiempo"]],
+    ["salary", "filter_salary", null]
+  ];
+  var jobTrade = "all", jobFilterSet = {}, jobQuery = "";
+  function jobHay(job) {
+    return normalizeText([job.title, job.company, job.location, job.type, job.tags, job.category, job.desc || ""].join(" "));
+  }
+  function jobMatchesTrade(job, trade) {
+    if (trade[0] === "all") { return true; }
+    if (trade[0] === "local") { return job.category === "local"; }
+    var hay = jobHay(job);
+    return trade[2].some(function (k) { return hay.indexOf(normalizeText(k)) >= 0; });
+  }
+  function jobMatchesFilters(job) {
+    var hay = jobHay(job);
+    return JOB_FILTERS.every(function (f) {
+      if (!jobFilterSet[f[0]]) { return true; }
+      if (f[0] === "salary") { return Boolean(job.salary); }
+      if (f[0] === "full" || f[0] === "part") {
+        var typeHay = normalizeText(job.type || "") + " " + hay;
+        return f[2].some(function (k) { return typeHay.indexOf(normalizeText(k)) >= 0; });
+      }
+      return f[2].some(function (k) { return hay.indexOf(normalizeText(k)) >= 0; });
+    });
+  }
   function normalizeText(s) {
     return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   }
@@ -1839,7 +1891,7 @@
                 location: j.location || "", type: j.employment_type || "",
                 salary: j.salary_min ? "$" + j.salary_min + "/hora" : "",
                 url: j.url || "", date: (j.created_at || "").slice(0, 10),
-                tags: (j.skills || []).join(" "), category: "local" };
+                tags: (j.skills || []).join(" "), category: "local", desc: j.description || "" };
             });
             jobFeed = localJobs.concat(jobFeed);
           }
@@ -1859,19 +1911,40 @@
     document.getElementById("jobs-title").textContent = terms.length ? d.jobs_title_foryou : d.jobs_title;
     var chips = document.getElementById("job-chips");
     chips.textContent = "";
-    JOB_CATEGORIES.forEach(function (pair) {
-      var b = el("button", "chip", d[pair[1]]);
+    JOB_TRADES.forEach(function (trade) {
+      var b = el("button", "chip", d[trade[1]]);
       b.type = "button";
-      b.setAttribute("aria-pressed", jobCategory === pair[0] ? "true" : "false");
-      b.addEventListener("click", function () { jobCategory = pair[0]; renderJobFeed(); });
+      b.setAttribute("aria-pressed", jobTrade === trade[0] ? "true" : "false");
+      b.addEventListener("click", function () { jobTrade = trade[0]; renderJobFeed(); });
       chips.appendChild(b);
     });
-    var list = jobFeed.filter(function (job) {
-      return jobCategory === "all" || normalizeText(job.category).indexOf(jobCategory) >= 0;
-    }).map(function (job) { return { job: job, score: jobScore(job, terms) }; })
+    var filterBox = document.getElementById("job-filters");
+    if (filterBox) {
+      filterBox.textContent = "";
+      JOB_FILTERS.forEach(function (f) {
+        var b = el("button", "chip", d[f[1]]);
+        b.type = "button";
+        b.setAttribute("aria-pressed", jobFilterSet[f[0]] ? "true" : "false");
+        b.addEventListener("click", function () { jobFilterSet[f[0]] = !jobFilterSet[f[0]]; renderJobFeed(); });
+        filterBox.appendChild(b);
+      });
+    }
+    var trade = JOB_TRADES.find(function (t2) { return t2[0] === jobTrade; }) || JOB_TRADES[0];
+    var qTerms = normalizeText(jobQuery).split(/\s+/).filter(Boolean);
+    var filtered = jobFeed.filter(function (job) {
+      if (!jobMatchesTrade(job, trade)) { return false; }
+      if (!jobMatchesFilters(job)) { return false; }
+      if (qTerms.length) {
+        var hay = jobHay(job);
+        if (!qTerms.every(function (term) { return hay.indexOf(term) >= 0; })) { return false; }
+      }
+      return true;
+    });
+    var list = filtered.map(function (job) { return { job: job, score: jobScore(job, terms) }; })
       .sort(function (a, b) {
-        return b.score - a.score || String(b.job.date).localeCompare(String(a.job.date));
-      }).slice(0, 8);
+        var localDiff = (b.job.category === "local" ? 1 : 0) - (a.job.category === "local" ? 1 : 0);
+        return localDiff || b.score - a.score || String(b.job.date).localeCompare(String(a.job.date));
+      }).slice(0, 12);
     box.textContent = "";
     list.forEach(function (item) {
       var job = item.job;
@@ -1915,7 +1988,7 @@
       box.appendChild(card);
     });
     var status = document.getElementById("jobs-status");
-    if (status) { status.textContent = list.length ? "" : d.jobs_none; }
+    if (status) { status.textContent = list.length ? (d.jobs_count || "").replace("{n}", filtered.length) : d.jobs_none; }
   }
 
   function getProfile() {
@@ -2134,6 +2207,11 @@
       .forEach(function (s) { chips.appendChild(el("span", "chip", s)); });
     box.hidden = false;
   }
+  (function initJobSearch() {
+    var input = document.getElementById("job-search");
+    if (!input) { return; }
+    input.addEventListener("input", function () { jobQuery = input.value; renderJobFeed(); });
+  })();
   (function initHeroUpload() {
     var input = document.getElementById("hero-file");
     if (!input) { return; }
