@@ -49,3 +49,30 @@ create policy "Application participants send messages" on public.application_mes
     left join public.jobs j on j.id = a.job_id
     where a.id = application_messages.application_id
       and (a.user_id = auth.uid() or j.owner_id = auth.uid())));
+
+-- cv_path: ruta del currículum en bucket privado documents (opcional).
+alter table public.applications
+  add column if not exists cv_path text;
+
+-- La empresa SOLO puede cambiar employer_status/employer_updated_at.
+-- RLS no limita columnas: se impone con trigger.
+create or replace function public.guard_employer_application_update()
+returns trigger language plpgsql as $$
+begin
+  if auth.uid() is not null and auth.uid() <> old.user_id then
+    if new.user_id is distinct from old.user_id
+       or new.position is distinct from old.position
+       or new.company is distinct from old.company
+       or new.status is distinct from old.status
+       or new.notes is distinct from old.notes
+       or new.job_id is distinct from old.job_id
+       or new.cv_path is distinct from old.cv_path then
+      raise exception 'La empresa solo puede actualizar el estado empresarial';
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists guard_employer_application_update on public.applications;
+create trigger guard_employer_application_update
+  before update on public.applications
+  for each row execute function public.guard_employer_application_update();

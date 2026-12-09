@@ -75,7 +75,7 @@
       pause:'Pausar', activate:'Activar', remove:'Borrar', confirm_delete:'¿Borrar esta vacante para siempre?',
       shift_label:'Turno', apply_label:'Cómo aplicar', salary_label:'Salario',
       contact_invalid:'Escribe un WhatsApp/teléfono válido (10 dígitos), un correo o un enlace https://.',
-      cand_title:'Candidatos de tus vacantes', cand_note:'Solo ves candidatos de tus propias vacantes. Actualiza su estado y envíales mensajes privados.', cand_none:'Todavía no hay candidatos en tus vacantes.', cand_msg:'Mensaje privado', cand_send:'Enviar', cand_view_cv:'Ver currículum', st_received:'Aplicación recibida', st_seen:'Currículum visto', st_review:'En revisión', st_interview:'Entrevista', st_offer:'Oferta', st_rejected:'No seleccionado',
+      cand_title:'Candidatos de tus vacantes', cand_note:'Solo ves candidatos de tus propias vacantes. Actualiza su estado y envíales mensajes privados.', cand_none:'Todavía no hay candidatos en tus vacantes.', cand_msg:'Mensaje privado', cand_send:'Enviar', cand_view_cv:'Ver currículum', cand_no_cv:'Sin currículum accesible', st_received:'Aplicación recibida', st_seen:'Currículum visto', st_review:'En revisión', st_interview:'Entrevista', st_offer:'Oferta', st_rejected:'No seleccionado',
       edit:'Editar', editing:'Editando tu vacante: guarda los cambios.', updated:'¡Vacante actualizada! 🎉', cancel_edit:'Cancelar edición' },
     en: { title:'Post a job for free', intro:'Run a local business? Post your opening in 1 minute, at no cost. It appears instantly on JobFlow for workers in your community, in Spanish and English.',
       login_title:'First create your free account', login_text:'To post you need an account (email or phone number). That way only you can edit or pause your openings.', login_btn:'Create account or sign in',
@@ -90,7 +90,7 @@
       pause:'Pause', activate:'Activate', remove:'Delete', confirm_delete:'Delete this opening forever?',
       shift_label:'Shift', apply_label:'How to apply', salary_label:'Pay',
       contact_invalid:'Enter a valid WhatsApp/phone (10 digits), an email, or an https:// link.',
-      cand_title:'Candidates for your openings', cand_note:'You only see candidates for your own openings. Update their status and send private messages.', cand_none:'No candidates yet for your openings.', cand_msg:'Private message', cand_send:'Send', cand_view_cv:'View resume', st_received:'Application received', st_seen:'Resume viewed', st_review:'Under review', st_interview:'Interview', st_offer:'Offer', st_rejected:'Not selected',
+      cand_title:'Candidates for your openings', cand_note:'You only see candidates for your own openings. Update their status and send private messages.', cand_none:'No candidates yet for your openings.', cand_msg:'Private message', cand_send:'Send', cand_view_cv:'View resume', cand_no_cv:'No accessible resume', st_received:'Application received', st_seen:'Resume viewed', st_review:'Under review', st_interview:'Interview', st_offer:'Offer', st_rejected:'Not selected',
       edit:'Edit', editing:'Editing your opening: save your changes.', updated:'Opening updated! 🎉', cancel_edit:'Cancel editing' }
   };
   let uiLang = 'es';
@@ -118,7 +118,7 @@
     if(!client || !user || !mine.length){ panelEl.hidden = true; return; }
     const ids = mine.map(j=>j.id);
     const { data, error } = await client.from('applications')
-      .select('id,job_id,position,company,status,employer_status,created_at')
+      .select('id,job_id,position,company,status,employer_status,cv_path,created_at')
       .in('job_id', ids).order('created_at',{ascending:false});
     panelEl.hidden = false;
     const box = $('candidates-list'); box.textContent='';
@@ -139,7 +139,12 @@
       const viewBtn=document.createElement('button'); viewBtn.type='button'; viewBtn.className='btn btn-outline btn-small';
       viewBtn.textContent=t('cand_view_cv');
       viewBtn.addEventListener('click', async()=>{
-        // "Visto" solo al abrir realmente el currículum del candidato.
+        // "Visto" solo si existe archivo accesible y se abre de verdad.
+        if(!app.cv_path){ viewBtn.textContent=t('cand_no_cv'); return; }
+        const { data, error } = await client.storage.from('documents')
+          .createSignedUrl(app.cv_path, 300);
+        if(error || !data || !data.signedUrl){ viewBtn.textContent=t('cand_no_cv'); return; }
+        window.open(data.signedUrl, '_blank', 'noopener');
         await client.from('applications')
           .update({employer_status:'seen', employer_updated_at:new Date().toISOString()})
           .eq('id',app.id);
