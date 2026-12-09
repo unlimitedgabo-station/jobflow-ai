@@ -209,7 +209,7 @@
 
   .dashboard { padding: 28px 0 8px; }
   .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
-  .dash-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 10px; text-align: center; text-decoration: none; }
+  .dash-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 104px; padding: 22px 10px; font-size: 1.05rem; text-align: center; text-decoration: none; }
   .dash-icon { font-size: 1.8rem; }
   .progress { height: 10px; border-radius: 999px; background: rgba(127,127,127,.25); overflow: hidden; margin: 10px 0 4px; }
   #dash-progress-bar { height: 100%; border-radius: 999px; background: #22c55e; transition: width .4s ease; }
@@ -2774,7 +2774,7 @@
   }
 </script>
 <script>
-  (function(){try{var cv=JSON.parse(localStorage.getItem('jobflow-cv-v1')||'{}');var alt=JSON.parse(localStorage.getItem('jobflow_cv')||'{}');var name=(cv.name||alt.name||'').trim();var lang=localStorage.getItem('jobflow-lang')||'es';if(name){document.getElementById('dash-greeting').textContent=(lang==='en'?'Hi, ':'¡Hola, ')+name.split(' ')[0]+'! 👋';}var fields=['name','title','city','phone','email','summary','skills'];var done=fields.filter(function(k){return (cv[k]||alt[k]||'').toString().trim();}).length;var pct=Math.round(done/fields.length*100);document.getElementById('dash-progress-bar').style.width=pct+'%';if(pct>0){document.getElementById('dash-progress-text').textContent=(lang==='en'?'Profile ':'Perfil ')+pct+'%';}}catch(e){}})();
+  function updateDash(){try{var cv=JSON.parse(localStorage.getItem('jobflow-cv-v1')||'{}');var alt=JSON.parse(localStorage.getItem('jobflow_cv')||'{}');var name=(cv.name||alt.name||'').trim();var lang=localStorage.getItem('jobflow-lang')||'es';if(name){document.getElementById('dash-greeting').textContent=(lang==='en'?'Hi, ':'¡Hola, ')+name.split(' ')[0]+'! 👋';}var fields=['name','title','city','phone','email','summary','skills'];var done=fields.filter(function(k){return (cv[k]||alt[k]||'').toString().trim();}).length;var pct=Math.round(done/fields.length*100);document.getElementById('dash-progress-bar').style.width=pct+'%';if(pct>0){document.getElementById('dash-progress-text').textContent=(lang==='en'?'Profile ':'Perfil ')+pct+'%';}}catch(e){}} updateDash(); window.addEventListener('storage',updateDash); setInterval(updateDash,2000);
 </script>
 </body>
 </html>
