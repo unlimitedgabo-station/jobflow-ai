@@ -77,9 +77,15 @@ create trigger guard_employer_application_update
 do $$
 declare c record;
 begin
-  for c in select conname from pg_constraint
-    where conrelid = 'public.applications'::regclass and contype = 'c'
-      and pg_get_constraintdef(oid) ilike '%status%'
+  for c in
+    select con.conname
+    from pg_constraint con
+    join pg_attribute att
+      on att.attrelid = con.conrelid and att.attnum = any(con.conkey)
+    where con.conrelid = 'public.applications'::regclass
+      and con.contype = 'c'
+      and array_length(con.conkey, 1) = 1
+      and att.attname = 'status'
   loop
     execute format('alter table public.applications drop constraint %I', c.conname);
   end loop;
