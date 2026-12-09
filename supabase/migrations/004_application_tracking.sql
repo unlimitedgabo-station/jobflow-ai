@@ -115,6 +115,7 @@ begin
     execute format('alter table public.applications drop constraint %I', c.conname);
   end loop;
 end $$;
+alter table public.applications drop constraint if exists applications_status_check;
 alter table public.applications add constraint applications_status_check
   check (status in ('saved','applied','received','seen','review',
                     'interview','offer','rejected','withdrawn'));
@@ -132,3 +133,7 @@ create policy "Employers read candidate resume of own jobs" on storage.objects
         and a.cv_path = storage.objects.name
         and (storage.foldername(storage.objects.name))[1] = a.user_id::text
         and j.owner_id = auth.uid()));
+
+-- Permisos explícitos: mensajes solo leer y enviar, nunca editar/borrar.
+revoke all on public.application_messages from anon, authenticated;
+grant select, insert on public.application_messages to authenticated;
