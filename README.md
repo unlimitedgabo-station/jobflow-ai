@@ -6,6 +6,9 @@ Plataforma gratuita para organizar la búsqueda de empleo, crear un currículum 
 
 - Interfaz bilingüe (español/inglés) en todas las páginas, adaptable a móvil e instalable como PWA con accesos directos (vacantes, subir currículum, solicitudes, entrevistas).
 - Seguimiento de solicitudes y creador de CV con almacenamiento local; con sesión iniciada se sincronizan con la cuenta.
+- Vacantes recientes en la página principal al abrir (Remotive, caché 6 h), ordenadas por coincidencia con las habilidades de tu currículum, con filtros por categoría y guardado en un toque.
+- Alertas de vacantes: guarda una búsqueda (con o sin sesión) y la página principal avisa cuando aparecen ofertas nuevas; notificación opcional del navegador. La revisión ocurre al abrir la app (sin servidor).
+- Certificaciones gratuitas: sección con cursos sin costo en español e inglés (Capacítate para el empleo, Google Actívate, freeCodeCamp, HubSpot Academy y más).
 - [`resume-import.html`](./resume-import.html): importa PDF, DOCX, TXT o una foto del currículum (OCR en el navegador, también para PDF escaneados); extrae datos, rellena un borrador editable, lo guarda en el dispositivo o en tu cuenta (bucket privado `documents` + respaldo en `cv_backups`) y lo exporta para CV Studio. Se llega desde el botón «Subir mi currículum» de la sección Currículum.
 - [`account.html`](./account.html): autenticación Supabase, perfil sincronizado, búsqueda de vacantes reales (ofertas remotas de Remotive con caché local de 6 h y atribución, vacantes de la tabla `jobs` y enlaces directos a Indeed, LinkedIn, ZipRecruiter y Google Empleos; funciona sin sesión), búsquedas guardadas, solicitudes y respaldos de CV.
 - [`cv-studio.html`](./cv-studio.html): editor avanzado con analizador de compatibilidad, generador de cartas de presentación, PDF y guardado/carga en la cuenta.
