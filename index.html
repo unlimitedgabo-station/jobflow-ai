@@ -898,6 +898,8 @@
       cat_design: "Diseño",
       cat_data: "Datos",
       cat_dev: "Programación",
+      alert_new: "{n} vacante(s) nuevas para «{q}»",
+      alert_view: "Verlas",
       tracker_intro: "Guarda cada empleo al que aplicas y sigue su estado. Tus datos se quedan en este teléfono.",
       tracker_cloud_link: "¿Quieres guardarlas en tu cuenta y verlas en cualquier teléfono? →",
       sync_on: "✓ Sincronizado con tu cuenta",
@@ -1038,6 +1040,8 @@
       cat_design: "Design",
       cat_data: "Data",
       cat_dev: "Software",
+      alert_new: "{n} new opening(s) for “{q}”",
+      alert_view: "View them",
       tracker_intro: "Save every job you apply to and track its status. Your data stays on this phone.",
       tracker_cloud_link: "Want to keep them in your account and see them on any phone? →",
       sync_on: "✓ Synced with your account",
@@ -1729,6 +1733,53 @@
     });
     var status = document.getElementById("jobs-status");
     if (status) { status.textContent = list.length ? "" : d.jobs_none; }
+  }
+
+  function checkJobAlerts() {
+    try {
+      var searches = JSON.parse(localStorage.getItem("jobflow_saved_searches_v1") || "[]");
+      if (!Array.isArray(searches) || !searches.length || !jobFeed.length) { return; }
+      var seen = {};
+      try { seen = JSON.parse(localStorage.getItem("jobflow_seen_jobs_v1") || "{}"); } catch (e) {}
+      var d = I18N[currentLang];
+      var banners = [];
+      searches.forEach(function (s) {
+        var key = [s.query || "", s.location || "", s.modality || ""].join("|").toLowerCase();
+        var terms = normalizeText(s.query || "").split(/\s+/).filter(Boolean);
+        var matches = jobFeed.filter(function (job) {
+          if (s.modality === "onsite" || s.modality === "hybrid") { return false; }
+          var hay = normalizeText([job.title, job.company, job.tags, job.category].join(" "));
+          return terms.every(function (term) { return hay.indexOf(term) >= 0; });
+        });
+        var known = seen[key] || [];
+        var fresh = matches.filter(function (job) { return known.indexOf(job.url) < 0; });
+        if (fresh.length) { banners.push({ search: s, count: fresh.length }); }
+        seen[key] = matches.map(function (job) { return job.url; }).slice(0, 200);
+      });
+      try { localStorage.setItem("jobflow_seen_jobs_v1", JSON.stringify(seen)); } catch (e) {}
+      if (!banners.length) { return; }
+      var box = document.getElementById("jobs-alert");
+      box.textContent = "";
+      banners.forEach(function (b) {
+        var div = el("div", "alert-banner");
+        var label = [b.search.query, b.search.location].filter(Boolean).join(" · ") || d.cat_all;
+        div.appendChild(el("span", "", "🔔 " + d.alert_new.replace("{n}", b.count).replace("{q}", label)));
+        var link = el("a", "btn btn-primary btn-small", d.alert_view);
+        link.href = "./account.html?q=" + encodeURIComponent(b.search.query || "") +
+          (b.search.location ? "&l=" + encodeURIComponent(b.search.location) : "") + "#vacantes";
+        div.appendChild(link);
+        box.appendChild(div);
+      });
+      if ("Notification" in window && Notification.permission === "granted" &&
+          navigator.serviceWorker && navigator.serviceWorker.ready) {
+        var total = banners.reduce(function (sum, b) { return sum + b.count; }, 0);
+        var body = d.alert_new.replace("{n}", total)
+          .replace("{q}", banners[0].search.query || d.cat_all);
+        navigator.serviceWorker.ready.then(function (reg) {
+          reg.showNotification("JobFlow AI", { body: body, icon: "./icon-192.png" });
+        }).catch(function () {});
+      }
+    } catch (e) { /* las alertas son opcionales */ }
   }
 
   // ---------- Sincronización con la cuenta (opcional, si hay sesión) ----------

@@ -43,7 +43,7 @@
       <div class="field"><label for="app-url" data-i18n="f_link">Enlace</label><input id="app-url" type="url" maxlength="1000" placeholder="https://…"></div><div class="field"><label for="app-status" data-i18n="f_status">Estado</label><select id="app-status"><option value="saved" data-i18n="st_saved">Guardada</option><option value="applied" data-i18n="st_applied">Aplicada</option><option value="interview" data-i18n="st_interview">Entrevista</option><option value="offer" data-i18n="st_offer">Oferta</option><option value="rejected" data-i18n="st_rejected">Rechazada</option></select></div>
     </div><div class="field"><label for="app-notes" data-i18n="f_notes">Notas</label><textarea id="app-notes" maxlength="4000"></textarea></div><button type="submit" data-i18n="save_app">Guardar solicitud</button><span id="application-status" class="status" role="status"></span></form><div id="applications-list" aria-live="polite"></div></section>
   </div>
-  <section class="panel" id="vacantes"><h2 data-i18n="jobs_title">Buscar vacantes</h2><p class="muted" data-i18n="jobs_intro">Ofertas remotas reales dentro de JobFlow y enlaces directos para buscar cerca de ti. No necesitas cuenta para buscar; con cuenta puedes guardar búsquedas y solicitudes en la nube.</p><form id="job-search-form"><div class="grid"><div class="field"><label for="job-query" data-i18n="f_query">Puesto o palabras clave</label><input id="job-query" maxlength="160"></div><div class="field"><label for="job-location" data-i18n="f_location">Ubicación</label><input id="job-location" maxlength="160"></div><div class="field"><label for="job-modality" data-i18n="f_modality">Modalidad</label><select id="job-modality"><option value="" data-i18n="mod_all">Todas</option><option value="remote" data-i18n="mod_remote">Remoto</option><option value="hybrid" data-i18n="mod_hybrid">Híbrido</option><option value="onsite" data-i18n="mod_onsite">Presencial</option></select></div></div><div class="row"><button type="submit" data-i18n="search_btn">Buscar vacantes</button><button class="secondary" id="save-search-btn" type="button" data-i18n="save_search">Guardar búsqueda</button></div></form><div class="row" id="external-links" aria-label="Buscar en otros sitios"></div><p id="job-search-status" class="status" role="status"></p><div id="job-results"></div><h3 data-i18n="saved_searches">Búsquedas guardadas</h3><div id="saved-searches-list"><p class="muted" data-i18n="saved_hint">Inicia sesión para guardar búsquedas en tu cuenta.</p></div></section>
+  <section class="panel" id="vacantes"><h2 data-i18n="jobs_title">Buscar vacantes</h2><p class="muted" data-i18n="jobs_intro">Ofertas remotas reales dentro de JobFlow y enlaces directos para buscar cerca de ti. No necesitas cuenta para buscar; con cuenta puedes guardar búsquedas y solicitudes en la nube.</p><form id="job-search-form"><div class="grid"><div class="field"><label for="job-query" data-i18n="f_query">Puesto o palabras clave</label><input id="job-query" maxlength="160"></div><div class="field"><label for="job-location" data-i18n="f_location">Ubicación</label><input id="job-location" maxlength="160"></div><div class="field"><label for="job-modality" data-i18n="f_modality">Modalidad</label><select id="job-modality"><option value="" data-i18n="mod_all">Todas</option><option value="remote" data-i18n="mod_remote">Remoto</option><option value="hybrid" data-i18n="mod_hybrid">Híbrido</option><option value="onsite" data-i18n="mod_onsite">Presencial</option></select></div></div><div class="row"><button type="submit" data-i18n="search_btn">Buscar vacantes</button><button class="secondary" id="save-search-btn" type="button" data-i18n="save_search">Guardar búsqueda</button></div></form><div class="row" id="external-links" aria-label="Buscar en otros sitios"></div><div class="row"><button class="secondary" id="notify-btn" type="button" data-i18n="notify_btn">🔔 Activar notificaciones</button><span class="muted" data-i18n="notify_note">Te avisamos al abrir JobFlow cuando haya vacantes nuevas para tus búsquedas guardadas.</span></div><p id="job-search-status" class="status" role="status"></p><div id="job-results"></div><h3 data-i18n="saved_searches">Búsquedas guardadas</h3><div id="saved-searches-list"><p class="muted" data-saved-hint data-i18n="saved_hint">Guarda una búsqueda y activa la alerta: te avisamos en la página principal cuando aparezcan vacantes nuevas.</p></div></section>
   <div id="workspace-cv" hidden>
     <section class="panel"><h2 data-i18n="cv_title">Respaldo de currículum en la nube</h2><p class="muted" data-i18n-html="cv_note">Pega o edita JSON. Se guarda como dato privado de tu cuenta (tabla <code>cv_backups</code>).</p><div class="field"><label for="cv-json" data-i18n="cv_json_label">Contenido del currículum (JSON)</label><textarea id="cv-json" placeholder='{"name":"Tu nombre","skills":["..."],"experience":[]}'></textarea></div><div class="row"><button id="save-cv-btn" type="button" data-i18n="save_cloud">Guardar en la nube</button><button class="secondary" id="load-cv-btn" type="button" data-i18n="load_backup">Cargar respaldo</button></div><p id="cv-status" class="status" role="status"></p></section>
   </div>
@@ -73,7 +73,10 @@
       jobs_intro:'Ofertas remotas reales dentro de JobFlow y enlaces directos para buscar cerca de ti. No necesitas cuenta para buscar; con cuenta puedes guardar búsquedas y solicitudes en la nube.',
       f_query:'Puesto o palabras clave', f_modality:'Modalidad', mod_all:'Todas', mod_remote:'Remoto', mod_hybrid:'Híbrido', mod_onsite:'Presencial',
       search_btn:'Buscar vacantes', save_search:'Guardar búsqueda', saved_searches:'Búsquedas guardadas',
-      saved_hint:'Inicia sesión para guardar búsquedas en tu cuenta.',
+      saved_hint:'Guarda una búsqueda y activa la alerta: te avisamos en la página principal cuando aparezcan vacantes nuevas.',
+      notify_btn:'🔔 Activar notificaciones', notify_on:'Notificaciones activadas ✓',
+      notify_note:'Te avisamos al abrir JobFlow cuando haya vacantes nuevas para tus búsquedas guardadas.',
+      search_saved_alert:'Búsqueda guardada con alerta 🔔. En la página principal verás las vacantes nuevas para esta búsqueda.',
       cv_title:'Respaldo de currículum en la nube',
       cv_note:'Pega o edita JSON. Se guarda como dato privado de tu cuenta (tabla <code>cv_backups</code>).',
       cv_json_label:'Contenido del currículum (JSON)', save_cloud:'Guardar en la nube', load_backup:'Cargar respaldo',
@@ -122,7 +125,10 @@
       jobs_intro:'Real remote openings inside JobFlow plus direct links to search near you. No account needed to search; with an account you can save searches and applications in the cloud.',
       f_query:'Role or keywords', f_modality:'Work mode', mod_all:'All', mod_remote:'Remote', mod_hybrid:'Hybrid', mod_onsite:'On-site',
       search_btn:'Search openings', save_search:'Save search', saved_searches:'Saved searches',
-      saved_hint:'Sign in to save searches to your account.',
+      saved_hint:'Save a search to turn on its alert: we will show new openings for it on the home page.',
+      notify_btn:'🔔 Turn on notifications', notify_on:'Notifications on ✓',
+      notify_note:'We let you know when you open JobFlow if there are new openings for your saved searches.',
+      search_saved_alert:'Search saved with alert 🔔. New openings for this search will appear on the home page.',
       cv_title:'Resume backup in the cloud',
       cv_note:'Paste or edit JSON. It is stored as private data in your account (<code>cv_backups</code> table).',
       cv_json_label:'Resume content (JSON)', save_cloud:'Save to the cloud', load_backup:'Load backup',
@@ -194,7 +200,7 @@
     $('workspace').hidden = !currentUser;
     $('workspace-cv').hidden = !currentUser;
     $('auth-panel').hidden = !client || Boolean(currentUser);
-    if (!currentUser) { $('saved-searches-list').innerHTML='<p class="muted">'+t('saved_hint')+'</p>'; return; }
+    if (!currentUser) { $('saved-searches-list').innerHTML='<p class="muted" data-saved-hint>'+t('saved_hint')+'</p>'; renderLocalSavedSearches(); return; }
     $('signed-in-as').textContent = currentUser.email || currentUser.id;
     await Promise.allSettled([loadProfile(), loadApplications(), loadSavedSearches(), loadCV()]);
   }
@@ -299,16 +305,48 @@
     credit.innerHTML=t('credit');
     root.appendChild(credit);
   }
+  const LOCAL_SEARCHES='jobflow_saved_searches_v1';
+  function getLocalSearches(){try{const v=JSON.parse(localStorage.getItem(LOCAL_SEARCHES)||'[]');return Array.isArray(v)?v:[];}catch{return[];}}
+  function setLocalSearches(list){try{localStorage.setItem(LOCAL_SEARCHES,JSON.stringify(list.slice(0,20)));}catch{}}
+  function renderLocalSavedSearches(){
+    const root=$('saved-searches-list');
+    root.querySelectorAll('[data-local-search]').forEach(n=>n.remove());
+    const list=getLocalSearches();
+    const hint=root.querySelector('[data-saved-hint]');
+    if(hint)hint.hidden=list.length>0||Boolean(root.querySelector('[data-cloud-search]'));
+    list.forEach((s,i)=>{
+      const div=document.createElement('div');div.className='item row';div.setAttribute('data-local-search','1');
+      const name=[s.query,s.location,s.modality].filter(Boolean).join(' · ')||t('all_jobs');
+      div.innerHTML=`<button class="secondary" type="button">🔔 ${safe(name)}</button><button class="danger" type="button">${t('delete')}</button>`;
+      const btns=div.querySelectorAll('button');
+      btns[0].addEventListener('click',()=>{lastSearch={query:s.query||'',location:s.location||'',modality:s.modality||''};$('job-query').value=lastSearch.query;$('job-location').value=lastSearch.location;$('job-modality').value=lastSearch.modality;searchJobs();document.getElementById('vacantes').scrollIntoView();});
+      btns[1].addEventListener('click',()=>{const next=getLocalSearches();next.splice(i,1);setLocalSearches(next);renderLocalSavedSearches();});
+      root.appendChild(div);
+    });
+  }
   $('save-search-btn').addEventListener('click',async()=>{
     if(!lastSearch)lastSearch={query:$('job-query').value.trim(),location:$('job-location').value.trim(),modality:$('job-modality').value};
-    if(!currentUser||!client){status('job-search-status',t('save_search_login'),true);return;}
-    try{const name=[lastSearch.query,lastSearch.location,lastSearch.modality].filter(Boolean).join(' · ')||t('all_jobs');const {error}=await client.from('saved_searches').insert({user_id:currentUser.id,name,query:lastSearch.query||null,location:lastSearch.location||null,modality:lastSearch.modality||null});if(error)throw error;status('job-search-status',t('search_saved'));await loadSavedSearches();}catch(e){showError('job-search-status',e);}
+    const entry={query:lastSearch.query||'',location:lastSearch.location||'',modality:lastSearch.modality||''};
+    const list=getLocalSearches().filter(s=>!(s.query===entry.query&&s.location===entry.location&&s.modality===entry.modality));
+    list.unshift(entry);setLocalSearches(list);renderLocalSavedSearches();
+    if(currentUser&&client){
+      try{const name=[entry.query,entry.location,entry.modality].filter(Boolean).join(' · ')||t('all_jobs');const {error}=await client.from('saved_searches').insert({user_id:currentUser.id,name,query:entry.query||null,location:entry.location||null,modality:entry.modality||null});if(error)throw error;await loadSavedSearches();}catch(e){showError('job-search-status',e);return;}
+    }
+    status('job-search-status',t('search_saved_alert'));
   });
-  async function loadSavedSearches(){const {data,error}=await client.from('saved_searches').select('id,name,query,location,modality').order('created_at',{ascending:false}).limit(50);if(error)throw error;const root=$('saved-searches-list');root.replaceChildren();for(const search of data){const div=document.createElement('div');div.className='item row';div.innerHTML=`<button class="secondary" type="button" data-run-search="${safe(search.id)}">${safe(search.name)}</button><button class="danger" type="button" data-delete-search="${safe(search.id)}">${t('delete')}</button>`;root.appendChild(div);}root.querySelectorAll('[data-run-search]').forEach(btn=>btn.addEventListener('click',()=>{const s=data.find(x=>x.id===btn.dataset.runSearch);lastSearch={query:s.query||'',location:s.location||'',modality:s.modality||''};$('job-query').value=lastSearch.query;$('job-location').value=lastSearch.location;$('job-modality').value=lastSearch.modality;searchJobs();}));root.querySelectorAll('[data-delete-search]').forEach(btn=>btn.addEventListener('click',async()=>{const {error}=await client.from('saved_searches').delete().eq('id',btn.dataset.deleteSearch).eq('user_id',currentUser.id);if(error)showError('job-search-status',error);else loadSavedSearches();}));}
+  async function loadSavedSearches(){const {data,error}=await client.from('saved_searches').select('id,name,query,location,modality').order('created_at',{ascending:false}).limit(50);if(error)throw error;const root=$('saved-searches-list');root.querySelectorAll('[data-cloud-search]').forEach(n=>n.remove());const hint=root.querySelector('[data-saved-hint]');if(hint)hint.hidden=data.length>0||getLocalSearches().length>0;for(const search of data){const div=document.createElement('div');div.className='item row';div.setAttribute('data-cloud-search','1');div.innerHTML=`<button class="secondary" type="button" data-run-search="${safe(search.id)}">☁ ${safe(search.name)}</button><button class="danger" type="button" data-delete-search="${safe(search.id)}">${t('delete')}</button>`;root.appendChild(div);}root.querySelectorAll('[data-run-search]').forEach(btn=>btn.addEventListener('click',()=>{const s=data.find(x=>x.id===btn.dataset.runSearch);lastSearch={query:s.query||'',location:s.location||'',modality:s.modality||''};$('job-query').value=lastSearch.query;$('job-location').value=lastSearch.location;$('job-modality').value=lastSearch.modality;searchJobs();}));root.querySelectorAll('[data-delete-search]').forEach(btn=>btn.addEventListener('click',async()=>{const {error}=await client.from('saved_searches').delete().eq('id',btn.dataset.deleteSearch).eq('user_id',currentUser.id);if(error)showError('job-search-status',error);else loadSavedSearches();}));}
   $('save-cv-btn').addEventListener('click',async()=>{try{const content=JSON.parse($('cv-json').value);status('cv-status',t('saving'));const {error}=await client.from('cv_backups').upsert({user_id:currentUser.id,title:'Currículum principal',content,updated_at:new Date().toISOString()},{onConflict:'user_id,title'});if(error){if(error.code==='42P10')throw new Error(t('cv_unique_error'));throw error;}status('cv-status',t('cv_saved'));}catch(e){showError('cv-status',e);}});
   async function loadCV(){const {data,error}=await client.from('cv_backups').select('content').eq('user_id',currentUser.id).order('updated_at',{ascending:false}).limit(1).maybeSingle();if(error)throw error;if(data)$('cv-json').value=JSON.stringify(data.content,null,2);}
   $('load-cv-btn').addEventListener('click',async()=>{try{await loadCV();status('cv-status',$('cv-json').value?t('cv_loaded'):t('cv_none'));}catch(e){showError('cv-status',e);}});
   setUiLang((()=>{ try{ return localStorage.getItem('jobflow-lang') || (navigator.language||'es').slice(0,2); }catch{ return 'es'; } })());
+  renderLocalSavedSearches();
+  (function initNotify(){
+    const btn=$('notify-btn');
+    if(!btn||!('Notification' in window)){if(btn)btn.hidden=true;return;}
+    const paint=()=>{if(Notification.permission==='granted'){btn.textContent=t('notify_on');btn.disabled=true;}};
+    btn.addEventListener('click',async()=>{try{await Notification.requestPermission();}catch{}paint();});
+    paint();
+  })();
   const params=new URLSearchParams(location.search);
   if(params.get('q')||params.get('l')){
     $('job-query').value=params.get('q')||'';
