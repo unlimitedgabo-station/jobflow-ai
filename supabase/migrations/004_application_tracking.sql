@@ -44,14 +44,16 @@ create policy "Application participants read messages" on public.application_mes
   for select using (exists (select 1 from public.applications a
     left join public.jobs j on j.id = a.job_id
     where a.id = application_messages.application_id
-      and (a.user_id = auth.uid() or j.owner_id = auth.uid())));
+      and (a.user_id = auth.uid()
+        or (a.status <> 'saved' and j.owner_id = auth.uid()))));
 drop policy if exists "Application participants send messages" on public.application_messages;
 create policy "Application participants send messages" on public.application_messages
   for insert with check (sender_id = auth.uid() and exists (
     select 1 from public.applications a
     left join public.jobs j on j.id = a.job_id
     where a.id = application_messages.application_id
-      and (a.user_id = auth.uid() or j.owner_id = auth.uid())));
+      and (a.user_id = auth.uid()
+        or (a.status <> 'saved' and j.owner_id = auth.uid()))));
 
 -- cv_path: ruta del currículum en bucket privado documents (opcional).
 alter table public.applications
