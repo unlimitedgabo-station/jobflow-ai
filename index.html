@@ -729,6 +729,28 @@
     </div>
   </section>
 
+
+  <section class="section" id="eventos">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>🎪 Ferias y eventos de empleo</h2>
+        <p>Conoce empleadores cara a cara cerca de ti. Guarda la fecha y te recordamos al abrir JobFlow.</p>
+      </div>
+      <div class="chips">
+        <a class="chip" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=feria+de+empleo+job+fair+Salinas+Soledad+CA">🔎 Ferias cerca de Salinas y Soledad ↗</a>
+        <a class="chip" target="_blank" rel="noopener noreferrer" href="https://www.eventbrite.com/d/ca--salinas/job-fair/">Eventbrite: job fairs ↗</a>
+        <a class="chip" target="_blank" rel="noopener noreferrer" href="https://edd.ca.gov/en/jobs_and_training/">EDD California: empleo y capacitación ↗</a>
+      </div>
+      <div class="field"><label for="event-name">¿Te invitaron a una feria o entrevista? Guárdala aquí</label>
+      <input id="event-name" maxlength="120" placeholder="Ej. Feria de empleo en Salinas"></div>
+      <div class="field"><label for="event-when">Fecha y hora</label>
+      <input id="event-when" type="datetime-local"></div>
+      <div class="field"><label for="event-where">Lugar</label>
+      <input id="event-where" maxlength="160" placeholder="Ej. 344 Salinas St, Salinas"></div>
+      <div class="chips"><button type="button" class="chip" id="event-save">💾 Guardar y recordarme</button></div>
+      <div id="event-list"></div>
+    </div>
+  </section>
   <section class="section" id="tracker">
     <div class="wrap">
       <div class="section-head">
@@ -1047,7 +1069,7 @@
       trade_cleaning: "🧹 Limpieza", trade_construction: "🔨 Construcción", trade_sales: "🛒 Ventas y tienda",
       trade_support: "📞 Servicio al cliente", trade_office: "💻 Oficina y tecnología",
       filter_noexp: "Sin experiencia", filter_now: "Contratación inmediata", filter_full: "Tiempo completo",
-      filter_part: "Medio tiempo", filter_salary: "Salario visible", filter_season: "🌾 Temporal / temporada",
+      filter_part: "Medio tiempo", filter_salary: "Salario visible", filter_season: "🌾 Temporal / temporada", filter_second: "🌱 Segunda oportunidad",
       jobs_search_label: "Buscar por puesto, negocio o ciudad", jobs_search_ph: "Ej. cocinero, almacén, Salinas…",
       jobs_count: "{n} vacante(s)",
       jobs_show_more: "Ver más oportunidades",
@@ -1267,7 +1289,7 @@
       trade_cleaning: "🧹 Cleaning", trade_construction: "🔨 Construction", trade_sales: "🛒 Sales & retail",
       trade_support: "📞 Customer service", trade_office: "💻 Office & tech",
       filter_noexp: "No experience", filter_now: "Hiring immediately", filter_full: "Full-time",
-      filter_part: "Part-time", filter_salary: "Pay shown", filter_season: "🌾 Temporary / seasonal",
+      filter_part: "Part-time", filter_salary: "Pay shown", filter_season: "🌾 Temporary / seasonal", filter_second: "🌱 Second chance",
       jobs_search_label: "Search by job, business or city", jobs_search_ph: "E.g. cook, warehouse, Salinas…",
       jobs_count: "{n} opening(s)",
       jobs_show_more: "Show more opportunities",
@@ -1902,7 +1924,8 @@
     ["full", "filter_full", ["full-time","full time","tiempo completo"]],
     ["part", "filter_part", ["part-time","part time","medio tiempo"]],
     ["salary", "filter_salary", null],
-    ["season", "filter_season", ["temporal","temporary","temporada","seasonal","season","cosecha","harvest","temp-to-hire","contrato","contract"]]
+    ["season", "filter_season", ["temporal","temporary","temporada","seasonal","season","cosecha","harvest","temp-to-hire","contrato","contract"]],
+    ["second", "filter_second", ["segunda oportunidad","second chance","fair chance","reentry","background friendly","sin importar tu pasado","all backgrounds"]]
   ];
   var jobTrade = "all", jobFilterSet = {}, jobQuery = "", jobLimit = 24;
   var userPos = null, jobMode = "all", jobCity = "";
@@ -2550,6 +2573,57 @@
         document.head.appendChild(sc);
       }
     });
+  })();
+
+  (function initEvents() {
+    var KEY = "jobflow-events-v1";
+    function load(){ try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; } }
+    function render(){
+      var box = document.getElementById("event-list");
+      if (!box) return;
+      var events = load().sort(function(a,b){ return a.when < b.when ? -1 : 1; });
+      box.textContent = "";
+      events.forEach(function(ev, i){
+        var card = el("article", "card");
+        var when = new Date(ev.when);
+        card.appendChild(el("h3", "", "🎪 " + ev.name));
+        card.appendChild(el("p", "meta", when.toLocaleString() + (ev.where ? " · " + ev.where : "")));
+        var row = el("div", "job-actions");
+        if (ev.where) {
+          var map = el("a", "btn btn-outline btn-small", "📍 Cómo llegar");
+          map.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ev.where);
+          map.target = "_blank"; map.rel = "noopener noreferrer";
+          row.appendChild(map);
+        }
+        var del = el("button", "btn btn-outline btn-small", "Borrar");
+        del.type = "button";
+        del.addEventListener("click", function(){
+          var list = load(); list.splice(i, 1);
+          try { localStorage.setItem(KEY, JSON.stringify(list)); } catch(e){}
+          render();
+        });
+        row.appendChild(del);
+        card.appendChild(row);
+        box.appendChild(card);
+      });
+    }
+    var btn = document.getElementById("event-save");
+    if (btn) btn.addEventListener("click", function(){
+      var name = document.getElementById("event-name").value.trim();
+      var when = document.getElementById("event-when").value;
+      var where = document.getElementById("event-where").value.trim();
+      if (!name || !when) { showToast("Escribe el nombre y la fecha"); return; }
+      var list = load(); list.push({name: name, when: when, where: where});
+      try { localStorage.setItem(KEY, JSON.stringify(list)); } catch(e){}
+      showToast("✅ Guardado. Te recordamos al abrir JobFlow.");
+      render();
+    });
+    render();
+    var soon = load().filter(function(ev){
+      var diff = new Date(ev.when) - Date.now();
+      return diff > 0 && diff < 48 * 3600 * 1000;
+    });
+    if (soon.length) showToast("🎪 Pronto: " + soon[0].name + " — " + new Date(soon[0].when).toLocaleString());
   })();
   (function initJobSearch() {
     var input = document.getElementById("job-search");
