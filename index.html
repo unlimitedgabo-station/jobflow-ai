@@ -366,6 +366,9 @@
   .job-feed { display: grid; gap: 16px; }
   @media (min-width: 700px) { .job-feed { grid-template-columns: 1fr 1fr; } }
   .job-card .company { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+  .apply-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+  .apply-box { max-width: 520px; width: 100%; }
+  .apply-box textarea { width: 100%; margin: 10px 0; }
   .job-card .meta { color: var(--muted); font-size: 0.88rem; }
   .job-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
   .tag-foryou { border-color: var(--green); color: var(--green); }
@@ -950,6 +953,16 @@
       jobs_save: "Guardar",
       jobs_saved: "Guardada ✓",
       jobs_saved_toast: "Vacante guardada en Mis solicitudes.",
+      jobs_apply: "⚡ Aplicar en 1 toque",
+      jobs_applied: "Aplicada ✓",
+      apply_need_cv: "Primero sube o crea tu currículum para aplicar en 1 toque.",
+      apply_done: "¡Aplicada! Quedó en Mis solicitudes como Aplicada.",
+      apply_msg_title: "Tu mensaje de presentación",
+      apply_msg_note: "Cópialo y pégalo donde apliques (formulario, correo o WhatsApp). Adjunta tu currículum si te lo piden.",
+      apply_copy: "Copiar mensaje",
+      apply_copied: "¡Copiado!",
+      apply_open: "Abrir la vacante ↗",
+      apply_close: "Cerrar",
       jobs_foryou_badge: "Para ti ★",
       cat_all: "Todas",
       cat_support: "Servicio al cliente",
@@ -1105,6 +1118,16 @@
       jobs_save: "Save",
       jobs_saved: "Saved ✓",
       jobs_saved_toast: "Opening saved to My applications.",
+      jobs_apply: "⚡ 1-tap apply",
+      jobs_applied: "Applied ✓",
+      apply_need_cv: "First upload or create your resume to use 1-tap apply.",
+      apply_done: "Applied! It is in My applications as Applied.",
+      apply_msg_title: "Your introduction message",
+      apply_msg_note: "Copy and paste it wherever you apply (form, email or WhatsApp). Attach your resume if asked.",
+      apply_copy: "Copy message",
+      apply_copied: "Copied!",
+      apply_open: "Open the listing ↗",
+      apply_close: "Close",
       jobs_foryou_badge: "For you ★",
       cat_all: "All",
       cat_support: "Customer support",
@@ -1792,8 +1815,12 @@
       card.appendChild(el("p", "meta",
         [job.location, job.type, job.salary, job.date].filter(Boolean).join(" · ")));
       var actions = el("div", "job-actions");
+      var applyBtn = el("button", "btn btn-primary btn-small", d.jobs_apply);
+      applyBtn.type = "button";
+      applyBtn.addEventListener("click", function () { applyOneTap(job, applyBtn); });
+      actions.appendChild(applyBtn);
       if (job.url) {
-        var link = el("a", "btn btn-primary btn-small", d.jobs_view);
+        var link = el("a", "btn btn-outline btn-small", d.jobs_view);
         link.href = job.url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
@@ -1819,6 +1846,93 @@
     });
     var status = document.getElementById("jobs-status");
     if (status) { status.textContent = list.length ? "" : d.jobs_none; }
+  }
+
+  function getProfile() {
+    var p = {};
+    try { p = JSON.parse(localStorage.getItem("jobflow_cv") || "{}") || {}; } catch (e) {}
+    if (!p.name && typeof cv !== "undefined" && cv) { p = cv; }
+    return p;
+  }
+  function applyMessage(job, p) {
+    var skills = String(p.skills || "").split(/[,;\n]+/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 3).join(", ");
+    if (currentLang === "en") {
+      return "Hello, I'm " + (p.name || "") + ". I'm interested in the " + job.title + " position at " + job.company + "." +
+        (skills ? " My experience includes: " + skills + "." : "") +
+        (p.summary ? " " + String(p.summary).slice(0, 220) : "") +
+        (p.phone ? " You can reach me at " + p.phone + "." : "") +
+        " I can attach my resume. Thank you for your time!";
+    }
+    return "Hola, soy " + (p.name || "") + ". Me interesa el puesto de " + job.title + " en " + job.company + "." +
+      (skills ? " Tengo experiencia en: " + skills + "." : "") +
+      (p.summary ? " " + String(p.summary).slice(0, 220) : "") +
+      (p.phone ? " Mi teléfono es " + p.phone + "." : "") +
+      " Puedo adjuntar mi currículum. ¡Gracias por su tiempo!";
+  }
+  function applyOneTap(job, btn) {
+    var d = I18N[currentLang];
+    var p = getProfile();
+    if (!p.name) {
+      showToast(d.apply_need_cv);
+      var up = document.getElementById("cv");
+      if (up) { up.scrollIntoView({ behavior: "smooth" }); }
+      return;
+    }
+    var existing = apps.find(function (a) { return a.url && job.url && a.url === job.url; });
+    if (existing) {
+      existing.status = "applied";
+      saveApps(); renderApps();
+      if (typeof cloudUpdate === "function") { cloudUpdate(existing); }
+    } else {
+      var app = { id: newId(), position: job.title.slice(0, 80), company: job.company.slice(0, 80),
+        url: job.url || "", status: "applied",
+        notes: "Aplicada en 1 toque desde Vacantes.", created: new Date().toISOString() };
+      apps.unshift(app);
+      saveApps(); renderApps(); cloudInsert(app);
+    }
+    btn.textContent = d.jobs_applied;
+    btn.disabled = true;
+    showToast(d.apply_done);
+    showApplyModal(job, applyMessage(job, p));
+  }
+  function showApplyModal(job, message) {
+    var d = I18N[currentLang];
+    var old = document.getElementById("apply-modal");
+    if (old) { old.remove(); }
+    var overlay = el("div", "apply-overlay");
+    overlay.id = "apply-modal";
+    var box = el("div", "apply-box card");
+    box.appendChild(el("h3", "", d.apply_msg_title));
+    box.appendChild(el("p", "muted", d.apply_msg_note));
+    var ta = document.createElement("textarea");
+    ta.value = message;
+    ta.rows = 6;
+    ta.readOnly = true;
+    box.appendChild(ta);
+    var row = el("div", "job-actions");
+    var copy = el("button", "btn btn-primary btn-small", d.apply_copy);
+    copy.type = "button";
+    copy.addEventListener("click", function () {
+      ta.select();
+      var done = function () { copy.textContent = d.apply_copied; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(message).then(done).catch(function () { document.execCommand("copy"); done(); });
+      } else { document.execCommand("copy"); done(); }
+    });
+    row.appendChild(copy);
+    if (job.url) {
+      var open = el("a", "btn btn-outline btn-small", d.apply_open);
+      open.href = job.url; open.target = "_blank"; open.rel = "noopener noreferrer";
+      row.appendChild(open);
+    }
+    var close = el("button", "btn btn-outline btn-small", d.apply_close);
+    close.type = "button";
+    close.addEventListener("click", function () { overlay.remove(); });
+    row.appendChild(close);
+    box.appendChild(row);
+    overlay.appendChild(box);
+    overlay.addEventListener("click", function (ev) { if (ev.target === overlay) { overlay.remove(); } });
+    document.body.appendChild(overlay);
   }
 
   function checkJobAlerts() {

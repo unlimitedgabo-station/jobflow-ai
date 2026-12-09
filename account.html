@@ -109,6 +109,14 @@
       found:'{n} vacante(s) encontradas.', view_offer:'Ver oferta ↗', save_to_apps:'Guardar en mis solicitudes',
       credit:'Ofertas remotas de <a href="https://remotive.com" target="_blank" rel="noopener noreferrer">Remotive</a>. Verifica siempre la oferta en el sitio original antes de aplicar.',
       saved_cloud:'Vacante guardada en tus solicitudes.',
+      applied_cloud:'¡Aplicada! Quedó en tus solicitudes como Aplicada.',
+      applied_local:'¡Aplicada! Quedó en Mis solicitudes de este teléfono.',
+      apply_btn:'⚡ Aplicar en 1 toque',
+      applied_btn:'Aplicada ✓',
+      apply_need_cv:'Primero sube o crea tu currículum (página principal → Subir mi currículum) para aplicar en 1 toque.',
+      apply_msg_title:'Tu mensaje de presentación',
+      apply_msg_note:'Cópialo y pégalo donde apliques (formulario, correo o WhatsApp).',
+      apply_copy:'Copiar mensaje', apply_copied:'¡Copiado!', apply_open:'Abrir la vacante ↗', apply_close:'Cerrar',
       saved_local:'Vacante guardada en Mis solicitudes de este teléfono. Inicia sesión para sincronizarla en tu cuenta.',
       save_search_login:'Inicia sesión para guardar búsquedas en tu cuenta. La búsqueda ya funciona sin cuenta.',
       search_saved:'Búsqueda guardada.', all_jobs:'Todas las vacantes',
@@ -167,6 +175,14 @@
       found:'{n} opening(s) found.', view_offer:'View listing ↗', save_to_apps:'Save to my applications',
       credit:'Remote openings from <a href="https://remotive.com" target="_blank" rel="noopener noreferrer">Remotive</a>. Always verify the listing on the original site before applying.',
       saved_cloud:'Opening saved to your applications.',
+      applied_cloud:'Applied! It is in your applications as Applied.',
+      applied_local:'Applied! It is in My applications on this phone.',
+      apply_btn:'⚡ 1-tap apply',
+      applied_btn:'Applied ✓',
+      apply_need_cv:'First upload or create your resume (home page → Upload my resume) to use 1-tap apply.',
+      apply_msg_title:'Your introduction message',
+      apply_msg_note:'Copy and paste it wherever you apply (form, email or WhatsApp).',
+      apply_copy:'Copy message', apply_copied:'Copied!', apply_open:'Open the listing ↗', apply_close:'Close',
       saved_local:'Opening saved to My applications on this phone. Sign in to sync it to your account.',
       save_search_login:'Sign in to save searches to your account. Searching already works without an account.',
       search_saved:'Search saved.', all_jobs:'All openings',
@@ -299,18 +315,50 @@
     const hay=normalizeText([job.title,job.company,job.tags,job.category,job.location].join(' '));
     return terms.every(t=>hay.includes(t));
   }
-  async function saveJobToApplications(job){
+  async function saveJobToApplications(job,applyStatus){
     if(currentUser&&client){
-      const {error}=await client.from('applications').insert({user_id:currentUser.id,job_id:job.supabaseId||null,position:job.title.slice(0,160),company:job.company.slice(0,160),job_url:job.url||null,status:'saved'});
+      const {error}=await client.from('applications').insert({user_id:currentUser.id,job_id:job.supabaseId||null,position:job.title.slice(0,160),company:job.company.slice(0,160),job_url:job.url||null,status:applyStatus||'saved'});
       if(error)throw error;
-      status('job-search-status',t('saved_cloud'));
+      status('job-search-status',applyStatus==='applied'?t('applied_cloud'):t('saved_cloud'));
       await loadApplications();
     }else{
       let apps=[];try{apps=JSON.parse(localStorage.getItem('jobflow-apps-v1')||'[]');if(!Array.isArray(apps))apps=[];}catch{apps=[];}
-      apps.unshift({id:'app-'+Date.now().toString(36),position:job.title.slice(0,80),company:job.company.slice(0,80),url:job.url||'',status:'saved',notes:'Guardada desde Buscar vacantes ('+job.source+').',created:new Date().toISOString()});
+      apps.unshift({id:'app-'+Date.now().toString(36),position:job.title.slice(0,80),company:job.company.slice(0,80),url:job.url||'',status:applyStatus||'saved',notes:(applyStatus==='applied'?'Aplicada en 1 toque desde Buscar vacantes (':'Guardada desde Buscar vacantes (')+job.source+').',created:new Date().toISOString()});
       localStorage.setItem('jobflow-apps-v1',JSON.stringify(apps.slice(0,500)));
-      status('job-search-status',t('saved_local'));
+      status('job-search-status',applyStatus==='applied'?t('applied_local'):t('saved_local'));
     }
+  }
+  function getProfile(){let p={};try{p=JSON.parse(localStorage.getItem('jobflow_cv')||'{}')||{};}catch{}if(!p.name){try{p=JSON.parse(localStorage.getItem('jobflow-cv-v1')||'{}')||{};}catch{}}return p;}
+  function applyMessage(job,p){
+    const skills=String(p.skills||'').split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean).slice(0,3).join(', ');
+    if(uiLang==='en')return "Hello, I'm "+(p.name||'')+". I'm interested in the "+job.title+" position at "+job.company+"."+(skills?" My experience includes: "+skills+".":"")+(p.summary?" "+String(p.summary).slice(0,220):"")+(p.phone?" You can reach me at "+p.phone+".":"")+" I can attach my resume. Thank you for your time!";
+    return "Hola, soy "+(p.name||'')+". Me interesa el puesto de "+job.title+" en "+job.company+"."+(skills?" Tengo experiencia en: "+skills+".":"")+(p.summary?" "+String(p.summary).slice(0,220):"")+(p.phone?" Mi teléfono es "+p.phone+".":"")+" Puedo adjuntar mi currículum. ¡Gracias por su tiempo!";
+  }
+  async function applyOneTap(job,btn){
+    const p=getProfile();
+    if(!p.name){status('job-search-status',t('apply_need_cv'),true);return;}
+    await saveJobToApplications(job,'applied');
+    btn.textContent=t('applied_btn');btn.disabled=true;
+    showApplyModal(job,applyMessage(job,p));
+  }
+  function showApplyModal(job,message){
+    document.getElementById('apply-modal')?.remove();
+    const overlay=document.createElement('div');overlay.id='apply-modal';
+    overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60';
+    const box=document.createElement('div');box.className='panel';box.style.cssText='max-width:520px;width:100%';
+    const h=document.createElement('h3');h.textContent=t('apply_msg_title');box.appendChild(h);
+    const note=document.createElement('p');note.className='muted';note.textContent=t('apply_msg_note');box.appendChild(note);
+    const ta=document.createElement('textarea');ta.value=message;ta.rows=6;ta.readOnly=true;ta.style.width='100%';box.appendChild(ta);
+    const row=document.createElement('div');row.className='row';
+    const copy=document.createElement('button');copy.type='button';copy.textContent=t('apply_copy');
+    copy.addEventListener('click',async()=>{ta.select();try{await navigator.clipboard.writeText(message);}catch{document.execCommand('copy');}copy.textContent=t('apply_copied');});
+    row.appendChild(copy);
+    if(job.url){const open=document.createElement('a');open.className='button secondary';open.href=job.url;open.target='_blank';open.rel='noopener noreferrer';open.textContent=t('apply_open');row.appendChild(open);}
+    const close=document.createElement('button');close.type='button';close.className='secondary';close.textContent=t('apply_close');
+    close.addEventListener('click',()=>overlay.remove());row.appendChild(close);
+    box.appendChild(row);overlay.appendChild(box);
+    overlay.addEventListener('click',ev=>{if(ev.target===overlay)overlay.remove();});
+    document.body.appendChild(overlay);
   }
   async function searchJobs(){
     if(!lastSearch)lastSearch={query:$('job-query').value.trim(),location:$('job-location').value.trim(),modality:$('job-modality').value};
@@ -344,8 +392,9 @@
     status('job-search-status',t('found',{n:found.length})+' '+notes.join(' '));
     for(const job of found){
       const article=document.createElement('article');article.className='item';
-      article.innerHTML=`<h3>${safe(job.title)}</h3><strong>${safe(job.company)}</strong> <span class="tag">${safe(job.source)}</span><p class="muted">${safe(job.location||'Remoto')}${job.type?' · '+safe(job.type):''}${job.salary?' · '+safe(job.salary):''}${job.date?' · '+safe(job.date):''}</p><div class="row">${job.url?`<a class="button" href="${safe(job.url)}" target="_blank" rel="noopener noreferrer">${t('view_offer')}</a>`:''}<button class="secondary" type="button">${t('save_to_apps')}</button></div>`;
-      article.querySelector('button').addEventListener('click',async()=>{try{await saveJobToApplications(job);}catch(e){showError('job-search-status',e);}});
+      article.innerHTML=`<h3>${safe(job.title)}</h3><strong>${safe(job.company)}</strong> <span class="tag">${safe(job.source)}</span><p class="muted">${safe(job.location||'Remoto')}${job.type?' · '+safe(job.type):''}${job.salary?' · '+safe(job.salary):''}${job.date?' · '+safe(job.date):''}</p><div class="row"><button type="button" data-apply>${t('apply_btn')}</button>${job.url?`<a class="button secondary" href="${safe(job.url)}" target="_blank" rel="noopener noreferrer">${t('view_offer')}</a>`:''}<button class="secondary" type="button" data-save>${t('save_to_apps')}</button></div>`;
+      article.querySelector('[data-save]').addEventListener('click',async()=>{try{await saveJobToApplications(job);}catch(e){showError('job-search-status',e);}});
+      article.querySelector('[data-apply]').addEventListener('click',async(ev)=>{try{await applyOneTap(job,ev.currentTarget);}catch(e){showError('job-search-status',e);}});
       root.appendChild(article);
     }
     const credit=document.createElement('p');credit.className='muted';
