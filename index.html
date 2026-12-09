@@ -995,6 +995,8 @@
       jobs_saved: "Guardada ✓",
       jobs_saved_toast: "Vacante guardada en Mis solicitudes.",
       jobs_apply: "⚡ Aplicar en 1 toque",
+      jobs_share: "📲 Compartir",
+      jobs_share_msg: "Mira esta vacante en JobFlow AI: {title} en {company}{extra}. Aplica gratis aquí: {url}",
       jobs_applied: "Aplicada ✓",
       apply_need_cv: "Primero sube o crea tu currículum para aplicar en 1 toque.",
       apply_done: "¡Aplicada! Quedó en Mis solicitudes como Aplicada.",
@@ -1191,6 +1193,8 @@
       jobs_saved: "Saved ✓",
       jobs_saved_toast: "Opening saved to My applications.",
       jobs_apply: "⚡ 1-tap apply",
+      jobs_share: "📲 Share",
+      jobs_share_msg: "Check out this opening on JobFlow AI: {title} at {company}{extra}. Apply free here: {url}",
       jobs_applied: "Applied ✓",
       apply_need_cv: "First upload or create your resume to use 1-tap apply.",
       apply_done: "Applied! It is in My applications as Applied.",
@@ -2056,6 +2060,17 @@
         showToast(d.jobs_saved_toast);
       });
       actions.appendChild(save);
+      var share = el("a", "btn btn-outline btn-small", d.jobs_share);
+      var extra = [job.location, job.salary].filter(Boolean).join(" · ");
+      var shareText = (d.jobs_share_msg || "")
+        .replace("{title}", job.title)
+        .replace("{company}", job.company)
+        .replace("{extra}", extra ? " (" + extra + ")" : "")
+        .replace("{url}", "https://unlimitedgabo-station.github.io/jobflow-ai/#jobs");
+      share.href = "https://wa.me/?text=" + encodeURIComponent(shareText);
+      share.target = "_blank";
+      share.rel = "noopener noreferrer";
+      actions.appendChild(share);
       card.appendChild(actions);
       box.appendChild(card);
     });
