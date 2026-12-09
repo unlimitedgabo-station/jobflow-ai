@@ -711,8 +711,9 @@
       <p id="jobs-status" class="muted" role="status" data-i18n="jobs_loading">Cargando vacantes…</p>
       <div class="job-feed" id="job-feed"></div>
       <div class="jobs-more">
+        <button type="button" class="btn btn-outline" id="jobs-show-more" data-i18n="jobs_show_more">Ver más oportunidades</button>
         <a class="btn btn-primary" href="./account.html#vacantes" data-i18n="jobs_more">Ver más vacantes y buscar cerca de ti</a>
-        <span class="muted" data-i18n="jobs_credit">Ofertas remotas de Remotive; verifica la oferta en el sitio original antes de aplicar.</span>
+        <span class="muted" data-i18n="jobs_credit">Ofertas de negocios locales y fuentes remotas (Remotive, Remote OK, Jobicy, Arbeitnow); verifica la oferta en el sitio original antes de aplicar.</span>
       </div>
     </div>
   </section>
@@ -986,7 +987,7 @@
       jobs_error: "No se pudieron cargar las vacantes ahora. Toca «Ver más vacantes» para buscar en Indeed, LinkedIn y más.",
       jobs_none: "No hay vacantes en esta categoría ahora. Prueba con otra.",
       jobs_more: "Ver más vacantes y buscar cerca de ti",
-      jobs_credit: "Ofertas remotas de Remotive; verifica la oferta en el sitio original antes de aplicar.",
+      jobs_credit: "Ofertas de negocios locales y fuentes remotas (Remotive, Remote OK, Jobicy, Arbeitnow); verifica la oferta en el sitio original antes de aplicar.",
       jobs_view: "Ver oferta ↗",
       jobs_save: "Guardar",
       jobs_saved: "Guardada ✓",
@@ -1011,6 +1012,7 @@
       filter_part: "Medio tiempo", filter_salary: "Salario visible",
       jobs_search_label: "Buscar por puesto, negocio o ciudad", jobs_search_ph: "Ej. cocinero, almacén, Salinas…",
       jobs_count: "{n} vacante(s)",
+      jobs_show_more: "Ver más oportunidades",
       fu_title: "🔔 Hora de dar seguimiento",
       fu_text: "Aplicaste hace {days} días a {position} en {company} y aún no marcas respuesta. Un mensaje corto aumenta tus posibilidades:",
       fu_copy: "Copiar mensaje", fu_copied: "¡Copiado!", fu_whatsapp: "Escribir por WhatsApp",
@@ -1179,7 +1181,7 @@
       jobs_error: "Openings could not load right now. Tap “See more openings” to search on Indeed, LinkedIn and more.",
       jobs_none: "No openings in this category right now. Try another one.",
       jobs_more: "See more openings and search near you",
-      jobs_credit: "Remote openings from Remotive; verify the listing on the original site before applying.",
+      jobs_credit: "Openings from local businesses and remote sources (Remotive, Remote OK, Jobicy, Arbeitnow); verify the listing on the original site before applying.",
       jobs_view: "View listing ↗",
       jobs_save: "Save",
       jobs_saved: "Saved ✓",
@@ -1204,6 +1206,7 @@
       filter_part: "Part-time", filter_salary: "Pay shown",
       jobs_search_label: "Search by job, business or city", jobs_search_ph: "E.g. cook, warehouse, Salinas…",
       jobs_count: "{n} opening(s)",
+      jobs_show_more: "Show more opportunities",
       fu_title: "🔔 Time to follow up",
       fu_text: "You applied {days} days ago for {position} at {company} and have not marked a reply yet. A short message boosts your chances:",
       fu_copy: "Copy message", fu_copied: "Copied!", fu_whatsapp: "Message on WhatsApp",
@@ -1832,7 +1835,7 @@
     ["part", "filter_part", ["part-time","part time","medio tiempo"]],
     ["salary", "filter_salary", null]
   ];
-  var jobTrade = "all", jobFilterSet = {}, jobQuery = "";
+  var jobTrade = "all", jobFilterSet = {}, jobQuery = "", jobLimit = 24;
   function jobHay(job) {
     return normalizeText([job.title, job.company, job.location, job.type, job.tags, job.category, job.desc || ""].join(" "));
   }
@@ -1879,20 +1882,67 @@
     var status = document.getElementById("jobs-status");
     try {
       var cache = null;
-      try { cache = JSON.parse(localStorage.getItem("jobflow_remotive_cache_v1") || "null"); } catch (e) {}
-      if (cache && Array.isArray(cache.jobs) && Date.now() - cache.at < 6 * 60 * 60 * 1000) {
+      try { cache = JSON.parse(localStorage.getItem("jobflow_jobs_cache_v2") || "null"); } catch (e) {}
+      if (cache && Array.isArray(cache.jobs) && cache.jobs.length && Date.now() - cache.at < 6 * 60 * 60 * 1000) {
         jobFeed = cache.jobs;
       } else {
-        var res = await fetch("https://remotive.com/api/remote-jobs?limit=100");
-        if (!res.ok) { throw new Error("Remotive " + res.status); }
-        var data = await res.json();
-        jobFeed = (data.jobs || []).map(function (j) {
-          return { source: "Remotive", title: j.title || "", company: j.company_name || "",
-            location: j.candidate_required_location || "Remoto", type: j.job_type || "",
-            salary: j.salary || "", url: j.url || "", date: (j.publication_date || "").slice(0, 10),
-            tags: (j.tags || []).join(" "), category: j.category || "" };
+        var settled = await Promise.allSettled([
+          fetch("https://remotive.com/api/remote-jobs?limit=100").then(function (r) { return r.ok ? r.json() : null; }),
+          fetch("https://remoteok.com/api").then(function (r) { return r.ok ? r.json() : null; }),
+          fetch("https://jobicy.com/api/v2/remote-jobs?count=50").then(function (r) { return r.ok ? r.json() : null; }),
+          fetch("https://www.arbeitnow.com/api/job-board-api").then(function (r) { return r.ok ? r.json() : null; })
+        ]);
+        var all = [];
+        var remotive = settled[0].status === "fulfilled" ? settled[0].value : null;
+        if (remotive && Array.isArray(remotive.jobs)) {
+          remotive.jobs.forEach(function (j) {
+            all.push({ source: "Remotive", title: j.title || "", company: j.company_name || "",
+              location: j.candidate_required_location || "Remoto", type: j.job_type || "",
+              salary: j.salary || "", url: j.url || "", date: (j.publication_date || "").slice(0, 10),
+              tags: (j.tags || []).join(" "), category: j.category || "" });
+          });
+        }
+        var remoteok = settled[1].status === "fulfilled" ? settled[1].value : null;
+        if (Array.isArray(remoteok)) {
+          remoteok.slice(1).forEach(function (j) {
+            if (!j || !j.position) { return; }
+            all.push({ source: "Remote OK", title: j.position || "", company: j.company || "",
+              location: j.location || "Remoto", type: "",
+              salary: j.salary_min ? "$" + Math.round(j.salary_min / 1000) + "k-$" + Math.round((j.salary_max || j.salary_min) / 1000) + "k" : "",
+              url: j.url || j.apply_url || "", date: (j.date || "").slice(0, 10),
+              tags: (j.tags || []).join(" "), category: (j.tags || []).join(" ") });
+          });
+        }
+        var jobicy = settled[2].status === "fulfilled" ? settled[2].value : null;
+        if (jobicy && Array.isArray(jobicy.jobs)) {
+          jobicy.jobs.forEach(function (j) {
+            all.push({ source: "Jobicy", title: j.jobTitle || "", company: j.companyName || "",
+              location: j.jobGeo || "Remoto", type: (j.jobType || []).join(", "),
+              salary: j.annualSalaryMin ? "$" + Math.round(j.annualSalaryMin / 1000) + "k+" : "",
+              url: j.url || "", date: String(j.pubDate || "").slice(0, 10),
+              tags: (j.jobIndustry || []).join(" "), category: (j.jobIndustry || []).join(" ") });
+          });
+        }
+        var arbeitnow = settled[3].status === "fulfilled" ? settled[3].value : null;
+        if (arbeitnow && Array.isArray(arbeitnow.data)) {
+          arbeitnow.data.filter(function (j) { return j.remote; }).forEach(function (j) {
+            all.push({ source: "Arbeitnow", title: j.title || "", company: j.company_name || "",
+              location: j.location || "Remoto", type: (j.job_types || []).join(", "),
+              salary: "", url: j.url || "",
+              date: j.created_at ? new Date(j.created_at * 1000).toISOString().slice(0, 10) : "",
+              tags: (j.tags || []).join(" "), category: (j.tags || []).join(" ") });
+          });
+        }
+        var seen = {};
+        jobFeed = all.filter(function (j) {
+          if (!j.title || !j.url) { return false; }
+          var key = normalizeText(j.title + "|" + j.company);
+          if (seen[key]) { return false; }
+          seen[key] = true;
+          return true;
         });
-        try { localStorage.setItem("jobflow_remotive_cache_v1", JSON.stringify({ at: Date.now(), jobs: jobFeed })); } catch (e) {}
+        if (!jobFeed.length) { throw new Error("Sin fuentes disponibles"); }
+        try { localStorage.setItem("jobflow_jobs_cache_v2", JSON.stringify({ at: Date.now(), jobs: jobFeed })); } catch (e) {}
       }
       try {
         var cfg = JSON.parse(localStorage.getItem("jobflow_supabase_config_v1") || "null");
@@ -1931,7 +1981,7 @@
       var b = el("button", "chip", d[trade[1]]);
       b.type = "button";
       b.setAttribute("aria-pressed", jobTrade === trade[0] ? "true" : "false");
-      b.addEventListener("click", function () { jobTrade = trade[0]; renderJobFeed(); });
+      b.addEventListener("click", function () { jobTrade = trade[0]; jobLimit = 24; renderJobFeed(); });
       chips.appendChild(b);
     });
     var filterBox = document.getElementById("job-filters");
@@ -1960,7 +2010,7 @@
       .sort(function (a, b) {
         var localDiff = (b.job.category === "local" ? 1 : 0) - (a.job.category === "local" ? 1 : 0);
         return localDiff || b.score - a.score || String(b.job.date).localeCompare(String(a.job.date));
-      }).slice(0, 12);
+      }).slice(0, jobLimit);
     box.textContent = "";
     list.forEach(function (item) {
       var job = item.job;
@@ -2005,6 +2055,8 @@
     });
     var status = document.getElementById("jobs-status");
     if (status) { status.textContent = list.length ? (d.jobs_count || "").replace("{n}", filtered.length) : d.jobs_none; }
+    var moreBtn = document.getElementById("jobs-show-more");
+    if (moreBtn) { moreBtn.hidden = filtered.length <= jobLimit; }
   }
 
   function getProfile() {
@@ -2223,6 +2275,11 @@
       .forEach(function (s) { chips.appendChild(el("span", "chip", s)); });
     box.hidden = false;
   }
+  (function initShowMore() {
+    var btn = document.getElementById("jobs-show-more");
+    if (!btn) { return; }
+    btn.addEventListener("click", function () { jobLimit += 24; renderJobFeed(); });
+  })();
   (function initJobSearch() {
     var input = document.getElementById("job-search");
     if (!input) { return; }
