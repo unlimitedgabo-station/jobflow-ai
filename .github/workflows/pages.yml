@@ -39,21 +39,57 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require("fs");
-          const url = (process.env.SUPABASE_URL || "").trim();
+          const url = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
           const key = (process.env.SUPABASE_ANON_KEY || "").trim();
           const fail = (msg) => { console.error("ERROR: " + msg); process.exit(1); };
           const jwtRole = (k) => {
             try { return JSON.parse(Buffer.from(k.split(".")[1], "base64url").toString("utf8")).role; }
             catch (e) { return ""; }
           };
-          if (key && (key.startsWith("sb_secret_") || jwtRole(key) === "service_role")) {
-            fail("SUPABASE_ANON_KEY parece una clave SECRETA (service_role). Usa solo la clave pública anon/publishable.");
+          const validSupabaseUrl = (value) => {
+            try {
+              const u = new URL(value);
+              return u.protocol === "https:"
+                && (u.hostname === "supabase.co" || u.hostname.endsWith(".supabase.co"))
+                && !u.username && !u.password
+                && (u.pathname === "/" || u.pathname === "")
+                && !u.search && !u.hash;
+            } catch (e) { return false; }
+          };
+          const validPublicKey = (k) => {
+            if (!k) return false;
+            if (k.startsWith("sb_secret_")) return false;
+            if (k.startsWith("sb_publishable_")) return k.length > 20;
+            if (k.startsWith("eyJ")) {
+              const role = jwtRole(k);
+              return role === "anon";
+            }
+            return false;
+          };
+          if (key && key.startsWith("eyJ") && jwtRole(key) === "service_role") {
+            fail("SUPABASE_ANON_KEY es una clave service_role (secreta). Usa solo la clave pública anon/publishable.");
           }
-          if (url && !/^https:\/\/[A-Za-z0-9.-]+$/.test(url)) {
-            fail("SUPABASE_URL debe empezar con https:// y no llevar rutas ni espacios.");
+          if (key && !validPublicKey(key)) {
+            fail("SUPABASE_ANON_KEY no es una clave pública válida (sb_publishable_ o JWT antiguo con rol anon). No se publica una configuración rota.");
+          }
+          if (url && !validSupabaseUrl(url)) {
+            fail("SUPABASE_URL debe ser HTTPS, con hostname de supabase.co y sin credenciales, rutas, parámetros ni fragmentos.");
+          }
+          if (!url && !key) {
+            const existing = fs.readFileSync("_site/supabase-config.js", "utf8");
+            const m = existing.match(/window\.JOBFLOW_SUPABASE\s*=\s*(\{[^}]*\})/);
+            let cfg = null;
+            try { cfg = m ? JSON.parse(m[1]) : null; } catch (e) { cfg = null; }
+            const existingUrl = cfg && typeof cfg.url === "string" ? cfg.url.trim().replace(/\/+$/, "") : "";
+            const existingKey = cfg && typeof cfg.anonKey === "string" ? cfg.anonKey.trim() : "";
+            if (!validSupabaseUrl(existingUrl) || !validPublicKey(existingKey)) {
+              fail("Faltan SUPABASE_URL/SUPABASE_ANON_KEY y la configuración del repositorio no es válida (URL HTTPS y clave pública requeridas). Despliegue detenido; no se publica una configuración rota.");
+            }
+            console.warn("AVISO: faltan SUPABASE_URL y SUPABASE_ANON_KEY. La configuración pública del repositorio es válida y se conserva; no se genera configuración vacía.");
+            process.exit(0);
           }
           if (!url || !key) {
-            console.warn("AVISO: faltan SUPABASE_URL o SUPABASE_ANON_KEY. Se publica la configuración vacía (modo local).");
+            fail("Configuración incompleta: define SUPABASE_URL y SUPABASE_ANON_KEY juntas, o ninguna para conservar la del repositorio. No se publica una configuración rota.");
           }
           const cfg = { url: url, anonKey: key };
           const file = "_site/supabase-config.js";
