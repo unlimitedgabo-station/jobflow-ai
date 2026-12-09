@@ -1944,7 +1944,7 @@
     try {
       var cache = null;
       try { cache = JSON.parse(localStorage.getItem("jobflow_jobs_cache_v2") || "null"); } catch (e) {}
-      if (cache && Array.isArray(cache.jobs) && cache.jobs.length && Date.now() - cache.at < 6 * 60 * 60 * 1000) {
+      if (cache && Array.isArray(cache.jobs) && cache.jobs.length && Date.now() - cache.at < 60 * 60 * 1000) {
         jobFeed = cache.jobs;
       } else {
         var settled = await Promise.allSettled([
@@ -2128,7 +2128,7 @@
       box.appendChild(card);
     });
     var status = document.getElementById("jobs-status");
-    if (status) { status.textContent = list.length ? (d.jobs_count || "").replace("{n}", filtered.length) : d.jobs_none; }
+    if (status) { status.textContent = list.length ? (d.jobs_count || "").replace("{n}", filtered.length) + " · " + (currentLang==="en"?"Updated today, refreshes automatically":"Actualizado hoy, se renueva solo cada hora") : d.jobs_none; }
     var moreBtn = document.getElementById("jobs-show-more");
     if (moreBtn) { moreBtn.hidden = filtered.length <= jobLimit; }
   }
@@ -2746,6 +2746,8 @@
   setLang(detectLang());
   initSync();
   loadJobFeed();
+  setInterval(loadJobFeed, 60 * 60 * 1000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden){ loadJobFeed(); } });
 
   // ---------- PWA: service worker (permite instalar y usar sin conexión) ----------
   if ("serviceWorker" in navigator) {
