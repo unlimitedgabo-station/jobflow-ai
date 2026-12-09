@@ -117,7 +117,7 @@
   }
   async function loadMine(){
     if(!client || !user) return;
-    const { data, error } = await client.from('jobs').select('id,title,company,location,modality,employment_type,salary_min,description,skills,url,is_active,created_at')
+    const { data, error } = await client.from('jobs').select('id,title,company,location,modality,employment_type,salary_min,salary_max,description,skills,url,is_active,created_at')
       .eq('owner_id', user.id).order('created_at', { ascending:false });
     mine = error ? [] : (data || []);
     renderMine();
@@ -145,7 +145,7 @@
     $('f-company').value = job.company || ''; $('f-title').value = job.title || '';
     $('f-city').value = job.location || ''; $('f-modality').value = job.modality || 'onsite';
     $('f-type').value = job.employment_type || 'full-time';
-    $('f-salary').value = job.salary_min ? '$' + job.salary_min + '/hora' : '';
+    $('f-salary').value = job.salary_min ? '$' + Number(job.salary_min).toFixed(2) + (job.salary_max ? '-$' + Number(job.salary_max).toFixed(2) : '') + '/hora' : '';
     $('f-schedule').value = '';
     $('f-contact').value = job.url || '';
     $('f-desc').value = String(job.description || '').split('\n\n')[0];
@@ -158,8 +158,10 @@
     if(!user || !client){ status(t('need_login'), true); $('login-panel').hidden=false; $('login-panel').scrollIntoView({behavior:'smooth'}); return; }
     const contact = $('f-contact').value.trim();
     const salaryText = $('f-salary').value.trim();
-    const salaryMatch = salaryText.replace(/,/g,'').match(/\d+(?:\.\d+)?/);
-    const salaryNum = salaryMatch ? Math.round(parseFloat(salaryMatch[0])) : NaN;
+    const salaryNums = (salaryText.replace(/,/g,'').match(/\d+(?:\.\d+)?/g) || [])
+      .map(v => Math.round(parseFloat(v) * 100) / 100).filter(Number.isFinite);
+    const salaryMin = salaryNums.length ? Math.min(...salaryNums) : NaN;
+    const salaryMax = salaryNums.length > 1 ? Math.max(...salaryNums) : NaN;
     let url = null;
     if(/^https?:\/\//i.test(contact)) url = contact;
     else {
@@ -179,7 +181,8 @@
       location: $('f-city').value.trim().slice(0,120),
       modality: $('f-modality').value,
       employment_type: $('f-type').value,
-      salary_min: Number.isFinite(salaryNum) ? salaryNum : null,
+      salary_min: Number.isFinite(salaryMin) ? salaryMin : null,
+      salary_max: Number.isFinite(salaryMax) ? salaryMax : null,
       currency: 'USD',
       description: ($('f-desc').value.trim().slice(0,3400) + '\n\n' + extra.join('\n')).slice(0,4000),
       skills: $('f-skills').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,20),

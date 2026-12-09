@@ -27,7 +27,7 @@
   <section class="panel" id="auth-panel" hidden>
     <h2 data-i18n="auth_title">Acceso</h2><p id="auth-intro" class="muted" data-i18n="auth_intro">Crea una cuenta o inicia sesión para guardar tus datos en la nube.</p>
     <div class="row" role="group" aria-label="Método de acceso"><button type="button" id="auth-tab-email" class="secondary" aria-pressed="true" data-i18n="tab_email">Correo</button><button type="button" id="auth-tab-phone" class="secondary" aria-pressed="false" data-i18n="tab_phone">Teléfono</button></div>
-    <div class="grid"><div class="field" id="auth-email-field"><label for="auth-email" data-i18n="email">Correo</label><input id="auth-email" type="email" autocomplete="email"></div><div class="field" id="auth-phone-field" hidden><label for="auth-phone" data-i18n="phone_label">Número de teléfono</label><div class="row" style="flex-wrap:nowrap"><select id="auth-country" aria-label="Código de país" style="max-width:118px;flex:0 0 auto"><option value="1">🇺🇸 +1</option><option value="52">🇲🇽 +52</option><option value="503">🇸🇻 +503</option><option value="502">🇬🇹 +502</option><option value="504">🇭🇳 +504</option><option value="505">🇳🇮 +505</option><option value="506">🇨🇷 +506</option><option value="507">🇵🇦 +507</option><option value="57">🇨🇴 +57</option><option value="51">🇵🇪 +51</option><option value="593">🇪🇨 +593</option><option value="34">🇪🇸 +34</option></select><input id="auth-phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="831 555 0123" style="flex:1"></div></div><div class="field"><label for="auth-password" data-i18n="password">Contraseña (mínimo 8 caracteres)</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required></div><div class="field" id="auth-otp-field" hidden><label for="auth-otp" data-i18n="otp_label">Código de verificación</label><input id="auth-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"></div></div>
+    <div class="grid"><div class="field" id="auth-email-field"><label for="auth-email" data-i18n="email">Correo</label><input id="auth-email" type="email" autocomplete="email"></div><div class="field" id="auth-phone-field" hidden><label for="auth-phone" data-i18n="phone_label">Número de teléfono</label><div class="row" style="flex-wrap:nowrap"><select id="auth-country" aria-label="Código de país" style="max-width:118px;flex:0 0 auto"><option value="1">🇺🇸 +1</option><option value="52">🇲🇽 +52</option><option value="503">🇸🇻 +503</option><option value="502">🇬🇹 +502</option><option value="504">🇭🇳 +504</option><option value="505">🇳🇮 +505</option><option value="506">🇨🇷 +506</option><option value="507">🇵🇦 +507</option><option value="57">🇨🇴 +57</option><option value="51">🇵🇪 +51</option><option value="593">🇪🇨 +593</option><option value="34">🇪🇸 +34</option></select><input id="auth-phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="831 555 0123" style="flex:1"></div></div><div class="field"><label for="auth-password" data-i18n="password">Contraseña (cuentas nuevas: mínimo 8 caracteres)</label><input id="auth-password" type="password" autocomplete="current-password" required></div><div class="field" id="auth-otp-field" hidden><label for="auth-otp" data-i18n="otp_label">Código de verificación</label><input id="auth-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"></div></div>
     <p class="muted" data-i18n="phone_note">Puedes crear tu cuenta con tu correo o con tu número de teléfono, siempre con una contraseña.</p>
     <div class="row"><button id="signin-btn" type="button" data-i18n="signin">Iniciar sesión</button><button class="secondary" id="signup-btn" type="button" data-i18n="signup">Crear cuenta</button><button class="secondary" id="verify-otp-btn" type="button" hidden data-i18n="verify_btn">Verificar código</button><button class="secondary" id="google-btn" type="button" data-i18n="google">Continuar con Google</button><button class="secondary" id="github-btn" type="button" data-i18n="github">Continuar con GitHub</button><button class="secondary" id="reset-btn" type="button" data-i18n="reset_password">Olvidé mi contraseña</button></div>
     <p id="auth-status" class="status" role="status" aria-live="polite"></p>
@@ -63,7 +63,7 @@
       setup_notice:'Usa únicamente la URL del proyecto y la clave pública <code>anon</code>/<code>publishable</code>. Nunca ingreses ni publiques una clave <code>service_role</code>. Estos datos de conexión se guardan en este navegador.',
       project_url:'URL del proyecto', public_key:'Clave pública anon/publishable', connect:'Conectar', forget_config:'Borrar configuración local',
       auth_title:'Acceso', auth_intro:'Crea una cuenta o inicia sesión para guardar tus datos en la nube.',
-      email:'Correo', password:'Contraseña (mínimo 8 caracteres)', signin:'Iniciar sesión', signup:'Crear cuenta',
+      email:'Correo', password:'Contraseña (cuentas nuevas: mínimo 8 caracteres)', signin:'Iniciar sesión', signup:'Crear cuenta',
       google:'Continuar con Google', github:'Continuar con GitHub',
       tab_email:'Correo', tab_phone:'Teléfono', phone_label:'Número de teléfono',
       phone_note:'Puedes crear tu cuenta con tu correo o con tu número de teléfono, siempre con una contraseña.',
@@ -138,7 +138,7 @@
       setup_notice:'Use only the project URL and the public <code>anon</code>/<code>publishable</code> key. Never enter or publish a <code>service_role</code> key. These connection details are stored in this browser.',
       project_url:'Project URL', public_key:'Public anon/publishable key', connect:'Connect', forget_config:'Delete local configuration',
       auth_title:'Sign in', auth_intro:'Create an account or sign in to save your data in the cloud.',
-      email:'Email', password:'Password (minimum 8 characters)', signin:'Sign in', signup:'Create account',
+      email:'Email', password:'Password (new accounts: minimum 8 characters)', signin:'Sign in', signup:'Create account',
       google:'Continue with Google', github:'Continue with GitHub',
       tab_email:'Email', tab_phone:'Phone', phone_label:'Phone number',
       phone_note:'You can create your account with your email or your phone number, always with a password.',
@@ -278,9 +278,10 @@
     if(digits.startsWith(code)&&digits.length>10)return '+'+digits;
     return '+'+code+digits.replace(/^0+/,'');
   }
-  function authCredentials(){
+  function authCredentials(forSignup){
     const password=$('auth-password').value;
-    if(password.length<8)throw new Error(t('password_short'));
+    // Mínimo 8 solo al crear cuenta; no bloquear inicios de sesión antiguos.
+    if(forSignup&&password.length<8)throw new Error(t('password_short'));
     if(authMode==='phone'){
       const phone=normalizePhone();
       if(phone.replace(/\D/g,'').length<10)throw new Error(t('phone_invalid'));
@@ -294,8 +295,8 @@
     if(/provider.*(not enabled|disabled)|unsupported provider/i.test(msg))return new Error(t('provider_not_enabled'));
     return e;
   }
-  $('signin-btn').addEventListener('click', async () => { try { status('auth-status',t('signing_in')); const {error} = await client.auth.signInWithPassword(authCredentials()); if(error) throw error; status('auth-status',t('signed_in')); } catch(e) { showError('auth-status',friendlyAuthError(e)); } });
-  $('signup-btn').addEventListener('click', async () => { try { status('auth-status',t('creating_account')); const cred=authCredentials(); const payload=authMode==='email'?{...cred,options:{emailRedirectTo:location.href.split('#')[0]}}:cred; const {data,error} = await client.auth.signUp(payload); if(error) throw error; if(authMode==='phone'&&!data.session){$('auth-otp-field').hidden=false;$('verify-otp-btn').hidden=false;status('auth-status',t('otp_sent'));}else{status('auth-status',authMode==='email'?t('account_created'):t('signed_in'));} } catch(e) { showError('auth-status',friendlyAuthError(e)); } });
+  $('signin-btn').addEventListener('click', async () => { try { status('auth-status',t('signing_in')); const {error} = await client.auth.signInWithPassword(authCredentials(false)); if(error) throw error; status('auth-status',t('signed_in')); } catch(e) { showError('auth-status',friendlyAuthError(e)); } });
+  $('signup-btn').addEventListener('click', async () => { try { status('auth-status',t('creating_account')); const cred=authCredentials(true); const payload=authMode==='email'?{...cred,options:{emailRedirectTo:location.href.split('#')[0]}}:cred; const {data,error} = await client.auth.signUp(payload); if(error) throw error; if(authMode==='phone'&&!data.session){$('auth-otp-field').hidden=false;$('verify-otp-btn').hidden=false;status('auth-status',t('otp_sent'));}else{status('auth-status',authMode==='email'?t('account_created'):t('signed_in'));} } catch(e) { showError('auth-status',friendlyAuthError(e)); } });
   $('verify-otp-btn').addEventListener('click', async () => { try { status('auth-status',t('verifying')); const {error}=await client.auth.verifyOtp({phone:normalizePhone(),token:$('auth-otp').value.trim(),type:'sms'}); if(error) throw error; status('auth-status',t('signed_in')); } catch(e) { showError('auth-status',friendlyAuthError(e)); } });
   for (const provider of ['google','github']) $(provider+'-btn').addEventListener('click', async () => { try { const {error}=await client.auth.signInWithOAuth({provider,options:{redirectTo:location.href.split('#')[0]}}); if(error) throw error; } catch(e) { showError('auth-status',e); } });
   $('reset-btn').addEventListener('click', async () => { try { const email=$('auth-email').value.trim(); if(!email){status('auth-status',t('reset_need_email'),true);return;} const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]}); if(error) throw error; status('auth-status',t('reset_sent')); } catch(e){ showError('auth-status',friendlyAuthError(e)); } });
