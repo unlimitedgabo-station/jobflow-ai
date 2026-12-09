@@ -194,7 +194,7 @@
       window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
       let out='';
-      for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n);const content=await page.getTextContent();out+=content.items.map(item=>item.str).join(' ')+'\n';}
+      for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n);const content=await page.getTextContent();let lastY=null;for(const item of content.items){const y=item.transform?Math.round(item.transform[5]):null;if(lastY!==null&&y!==null&&Math.abs(y-lastY)>2)out+='\n';out+=item.str+' ';if(y!==null)lastY=y;}out+='\n';}
       if(out.trim().length>=40)return out;
       // PDF escaneado: renderiza las primeras páginas y léelas con OCR.
       say('parse-status',t('scanned_pdf'));
@@ -218,8 +218,10 @@
     }
     throw new Error(t('bad_format'));
   }
-  async function parseCurrentText(){const text=$('raw-text').value;if(!text.trim()){say('parse-status',t('no_text_analyze'),true);return;}fill(parseText(text));say('parse-status',t('filled'));}
-  $('parse-btn').addEventListener('click',async()=>{const file=$('resume-file').files?.[0];if(!file){say('parse-status',t('select_first'),true);return;}if(file.size>MAX_FILE_BYTES){say('parse-status',t('too_big'),true);return;}try{say('parse-status',t('reading'));const text=await extract(file);if(!text.trim()){say('parse-status',t('no_text'),true);return;}$('raw-text').value=text.slice(0,200000);await parseCurrentText();}catch(e){say('parse-status',e.message||t('read_error'),true);}});
+  async function parseCurrentText(){const text=$('raw-text').value;if(!text.trim()){say('parse-status',t('no_text_analyze'),true);return;}fill(parseText(text));say('parse-status',t('filled'));const nameField=$('name');if(nameField){nameField.scrollIntoView({behavior:'smooth',block:'center'});}}
+  async function runParse(){const file=$('resume-file').files?.[0];if(!file){say('parse-status',t('select_first'),true);return;}if(file.size>MAX_FILE_BYTES){say('parse-status',t('too_big'),true);return;}const btn=$('parse-btn');btn.disabled=true;try{say('parse-status',t('reading'));const text=await extract(file);if(!text.trim()){say('parse-status',t('no_text'),true);return;}$('raw-text').value=text.slice(0,200000);await parseCurrentText();}catch(e){say('parse-status',e.message||t('read_error'),true);}finally{btn.disabled=false;}}
+  $('parse-btn').addEventListener('click',runParse);
+  $('resume-file').addEventListener('change',()=>{if($('resume-file').files?.length)runParse();});
   $('parse-text-btn').addEventListener('click',parseCurrentText);
   $('resume-form').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('jobflow_cv',JSON.stringify(collect()));say('save-status',t('saved_local'));}catch{say('save-status',t('save_local_error'),true);}});
   $('download-backup').addEventListener('click',()=>{const backup={app:'jobflow-ai-cv',version:1,exportedAt:new Date().toISOString(),data:collect()};const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='jobflow-cv-respaldo.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('save-status',t('backup_downloaded'));});
