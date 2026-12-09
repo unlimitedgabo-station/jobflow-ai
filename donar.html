@@ -38,13 +38,6 @@
       <button type="button" class="button" id="copy-zelle" data-i18n="copy_number">Copiar número</button>
       <p id="zelle-status" role="status" aria-live="polite"></p>
     </div>
-    <div class="notice" id="venmo-box">
-      <p data-i18n="venmo_text">O donar con Venmo: busca este número en la app de Venmo y escribe en la nota «Donación JobFlow AI ❤️».</p>
-      <p class="big">8312652260</p>
-      <a class="button" id="venmo-link" target="_blank" rel="noopener noreferrer" data-i18n="donate_venmo">❤️ Donar con Venmo</a>
-      <button type="button" class="button secondary" id="copy-venmo" data-i18n="copy_number">Copiar número</button>
-      <p id="venmo-status" role="status" aria-live="polite"></p>
-    </div>
     <p class="notice" id="donate-soon" data-i18n="soon" hidden>Estamos activando las donaciones. Vuelve pronto — y gracias por querer apoyar. ❤️</p>
     <p data-i18n="thanks">Gracias por creer en empleo justo y en español para nuestra comunidad.</p>
   </section>
@@ -164,13 +157,6 @@
   document.getElementById('copy-zelle').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(ZELLE_NUMBER); } catch {}
     document.getElementById('zelle-status').textContent = t('copied');
-  });
-  document.getElementById('venmo-link').href =
-    'https://venmo.com/?txn=pay&audience=public&recipients=' + ZELLE_NUMBER +
-    '&note=' + encodeURIComponent('Donación para JobFlow AI ❤️');
-  document.getElementById('copy-venmo').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(ZELLE_NUMBER); } catch {}
-    document.getElementById('venmo-status').textContent = t('venmo_copied');
   });
   const _setUiLang = setUiLang;
   setUiLang = function(lang){ _setUiLang(lang); renderProgress(); };
