@@ -32,6 +32,12 @@
   <section class="panel">
     <h2 data-i18n="ways_title">Formas de donar</h2>
     <div id="donate-links"></div>
+    <div class="notice" id="zelle-box">
+      <p data-i18n="zelle_text">Donar con Zelle desde tu banco: envía a este número y escribe en la nota «Donación JobFlow AI».</p>
+      <p class="big" id="zelle-number">8312652260</p>
+      <button type="button" class="button" id="copy-zelle" data-i18n="copy_number">Copiar número</button>
+      <p id="zelle-status" role="status" aria-live="polite"></p>
+    </div>
     <p class="notice" id="donate-soon" data-i18n="soon" hidden>Estamos activando las donaciones. Vuelve pronto — y gracias por querer apoyar. ❤️</p>
     <p data-i18n="thanks">Gracias por creer en empleo justo y en español para nuestra comunidad.</p>
   </section>
@@ -52,9 +58,8 @@
 (() => {
   'use strict';
   // Enlaces de donación del dueño de JobFlow (se llenan cuando estén listos)
-  const DONATE_LINKS = [
-    { label: 'Venmo', url: 'https://venmo.com/?txn=pay&audience=public&recipients=8312652260&note=' + encodeURIComponent('Donación para JobFlow AI ❤️') },
-  ];
+  const DONATE_LINKS = [];
+  const ZELLE_NUMBER = '8312652260';
   const I18N = {
     es: { title:'❤️ Apoya JobFlow AI',
       intro:'JobFlow AI es gratis para trabajadores y negocios locales, y queremos que siga así. Si esta página te ayudó a encontrar trabajo, a contratar o a conocer tus derechos, puedes apoyar con una donación de lo que puedas. Cada dólar ayuda a que siga creciendo.',
@@ -68,7 +73,9 @@
       donate_with:'Donar con ',
       progress_title:'💰 Así va el apoyo',
       goal_text:'{total} de {goal} de meta para mantener JobFlow gratis y creciendo. ¡Gracias a cada persona que apoya!',
-      recent_title:'Apoyos recientes', anonymous:'Anónimo' },
+      recent_title:'Apoyos recientes', anonymous:'Anónimo',
+      zelle_text:'Donar con Zelle desde tu banco: envía a este número y escribe en la nota «Donación JobFlow AI».',
+      copy_number:'Copiar número', copied:'¡Número copiado! Ábrelo en tu banco, en Zelle.' },
     en: { title:'❤️ Support JobFlow AI',
       intro:'JobFlow AI is free for workers and local businesses, and we want to keep it that way. If this page helped you find a job, hire someone, or learn your rights, you can support it with a donation of any amount. Every dollar helps it keep growing.',
       ways_title:'Ways to donate', soon:'We are setting up donations. Check back soon — and thank you for wanting to support. ❤️',
@@ -81,7 +88,9 @@
       donate_with:'Donate with ',
       progress_title:'💰 Support so far',
       goal_text:'{total} of {goal} goal to keep JobFlow free and growing. Thank you to everyone who supports!',
-      recent_title:'Recent supporters', anonymous:'Anonymous' }
+      recent_title:'Recent supporters', anonymous:'Anonymous',
+      zelle_text:'Donate with Zelle from your bank: send to this number and write "JobFlow AI donation" in the note.',
+      copy_number:'Copy number', copied:'Number copied! Open your bank app, in Zelle.' }
   };
   let uiLang = 'es';
   try { uiLang = localStorage.getItem('jobflow-lang') === 'en' ? 'en' : 'es'; } catch {}
@@ -139,6 +148,10 @@
     } catch {}
     renderProgress();
   }
+  document.getElementById('copy-zelle').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(ZELLE_NUMBER); } catch {}
+    document.getElementById('zelle-status').textContent = t('copied');
+  });
   const _setUiLang = setUiLang;
   setUiLang = function(lang){ _setUiLang(lang); renderProgress(); };
   setUiLang(uiLang);
