@@ -2145,6 +2145,14 @@
       card.appendChild(el("p", "company", job.company));
       card.appendChild(el("p", "meta",
         [job.location, job.type, job.salary, job.date].filter(Boolean).join(" · ")));
+      var payMatch = String(job.salary || "").match(/\$\s?(\d+(?:\.\d+)?)/);
+      if (payMatch) {
+        var hr = parseFloat(payMatch[1]);
+        if (hr > 0 && hr < 200) {
+          var wk = Math.round(hr * 40), mo = Math.round(hr * 40 * 52 / 12), yr = Math.round(hr * 2080);
+          card.appendChild(el("p", "meta", "💵 $" + hr.toFixed(2) + "/hora ≈ $" + wk.toLocaleString() + (currentLang==="en"?"/week · $":"/semana · $") + mo.toLocaleString() + (currentLang==="en"?"/month · $":"/mes · $") + yr.toLocaleString() + (currentLang==="en"?"/year (before taxes, 40h)":"/año (antes de impuestos, 40h)")));
+        }
+      }
       var actions = el("div", "job-actions");
       var applyBtn = el("button", "btn btn-primary btn-small", d.jobs_apply);
       applyBtn.type = "button";
