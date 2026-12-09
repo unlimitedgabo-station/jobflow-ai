@@ -725,6 +725,7 @@
         <p id="sync-status" class="muted" role="status"></p>
       </div>
 
+      <div id="followups"></div>
       <form class="card tracker-form" id="app-form" autocomplete="off">
         <div class="fields">
           <label class="field"><span data-i18n="f_position">Puesto</span>
@@ -1008,6 +1009,11 @@
       filter_part: "Medio tiempo", filter_salary: "Salario visible",
       jobs_search_label: "Buscar por puesto, negocio o ciudad", jobs_search_ph: "Ej. cocinero, almacén, Salinas…",
       jobs_count: "{n} vacante(s)",
+      fu_title: "🔔 Hora de dar seguimiento",
+      fu_text: "Aplicaste hace {days} días a {position} en {company} y aún no marcas respuesta. Un mensaje corto aumenta tus posibilidades:",
+      fu_copy: "Copiar mensaje", fu_copied: "¡Copiado!", fu_whatsapp: "Escribir por WhatsApp",
+      fu_done: "Ya di seguimiento", fu_called: "Me llamaron 🎉",
+      fu_notif: "Tienes {n} aplicación(es) para dar seguimiento en JobFlow.",
       jobs_local_badge: "Local • JobFlow",
       nav_publish: "Publicar empleo",
       cat_support: "Servicio al cliente",
@@ -1195,6 +1201,11 @@
       filter_part: "Part-time", filter_salary: "Pay shown",
       jobs_search_label: "Search by job, business or city", jobs_search_ph: "E.g. cook, warehouse, Salinas…",
       jobs_count: "{n} opening(s)",
+      fu_title: "🔔 Time to follow up",
+      fu_text: "You applied {days} days ago for {position} at {company} and have not marked a reply yet. A short message boosts your chances:",
+      fu_copy: "Copy message", fu_copied: "Copied!", fu_whatsapp: "Message on WhatsApp",
+      fu_done: "I followed up", fu_called: "They called me 🎉",
+      fu_notif: "You have {n} application(s) to follow up on in JobFlow.",
       jobs_local_badge: "Local • JobFlow",
       nav_publish: "Post a job",
       cat_support: "Customer support",
@@ -1408,7 +1419,8 @@
         status: STATUSES.indexOf(a.status) >= 0 ? a.status : "saved",
         notes: str(a.notes, 1000),
         cloudId: str(a.cloudId, 40),
-        created: str(a.created, 40) || new Date().toISOString()
+        created: str(a.created, 40) || new Date().toISOString(),
+        followedAt: str(a.followedAt, 40)
       };
     }).filter(function (a) { return a.position && a.company; });
   }
@@ -1488,6 +1500,7 @@
       chips.appendChild(b);
     });
 
+    if (typeof renderFollowUps === "function") { renderFollowUps(); }
     var shown = apps.filter(function (a) { return filter === "all" || a.status === filter; });
     document.getElementById("empty").hidden = shown.length > 0;
 
@@ -2243,6 +2256,91 @@
       input.value = "";
     });
   })();
+
+  // ---------- Recordatorios de seguimiento ----------
+  function followUpDue() {
+    var now = Date.now();
+    return apps.filter(function (a) {
+      if (a.status !== "applied") { return false; }
+      var created = Date.parse(a.created || "");
+      if (!created || now - created < 3 * 24 * 60 * 60 * 1000) { return false; }
+      var followed = Date.parse(a.followedAt || "");
+      if (followed && now - followed < 7 * 24 * 60 * 60 * 1000) { return false; }
+      return true;
+    });
+  }
+  function followUpMessage(a) {
+    var p = getProfile();
+    if (currentLang === "en") {
+      return "Hello, I'm " + (p.name || "") + ". I applied for the " + a.position + " position at " + a.company +
+        " a few days ago and wanted to follow up. I'm very interested and available to start right away. Thank you!";
+    }
+    return "Hola, soy " + (p.name || "") + ". Apliqué hace unos días al puesto de " + a.position + " en " + a.company +
+      " y quería dar seguimiento. Estoy muy interesado(a) y disponible para empezar de inmediato. ¡Gracias!";
+  }
+  function renderFollowUps() {
+    var box = document.getElementById("followups");
+    if (!box) { return; }
+    var d = I18N[currentLang];
+    var due = followUpDue();
+    box.textContent = "";
+    due.forEach(function (a) {
+      var days = Math.floor((Date.now() - Date.parse(a.created)) / (24 * 60 * 60 * 1000));
+      var card = el("article", "card");
+      card.appendChild(el("h3", "", d.fu_title));
+      card.appendChild(el("p", "", (d.fu_text || "")
+        .replace("{days}", days).replace("{position}", a.position).replace("{company}", a.company)));
+      var ta = document.createElement("textarea");
+      ta.value = followUpMessage(a);
+      ta.rows = 4; ta.readOnly = true; ta.style.width = "100%";
+      card.appendChild(ta);
+      var row = el("div", "job-actions");
+      var copy = el("button", "btn btn-primary btn-small", d.fu_copy);
+      copy.type = "button";
+      copy.addEventListener("click", function () {
+        ta.select();
+        var done = function () { copy.textContent = d.fu_copied; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ta.value).then(done).catch(function () { document.execCommand("copy"); done(); });
+        } else { document.execCommand("copy"); done(); }
+      });
+      row.appendChild(copy);
+      if (a.url && a.url.indexOf("wa.me") >= 0) {
+        var wa = el("a", "btn btn-outline btn-small", d.fu_whatsapp);
+        wa.href = a.url + "?text=" + encodeURIComponent(ta.value);
+        wa.target = "_blank"; wa.rel = "noopener noreferrer";
+        row.appendChild(wa);
+      }
+      var doneBtn = el("button", "btn btn-outline btn-small", d.fu_done);
+      doneBtn.type = "button";
+      doneBtn.addEventListener("click", function () {
+        a.followedAt = new Date().toISOString();
+        saveApps(); renderApps();
+      });
+      row.appendChild(doneBtn);
+      var called = el("button", "btn btn-outline btn-small", d.fu_called);
+      called.type = "button";
+      called.addEventListener("click", function () {
+        a.status = "interview";
+        saveApps(); renderApps(); cloudUpdate(a);
+      });
+      row.appendChild(called);
+      card.appendChild(row);
+      box.appendChild(card);
+    });
+    if (due.length && "Notification" in window && Notification.permission === "granted" && navigator.serviceWorker) {
+      try {
+        var last = localStorage.getItem("jobflow_fu_notif_day") || "";
+        var today = new Date().toISOString().slice(0, 10);
+        if (last !== today) {
+          localStorage.setItem("jobflow_fu_notif_day", today);
+          navigator.serviceWorker.ready.then(function (reg) {
+            reg.showNotification("JobFlow AI", { body: (d.fu_notif || "").replace("{n}", due.length), icon: "./icon-192.png" });
+          }).catch(function () {});
+        }
+      } catch (e) {}
+    }
+  }
 
   function checkJobAlerts() {
     try {
