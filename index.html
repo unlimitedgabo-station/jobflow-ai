@@ -768,6 +768,30 @@
       </div>
     </div>
   </section>
+
+  <section class="section" id="bolsa">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>📬 Bolsa de talento JobFlow</h2>
+        <p>Déjanos tu WhatsApp o correo y tu oficio. Cuando un negocio local publique una vacante para ti, te avisamos. Gratis, sin crear cuenta.</p>
+      </div>
+      <div class="field"><label for="pool-name">Tu nombre</label><input id="pool-name" maxlength="120" placeholder="Ej. María González"></div>
+      <div class="field"><label for="pool-contact">WhatsApp o correo</label><input id="pool-contact" maxlength="160" placeholder="831-555-0123 o tu@correo.com"></div>
+      <div class="field"><label for="pool-trade">¿Qué trabajo buscas?</label>
+        <select id="pool-trade">
+          <option>Campo / agricultura</option><option>Almacén / empacador</option><option>Cocina y restaurante</option>
+          <option>Limpieza</option><option>Construcción</option><option>Ventas y tienda</option>
+          <option>Servicio al cliente</option><option>Oficina y tecnología</option><option>Lo que haya</option>
+        </select></div>
+      <div class="field"><label for="pool-city">Ciudad</label>
+        <select id="pool-city">
+          <option>Soledad</option><option>Salinas</option><option>Gonzales</option><option>Greenfield</option>
+          <option>King City</option><option>Monterey</option><option>Watsonville</option><option>Otra</option>
+        </select></div>
+      <div class="chips"><button type="button" class="chip" id="pool-join">📬 Quiero que me avisen</button></div>
+      <p class="muted" id="pool-status" role="status"></p>
+    </div>
+  </section>
   <section class="section" id="tracker">
     <div class="wrap">
       <div class="section-head">
@@ -2641,6 +2665,33 @@
       return diff > 0 && diff < 48 * 3600 * 1000;
     });
     if (soon.length) showToast("🎪 Pronto: " + soon[0].name + " — " + new Date(soon[0].when).toLocaleString());
+  })();
+
+  (function initTalentPool() {
+    var btn = document.getElementById("pool-join");
+    if (!btn) return;
+    btn.addEventListener("click", async function () {
+      var name = document.getElementById("pool-name").value.trim();
+      var contact = document.getElementById("pool-contact").value.trim();
+      var st = document.getElementById("pool-status");
+      if (!name || contact.length < 5) { st.textContent = "Escribe tu nombre y tu WhatsApp o correo."; return; }
+      st.textContent = "Guardando…";
+      try {
+        var cfg = JSON.parse(localStorage.getItem("jobflow_supabase_config_v1") || "null");
+        if (!cfg || !cfg.url || !cfg.key || !window.supabase) throw new Error("config");
+        var client = sbClient || window.supabase.createClient(cfg.url, cfg.key);
+        var r = await client.from("talent_pool").insert({
+          name: name, contact: contact,
+          trade: document.getElementById("pool-trade").value,
+          city: document.getElementById("pool-city").value
+        });
+        if (r.error) throw r.error;
+        st.textContent = "✅ ¡Listo, " + name.split(" ")[0] + "! Te avisaremos cuando haya vacantes de tu oficio cerca de ti.";
+        btn.disabled = true;
+      } catch (e) {
+        st.textContent = "No se pudo guardar ahora. Inténtalo otra vez en un momento.";
+      }
+    });
   })();
   (function initJobSearch() {
     var input = document.getElementById("job-search");
