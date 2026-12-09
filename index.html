@@ -651,6 +651,17 @@
   </section>
 
   <!-- Tools -->
+  <section class="section" id="proceso">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="process_title">Así funciona JobFlow</h2>
+        <p data-i18n="process_intro">Tu camino paso a paso, gratis y en tu idioma:</p>
+      </div>
+      <div class="job-feed" id="process-steps"></div>
+      <p class="muted" id="process-progress" role="status"></p>
+    </div>
+  </section>
+
   <section class="section" id="tools">
     <div class="wrap">
       <div class="section-head">
@@ -997,6 +1008,17 @@
       jobs_saved_toast: "Vacante guardada en Mis solicitudes.",
       jobs_apply: "⚡ Aplicar en 1 toque",
       jobs_share: "📲 Compartir",
+      process_title: "Así funciona JobFlow",
+      process_intro: "Tu camino paso a paso, gratis y en tu idioma:",
+      process_done: "✅ Listo", process_todo: "Pendiente",
+      process_progress: "Tu progreso: {done} de {total} pasos. ¡Sigue así!",
+      process_progress_all: "🎉 ¡Completaste todos los pasos! Tu perfil está trabajando para ti.",
+      step1_t: "1. Sube tu currículum", step1_d: "Foto, PDF o Word. Lo leemos y llenamos tu perfil automáticamente.",
+      step2_t: "2. Mira vacantes para ti", step2_d: "Oportunidades locales y remotas ordenadas según tus habilidades.",
+      step3_t: "3. Aplica en 1 toque", step3_d: "Mensaje de presentación listo para enviar por WhatsApp o donde apliques.",
+      step4_t: "4. Da seguimiento", step4_d: "Te recordamos a los 3 días con el mensaje ya escrito.",
+      step5_t: "5. Comparte tu perfil con QR", step5_d: "Enséñalo en el negocio o mándalo por WhatsApp como tu tarjeta digital.",
+      step6_t: "6. Crea tu cuenta gratis", step6_d: "Con tu número de teléfono. Tu currículum queda respaldado en la nube.",
       jobs_share_msg: "Mira esta vacante en JobFlow AI: {title} en {company}{extra}. Aplica gratis aquí: {url}",
       jobs_applied: "Aplicada ✓",
       apply_need_cv: "Primero sube o crea tu currículum para aplicar en 1 toque.",
@@ -1196,6 +1218,17 @@
       jobs_saved_toast: "Opening saved to My applications.",
       jobs_apply: "⚡ 1-tap apply",
       jobs_share: "📲 Share",
+      process_title: "How JobFlow works",
+      process_intro: "Your path step by step, free and in your language:",
+      process_done: "✅ Done", process_todo: "To do",
+      process_progress: "Your progress: {done} of {total} steps. Keep going!",
+      process_progress_all: "🎉 You completed every step! Your profile is working for you.",
+      step1_t: "1. Upload your resume", step1_d: "Photo, PDF or Word. We read it and fill your profile automatically.",
+      step2_t: "2. See jobs for you", step2_d: "Local and remote openings ranked by your skills.",
+      step3_t: "3. Apply in 1 tap", step3_d: "Introduction message ready to send on WhatsApp or wherever you apply.",
+      step4_t: "4. Follow up", step4_d: "We remind you after 3 days with the message already written.",
+      step5_t: "5. Share your QR profile", step5_d: "Show it at the business or send it on WhatsApp as your digital card.",
+      step6_t: "6. Create your free account", step6_d: "With your phone number. Your resume stays backed up in the cloud.",
       jobs_share_msg: "Check out this opening on JobFlow AI: {title} at {company}{extra}. Apply free here: {url}",
       jobs_applied: "Applied ✓",
       apply_need_cv: "First upload or create your resume to use 1-tap apply.",
@@ -1520,6 +1553,7 @@
     });
 
     if (typeof renderFollowUps === "function") { renderFollowUps(); }
+    if (typeof renderProcess === "function") { renderProcess(); }
     var shown = apps.filter(function (a) { return filter === "all" || a.status === filter; });
     document.getElementById("empty").hidden = shown.length > 0;
 
@@ -2298,6 +2332,50 @@
     String(p.skills || "").split(/[,;\n]+/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8)
       .forEach(function (s) { chips.appendChild(el("span", "chip", s)); });
     box.hidden = false;
+  }
+  function renderProcess() {
+    var box = document.getElementById("process-steps");
+    if (!box) { return; }
+    var d = I18N[currentLang];
+    var profile = (typeof getProfile === "function") ? getProfile() : {};
+    var hasCv = Boolean(profile && profile.name);
+    var hasAccount = false;
+    try {
+      hasAccount = Object.keys(localStorage).some(function (k) {
+        return k.indexOf("sb-") === 0 && k.indexOf("auth-token") >= 0;
+      });
+    } catch (e) {}
+    var steps = [
+      { t: d.step1_t, desc: d.step1_d, done: hasCv, href: "#cv" },
+      { t: d.step2_t, desc: d.step2_d, done: hasCv, href: "#jobs" },
+      { t: d.step3_t, desc: d.step3_d, done: apps.length > 0, href: "#jobs" },
+      { t: d.step4_t, desc: d.step4_d, done: apps.some(function (a) { return a.followedAt || a.status === "interview" || a.status === "offer"; }), href: "#tracker" },
+      { t: d.step5_t, desc: d.step5_d, done: hasCv, href: "./perfil.html" },
+      { t: d.step6_t, desc: d.step6_d, done: hasAccount, href: "./account.html" }
+    ];
+    box.textContent = "";
+    steps.forEach(function (s) {
+      var card = el("article", "job-card");
+      card.appendChild(el("h3", "", s.t));
+      card.appendChild(el("p", "company", s.desc));
+      var actions = el("div", "job-actions");
+      var badge = el("span", "chip", s.done ? d.process_done : d.process_todo);
+      badge.setAttribute("aria-pressed", s.done ? "true" : "false");
+      actions.appendChild(badge);
+      var link = el("a", "btn btn-outline btn-small", "→");
+      link.href = s.href;
+      link.setAttribute("aria-label", s.t);
+      actions.appendChild(link);
+      card.appendChild(actions);
+      box.appendChild(card);
+    });
+    var doneCount = steps.filter(function (s) { return s.done; }).length;
+    var progress = document.getElementById("process-progress");
+    if (progress) {
+      progress.textContent = doneCount === steps.length
+        ? d.process_progress_all
+        : (d.process_progress || "").replace("{done}", doneCount).replace("{total}", steps.length);
+    }
   }
   (function initShowMore() {
     var btn = document.getElementById("jobs-show-more");
