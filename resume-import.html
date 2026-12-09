@@ -11,6 +11,8 @@
   <style>
     :root{color-scheme:dark;--bg:#0a1428;--panel:#12233f;--line:#223559;--text:#eaf0ff;--muted:#9aaad0;--blue:#2f6bff;--green:#2ee59d;--red:#ff9999}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:980px;margin:auto;padding:24px 18px 56px}h1,h2,h3{line-height:1.2}h1{font-size:clamp(1.7rem,5vw,2.4rem)}h2{font-size:1.2rem}p{color:var(--muted)}a{color:#a7bcff}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}.notice{padding:12px;border-left:3px solid var(--blue);background:#0d1b34;border-radius:6px;color:var(--muted)}.field{display:grid;gap:6px;margin:12px 0}.field label{font-weight:650}.field input,.field textarea,.field select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px;width:100%;min-height:44px}.field textarea{min-height:110px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}button,.button{font:inherit;font-weight:650;color:#061326;background:var(--green);border:0;border-radius:9px;padding:10px 14px;min-height:44px;cursor:pointer;margin:4px 6px 4px 0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button.secondary,.button.secondary{color:var(--text);background:#263b60;border:1px solid #39527e}.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border-top:0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.status{min-height:1.5em;color:var(--green)}.error{color:var(--red)}.small{font-size:.9rem}.muted{color:var(--muted)}[hidden]{display:none!important}.lang{display:inline-flex;gap:4px;float:right}.lang button{min-height:36px;padding:6px 12px;background:#263b60;color:var(--text);border:1px solid #39527e}.lang button[aria-pressed="true"]{background:var(--green);color:#061326}:focus-visible{outline:3px solid var(--green);outline-offset:2px}.file-input{padding:18px;border:1px dashed #51698f;border-radius:12px;background:#0d1b34}.file-input input{max-width:100%} @media(max-width:520px){.wrap{padding:18px 12px}.panel{padding:15px}}
   </style>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 <main class="wrap">
@@ -176,7 +178,10 @@
     const expText=sectionText(lines,'experience');const jobs=[];if(expText){const groups=expText.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);for(const group of groups.slice(0,20)){const part=group.split('\n').filter(Boolean);if(!part.length)continue;const datePattern=/(?:19|20)\d{2}\s*(?:-|–|—|a|to|hasta)\s*(?:(?:19|20)\d{2}|present|current|actualidad|presente)/i;const dateLine=part.find(x=>datePattern.test(x))||'';const dates=(dateLine.match(datePattern)||[])[0]||'';const headline=part.find(x=>x!==dateLine)||part[0];let position=headline,company='';const split=headline.split(/\s(?:\||•| at | en )\s?/i);if(split.length>1){position=split[0].trim();company=split.slice(1).join(' ').trim();}const details=part.filter(x=>x!==dateLine&&x!==headline).join('\n');jobs.push({position,company,dates,details});}}
     const eduText=sectionText(lines,'education');const education=[];if(eduText){for(const group of eduText.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).slice(0,20)){const part=group.split('\n').filter(Boolean);const year=(group.match(/\b(?:19|20)\d{2}\b/)||[])[0]||'';education.push({degree:part[0]||'',school:part[1]||'',year});}}
     const beforeSections=lines.slice(0,Math.min(...lines.map((l,i)=>heading(l)?i:lines.length)));const location=beforeSections.find(l=>/,/.test(l)&&l.length<100&&!/@/.test(l)&&!/^\+?[\d\s().-]{8,}$/.test(l))||'';const title=beforeSections.find(l=>l!==nameLine&&l!==location&&l!==email&&l!==phone&&l.length<100&&!/https?:\/\//i.test(l))||'';
-    return {name:nameLine,email,phone,city:location,title,summary,skills:skillText.replace(/\n/g,', '),language:languages.replace(/\n/g,', '),jobs,education};}
+    let finalSummary=summary;
+    if(!finalSummary&&jobs.length){const j=jobs[0];const bits=[];if(j.position)bits.push(j.position+(j.company?' en '+j.company:''));const resp=(j.details||'').split('\n').map(s=>s.replace(/^[•\-\s]+/,'').trim()).filter(Boolean).slice(0,2);bits.push(...resp);finalSummary=bits.join('. ').slice(0,600);}
+    const finalTitle=title||(jobs[0]&&jobs[0].position)||'';
+    return {name:nameLine,email,phone,city:location,title:finalTitle,summary:finalSummary,skills:skillText.replace(/\n/g,', '),language:languages.replace(/\n/g,', '),jobs,education};}
   async function loadScript(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error(t('load_reader_error')));document.head.appendChild(script);});}
   async function ocrImage(source,label){
     if(!window.Tesseract){say('parse-status',t('ocr_downloading'));await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');}
@@ -218,7 +223,7 @@
     }
     throw new Error(t('bad_format'));
   }
-  async function parseCurrentText(){const text=$('raw-text').value;if(!text.trim()){say('parse-status',t('no_text_analyze'),true);return;}fill(parseText(text));say('parse-status',t('filled'));const nameField=$('name');if(nameField){nameField.scrollIntoView({behavior:'smooth',block:'center'});}}
+  async function parseCurrentText(){const text=$('raw-text').value;if(!text.trim()){say('parse-status',t('no_text_analyze'),true);return;}const parsed=parseText(text);const current=collect();for(const k of ['name','email','phone','city','title','summary','skills','language'])if(current[k])parsed[k]=current[k];if(current.jobs.some(j=>j.company||j.position||j.details))parsed.jobs=current.jobs;if(current.education.some(e=>e.school||e.degree))parsed.education=current.education;fill(parsed);say('parse-status',t('filled'));const nameField=$('name');if(nameField){nameField.scrollIntoView({behavior:'smooth',block:'center'});}}
   async function runParse(){const file=$('resume-file').files?.[0];if(!file){say('parse-status',t('select_first'),true);return;}if(file.size>MAX_FILE_BYTES){say('parse-status',t('too_big'),true);return;}const btn=$('parse-btn');btn.disabled=true;try{say('parse-status',t('reading'));const text=await extract(file);if(!text.trim()){say('parse-status',t('no_text'),true);return;}$('raw-text').value=text.slice(0,200000);await parseCurrentText();}catch(e){say('parse-status',e.message||t('read_error'),true);}finally{btn.disabled=false;}}
   $('parse-btn').addEventListener('click',runParse);
   $('resume-file').addEventListener('change',()=>{if($('resume-file').files?.length)runParse();});
@@ -311,6 +316,13 @@
   initAccount();
   try{const saved=JSON.parse(localStorage.getItem('jobflow_cv')||'null');if(saved)fill(saved);else{addJob();addEducation();}}catch{addJob();addEducation();}
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
 </script>
 </body>
 </html>

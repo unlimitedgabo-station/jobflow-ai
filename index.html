@@ -910,8 +910,8 @@
           <span data-i18n="rm1_text">Recibe vacantes nuevas en tu correo sin abrir la app.</span>
         </li>
         <li>
-          <strong data-i18n="rm2_title">Perfil público compartible</strong>
-          <span data-i18n="rm2_text">Comparte tu currículum con un enlace para empleadores.</span>
+          <strong data-i18n="rm2_title">Vacantes favoritas</strong>
+          <span data-i18n="rm2_text">Guarda con un corazón las vacantes que te interesan.</span>
         </li>
         <li>
           <strong data-i18n="rm3_title">Más vacantes locales</strong>
@@ -988,8 +988,8 @@
       roadmap_intro: "Estamos construyendo JobFlow AI paso a paso.",
       rm1_title: "Alertas por correo",
       rm1_text: "Recibe vacantes nuevas en tu correo sin abrir la app.",
-      rm2_title: "Perfil público compartible",
-      rm2_text: "Comparte tu currículum con un enlace para empleadores.",
+      rm2_title: "Vacantes favoritas",
+      rm2_text: "Guarda con un corazón las vacantes que te interesan.",
       rm3_title: "Más vacantes locales",
       rm3_text: "Más fuentes de empleo presencial cerca de ti.",
       footer_text: "© 2026 JobFlow AI. Proyecto en construcción.",
@@ -1207,7 +1207,7 @@
       roadmap_intro: "We are building JobFlow AI step by step.",
       rm1_title: "Email alerts",
       rm1_text: "Get new openings in your email without opening the app.",
-      rm2_title: "Shareable public profile",
+      rm2_title: "Favorite openings",
       rm2_text: "Share your resume with employers through a link.",
       rm3_title: "More local openings",
       rm3_text: "More sources of on-site jobs near you.",
@@ -2002,7 +2002,9 @@
         var seen = {};
         jobFeed = all.filter(function (j) {
           if (!j.title || !j.url) { return false; }
-          var key = normalizeText(j.title + "|" + j.company);
+          var ageDays = j.date ? (Date.now() - Date.parse(j.date)) / 86400000 : 0;
+        if (ageDays > 90) { return false; }
+        var key = normalizeText(j.title + "|" + j.company);
           if (seen[key]) { return false; }
           seen[key] = true;
           return true;
@@ -2015,13 +2017,13 @@
         if (cfg && cfg.url && cfg.key && window.supabase && window.supabase.createClient) {
           var localClient = sbClient || window.supabase.createClient(cfg.url, cfg.key);
           var lr = await localClient.from("jobs")
-            .select("id,title,company,location,modality,employment_type,salary_min,url,description,skills,created_at")
+            .select("id,title,company,location,modality,employment_type,salary_min,salary_max,url,description,skills,created_at")
             .eq("is_active", true).order("created_at", { ascending: false }).limit(50);
           if (!lr.error && Array.isArray(lr.data)) {
             var localJobs = lr.data.map(function (j) {
               return { source: "JobFlow", title: j.title || "", company: j.company || "",
                 location: j.location || "", type: j.employment_type || "",
-                salary: j.salary_min ? "$" + j.salary_min + "/hora" : "",
+                salary: j.salary_min ? "$" + Number(j.salary_min).toFixed(2) + (j.salary_max ? "-$" + Number(j.salary_max).toFixed(2) : "") + "/hora" : "",
                 url: j.url || "", date: (j.created_at || "").slice(0, 10),
                 tags: (j.skills || []).join(" "), category: "local", desc: j.description || "" };
             });
@@ -2096,7 +2098,7 @@
       actions.appendChild(applyBtn);
       if (job.url) {
         var link = el("a", "btn btn-outline btn-small", d.jobs_view);
-        link.href = job.url;
+        link.href = /^(https?:|mailto:|tel:)/i.test(job.url) ? job.url : '#';
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         actions.appendChild(link);
@@ -2210,7 +2212,7 @@
     row.appendChild(copy);
     if (job.url) {
       var open = el("a", "btn btn-outline btn-small", d.apply_open);
-      open.href = job.url; open.target = "_blank"; open.rel = "noopener noreferrer";
+      open.href = /^(https?:|mailto:|tel:)/i.test(job.url) ? job.url : '#'; open.target = "_blank"; open.rel = "noopener noreferrer";
       row.appendChild(open);
     }
     var close = el("button", "btn btn-outline btn-small", d.apply_close);
