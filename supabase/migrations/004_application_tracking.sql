@@ -27,13 +27,16 @@ alter table public.application_messages enable row level security;
 drop policy if exists "Employers read applications of own jobs" on public.applications;
 create policy "Employers read applications of own jobs" on public.applications
   for select using (exists (select 1 from public.jobs j
-    where j.id = applications.job_id and j.owner_id = auth.uid()));
+    where j.id = applications.job_id and j.owner_id = auth.uid())
+    and applications.status <> 'saved');
 drop policy if exists "Employers update status of own job applications" on public.applications;
 create policy "Employers update status of own job applications" on public.applications
   for update using (exists (select 1 from public.jobs j
-    where j.id = applications.job_id and j.owner_id = auth.uid()))
+    where j.id = applications.job_id and j.owner_id = auth.uid())
+    and applications.status <> 'saved')
   with check (exists (select 1 from public.jobs j
-    where j.id = applications.job_id and j.owner_id = auth.uid()));
+    where j.id = applications.job_id and j.owner_id = auth.uid())
+    and applications.status <> 'saved');
 
 -- Mensajes: candidato dueño de la solicitud o empresa dueña de la vacante.
 drop policy if exists "Application participants read messages" on public.application_messages;
@@ -123,6 +126,7 @@ create policy "Employers read candidate resume of own jobs" on storage.objects
     bucket_id = 'documents' and exists (
       select 1 from public.applications a
       join public.jobs j on j.id = a.job_id
-      where a.cv_path = storage.objects.name
+      where a.status <> 'saved'
+        and a.cv_path = storage.objects.name
         and (storage.foldername(storage.objects.name))[1] = a.user_id::text
         and j.owner_id = auth.uid()));

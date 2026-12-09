@@ -119,7 +119,7 @@
     const ids = mine.map(j=>j.id);
     const { data, error } = await client.from('applications')
       .select('id,job_id,position,company,status,employer_status,cv_path,created_at')
-      .in('job_id', ids).order('created_at',{ascending:false});
+      .in('job_id', ids).neq('status','saved').order('created_at',{ascending:false});
     panelEl.hidden = false;
     const box = $('candidates-list'); box.textContent='';
     if(error || !data || !data.length){ box.textContent = t('cand_none'); return; }
