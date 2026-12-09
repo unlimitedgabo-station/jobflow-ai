@@ -124,4 +124,5 @@ create policy "Employers read candidate resume of own jobs" on storage.objects
       select 1 from public.applications a
       join public.jobs j on j.id = a.job_id
       where a.cv_path = storage.objects.name
+        and (storage.foldername(storage.objects.name))[1] = a.user_id::text
         and j.owner_id = auth.uid()));
