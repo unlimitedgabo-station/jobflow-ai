@@ -710,7 +710,7 @@
       </div>
       <div id="jobs-alert"></div>
       <div class="field"><label for="job-search" data-i18n="jobs_search_label">Buscar por puesto, negocio o ciudad</label><input id="job-search" type="search" data-i18n-placeholder="jobs_search_ph" placeholder="Ej. cocinero, almacén, Salinas…"></div>
-      <div class="chips"><button type="button" class="chip" id="near-me">📍 Trabajos cerca de mí</button></div>
+      <div class="chips" id="job-modes" role="group" aria-label="Tipo de trabajo"></div>
       <div class="chips" id="job-chips" role="group" aria-label="Oficios"></div>
       <div class="chips" id="job-filters" role="group" aria-label="Filtros prácticos"></div>
       <p id="jobs-status" class="muted" role="status" data-i18n="jobs_loading">Cargando vacantes…</p>
@@ -1898,7 +1898,7 @@
     ["salary", "filter_salary", null]
   ];
   var jobTrade = "all", jobFilterSet = {}, jobQuery = "", jobLimit = 24;
-  var userPos = null;
+  var userPos = null, jobMode = "all";
   var CITY_COORDS = {"soledad": [36.42, -121.33], "salinas": [36.68, -121.66], "gonzales": [36.51, -121.44], "greenfield": [36.32, -121.24], "king city": [36.21, -121.13], "monterey": [36.6, -121.89], "seaside": [36.61, -121.85], "marina": [36.68, -121.8], "watsonville": [36.91, -121.76], "gilroy": [37.01, -121.57], "hollister": [36.85, -121.4], "santa cruz": [37.01, -122.03], "san jose": [37.34, -121.89], "fresno": [36.74, -119.79], "los angeles": [34.05, -118.24], "san francisco": [37.77, -122.42], "sacramento": [38.58, -121.49], "bakersfield": [35.37, -119.02], "modesto": [37.64, -120.99], "stockton": [37.96, -121.29], "oakland": [37.8, -122.27], "paso robles": [35.63, -120.69], "san luis obispo": [35.27, -120.66], "oxnard": [34.2, -119.18], "santa maria": [34.95, -120.44]};
   function jobDistance(job){ if(!userPos) return 1e9; var loc = normalizeText(job.location||""); for(var c in CITY_COORDS){ if(loc.indexOf(c)>=0){ var a=CITY_COORDS[c]; var dx=(a[0]-userPos[0])*69, dy=(a[1]-userPos[1])*54; return Math.sqrt(dx*dx+dy*dy); } } return job.category==="local" ? 500 : 1e9; }
   function jobHay(job) {
@@ -2042,6 +2042,25 @@
     var d = I18N[currentLang];
     var terms = skillTerms();
     document.getElementById("jobs-title").textContent = terms.length ? d.jobs_title_foryou : d.jobs_title;
+    var modeBox = document.getElementById("job-modes");
+    if (modeBox) {
+      modeBox.textContent = "";
+      [["all", currentLang==="en"?"All jobs":"Todos"], ["near", "📍 " + (currentLang==="en"?"Near me":"Cerca de mí")], ["remote", "🏠 " + (currentLang==="en"?"Remote":"Remotos")], ["local", "🏢 " + (currentLang==="en"?"Local businesses":"Negocios locales")]].forEach(function (m) {
+        var mb = el("button", "chip", m[1]);
+        mb.type = "button";
+        mb.setAttribute("aria-pressed", jobMode === m[0] ? "true" : "false");
+        mb.addEventListener("click", function () {
+          jobMode = m[0]; jobLimit = 24;
+          if (m[0] === "near" && !userPos && navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function (pos) {
+              userPos = [pos.coords.latitude, pos.coords.longitude]; renderJobFeed();
+            }, function () { renderJobFeed(); }, {timeout: 10000});
+          }
+          renderJobFeed();
+        });
+        modeBox.appendChild(mb);
+      });
+    }
     var chips = document.getElementById("job-chips");
     chips.textContent = "";
     JOB_TRADES.forEach(function (trade) {
@@ -2065,6 +2084,8 @@
     var trade = JOB_TRADES.find(function (t2) { return t2[0] === jobTrade; }) || JOB_TRADES[0];
     var qTerms = normalizeText(jobQuery).split(/\s+/).filter(Boolean);
     var filtered = jobFeed.filter(function (job) {
+      if (jobMode === "remote" && job.category === "local") { return false; }
+      if (jobMode === "local" && job.category !== "local") { return false; }
       if (!jobMatchesTrade(job, trade)) { return false; }
       if (!jobMatchesFilters(job)) { return false; }
       if (qTerms.length) {
@@ -2433,22 +2454,6 @@
     var btn = document.getElementById("jobs-show-more");
     if (!btn) { return; }
     btn.addEventListener("click", function () { jobLimit += 24; renderJobFeed(); });
-  })();
-  (function initNearMe() {
-    var btn = document.getElementById("near-me");
-    if (!btn) { return; }
-    btn.addEventListener("click", function () {
-      btn.textContent = currentLang === "en" ? "📍 Finding your location…" : "📍 Buscando tu ubicación…";
-      if (!navigator.geolocation) { btn.textContent = "📍 Sin ubicación en este teléfono"; return; }
-      navigator.geolocation.getCurrentPosition(function (pos) {
-        userPos = [pos.coords.latitude, pos.coords.longitude];
-        btn.textContent = currentLang === "en" ? "📍 Nearest jobs first ✓" : "📍 Trabajos más cercanos primero ✓";
-        renderJobFeed();
-        document.getElementById("job-feed").scrollIntoView({behavior:"smooth"});
-      }, function () {
-        btn.textContent = currentLang === "en" ? "📍 Location denied — tap to retry" : "📍 Ubicación rechazada — toca para reintentar";
-      }, {timeout: 10000});
-    });
   })();
   (function initJobSearch() {
     var input = document.getElementById("job-search");
