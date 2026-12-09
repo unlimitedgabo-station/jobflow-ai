@@ -709,6 +709,7 @@
         <h2 id="jobs-title">Vacantes recientes</h2>
         <p data-i18n="jobs_intro">Ofertas remotas reales, listas para aplicar. Si llenas tus habilidades en tu currículum, te mostramos primero las que coinciden contigo. Para empleo cerca de ti, usa el buscador.</p>
       </div>
+      <p class="muted">🏠 Hecho en Soledad, California, para trabajadores y negocios de nuestra comunidad. Gratis siempre para quien busca trabajo.</p>
       <div id="jobs-alert"></div>
       <div class="field"><label for="job-search" data-i18n="jobs_search_label">Buscar por puesto, negocio o ciudad</label><input id="job-search" type="search" data-i18n-placeholder="jobs_search_ph" placeholder="Ej. cocinero, almacén, Salinas…"></div>
       <div class="chips" id="job-modes" role="group" aria-label="Tipo de trabajo"></div>
@@ -1046,7 +1047,7 @@
       trade_cleaning: "🧹 Limpieza", trade_construction: "🔨 Construcción", trade_sales: "🛒 Ventas y tienda",
       trade_support: "📞 Servicio al cliente", trade_office: "💻 Oficina y tecnología",
       filter_noexp: "Sin experiencia", filter_now: "Contratación inmediata", filter_full: "Tiempo completo",
-      filter_part: "Medio tiempo", filter_salary: "Salario visible",
+      filter_part: "Medio tiempo", filter_salary: "Salario visible", filter_season: "🌾 Temporal / temporada",
       jobs_search_label: "Buscar por puesto, negocio o ciudad", jobs_search_ph: "Ej. cocinero, almacén, Salinas…",
       jobs_count: "{n} vacante(s)",
       jobs_show_more: "Ver más oportunidades",
@@ -1266,7 +1267,7 @@
       trade_cleaning: "🧹 Cleaning", trade_construction: "🔨 Construction", trade_sales: "🛒 Sales & retail",
       trade_support: "📞 Customer service", trade_office: "💻 Office & tech",
       filter_noexp: "No experience", filter_now: "Hiring immediately", filter_full: "Full-time",
-      filter_part: "Part-time", filter_salary: "Pay shown",
+      filter_part: "Part-time", filter_salary: "Pay shown", filter_season: "🌾 Temporary / seasonal",
       jobs_search_label: "Search by job, business or city", jobs_search_ph: "E.g. cook, warehouse, Salinas…",
       jobs_count: "{n} opening(s)",
       jobs_show_more: "Show more opportunities",
@@ -1900,7 +1901,8 @@
     ["now", "filter_now", ["contratacion inmediata","hiring immediately","hiring now","urgent","urgente","immediate start","empieza ya","start immediately"]],
     ["full", "filter_full", ["full-time","full time","tiempo completo"]],
     ["part", "filter_part", ["part-time","part time","medio tiempo"]],
-    ["salary", "filter_salary", null]
+    ["salary", "filter_salary", null],
+    ["season", "filter_season", ["temporal","temporary","temporada","seasonal","season","cosecha","harvest","temp-to-hire","contrato","contract"]]
   ];
   var jobTrade = "all", jobFilterSet = {}, jobQuery = "", jobLimit = 24;
   var userPos = null, jobMode = "all", jobCity = "";
