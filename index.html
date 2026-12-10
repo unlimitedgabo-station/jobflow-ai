@@ -371,6 +371,11 @@
   .card p { color: var(--muted); }
   .card .btn { margin-top: auto; align-self: flex-start; }
   .job-feed { display: grid; gap: 16px; }
+  .job-feed.compact { gap: 8px; }
+  .job-feed.compact .job-card { padding: 10px 14px; }
+  .job-feed.compact .job-card h3 { font-size: 1rem; margin: 2px 0; }
+  .job-feed.compact .job-card p { margin: 2px 0; }
+  #job-modes { position: sticky; top: 64px; z-index: 5; background: var(--bg, #0b1220); padding: 8px 0; }
   @media (min-width: 700px) { .job-feed { grid-template-columns: 1fr 1fr; } }
   .job-card .company { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
   .hero-upload { margin-top: 22px; text-align: left; }
@@ -718,7 +723,7 @@
       <div class="chips" id="job-chips" role="group" aria-label="Oficios"></div>
       <div class="chips" id="job-filters" role="group" aria-label="Filtros prácticos"></div>
       <p id="jobs-status" class="muted" role="status" data-i18n="jobs_loading">Cargando vacantes…</p>
-      <div class="chips"><button type="button" class="chip" id="map-toggle">🗺️ Ver mapa de empleos</button></div>
+      <div class="chips"><button type="button" class="chip" id="view-toggle">☰ Vista compacta</button><button type="button" class="chip" id="map-toggle">🗺️ Ver mapa de empleos</button></div>
       <div id="jobs-map" style="height:380px;border-radius:16px;margin:12px 0" hidden></div>
       <div class="job-feed" id="job-feed"></div>
       <div class="jobs-more">
@@ -2693,6 +2698,17 @@
       } catch (e) {
         st.textContent = "No se pudo guardar ahora. Inténtalo otra vez en un momento.";
       }
+    });
+  })();
+  (function initViewToggle() {
+    var btn = document.getElementById("view-toggle");
+    var feed = document.getElementById("job-feed");
+    if (!btn || !feed) return;
+    try { if (localStorage.getItem("jobflow-compact") === "1") { feed.classList.add("compact"); btn.textContent = "▦ Vista amplia"; } } catch(e){}
+    btn.addEventListener("click", function () {
+      var on = feed.classList.toggle("compact");
+      btn.textContent = on ? "▦ Vista amplia" : "☰ Vista compacta";
+      try { localStorage.setItem("jobflow-compact", on ? "1" : "0"); } catch(e){}
     });
   })();
   (function initJobSearch() {
