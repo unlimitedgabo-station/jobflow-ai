@@ -216,8 +216,52 @@
       del.addEventListener('click', async()=>{ if(!window.confirm(t('confirm_delete')))return; await client.from('jobs').delete().eq('id',job.id).eq('owner_id',user.id); await loadMine(); await loadCandidates(); });
       const edit=document.createElement('button'); edit.type='button'; edit.className='secondary'; edit.textContent=t('edit');
       edit.addEventListener('click', ()=>startEdit(job));
-      row.append(edit, toggle, del); div.appendChild(row); root.appendChild(div);
+      const flyer=document.createElement('button'); flyer.type='button'; flyer.className='secondary'; flyer.textContent='🎨 Volante con QR';
+      flyer.addEventListener('click', ()=>makeFlyer(job));
+      row.append(edit, toggle, flyer, del); div.appendChild(row); root.appendChild(div);
     }
+  }
+
+  async function makeFlyer(job){
+    const c = document.createElement('canvas'); c.width = 900; c.height = 1200;
+    const x = c.getContext('2d');
+    const g = x.createLinearGradient(0,0,900,1200);
+    g.addColorStop(0,'#1e3a8a'); g.addColorStop(1,'#0f172a');
+    x.fillStyle = g; x.fillRect(0,0,900,1200);
+    x.fillStyle = '#f97316'; x.fillRect(0,0,900,26);
+    x.fillStyle = '#ffffff'; x.textAlign = 'center';
+    x.font = '900 92px system-ui, sans-serif';
+    x.fillText('¡ESTAMOS', 450, 170); x.fillText('CONTRATANDO!', 450, 272);
+    x.font = '800 58px system-ui, sans-serif'; x.fillStyle = '#7dd3fc';
+    x.fillText(String(job.title||'').slice(0,26).toUpperCase(), 450, 390);
+    x.font = '600 44px system-ui, sans-serif'; x.fillStyle = '#ffffff';
+    x.fillText(String(job.company||'').slice(0,32), 450, 465);
+    x.fillText(String(job.location||''), 450, 530);
+    if (job.salary_min) {
+      x.fillStyle = '#f97316';
+      const label = '$' + Number(job.salary_min).toFixed(2) + '/HORA';
+      x.beginPath(); x.roundRect(280, 575, 340, 78, 39); x.fill();
+      x.fillStyle = '#ffffff'; x.font = '800 44px system-ui, sans-serif';
+      x.fillText(label, 450, 628);
+    }
+    const url = 'https://unlimitedgabo-station.github.io/jobflow-ai/#jobs';
+    const qr = new Image(); qr.crossOrigin = 'anonymous';
+    qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(url);
+    await new Promise(r => { qr.onload = r; qr.onerror = r; });
+    x.fillStyle = '#ffffff'; x.beginPath(); x.roundRect(290, 700, 320, 320, 24); x.fill();
+    if (qr.complete && qr.naturalWidth) x.drawImage(qr, 300, 710, 300, 300);
+    x.fillStyle = '#ffffff'; x.font = '700 40px system-ui, sans-serif';
+    x.fillText('Escanea y aplica gratis', 450, 1090);
+    x.font = '600 34px system-ui, sans-serif'; x.fillStyle = '#7dd3fc';
+    x.fillText('JobFlow AI · Empleo para nuestra comunidad', 450, 1145);
+    c.toBlob(async blob => {
+      const file = new File([blob], 'volante-jobflow.png', {type:'image/png'});
+      if (navigator.canShare && navigator.canShare({files:[file]})) {
+        try { await navigator.share({files:[file], title:'¡Estamos contratando!'}); return; } catch(e){}
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'volante-jobflow.png'; a.click();
+    }, 'image/png');
   }
   function startEdit(job){
     editingId = job.id;
