@@ -755,10 +755,10 @@
           var q = '';
           try { q = (document.getElementById('job-search')||{}).value || ''; } catch(e){}
           try {
-            var r = await fetch(cfg.url + '/rest/v1/saved_searches', {
+            var r = await fetch(cfg.url + '/rest/v1/alerts', {
               method: 'POST',
               headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email: document.getElementById('alert-email').value.trim(), query: q || 'todas', created_at: new Date().toISOString() })
+              body: JSON.stringify({ email: document.getElementById('alert-email').value.trim(), query: q || 'todas' })
             });
             st.textContent = r.ok ? (lang==='en' ? '✅ Alerts on. We will email you when a matching opening appears.' : '✅ Alertas activadas. Te avisaremos por correo cuando salga una vacante así.') : (lang==='en' ? 'Could not save. Try again.' : 'No se pudo guardar. Inténtalo otra vez.');
             if (r.ok) f.reset();
